@@ -4,8 +4,14 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "./Map.css";
 
 import {constants} from "./constants";
-import {getDepartments, getRegions, getTowns} from "./services/cadastreService";
-import {RegionProperties, DepartmentProperties, TownProperties} from "./data/featureProperties";
+import {getDepartments, getParcels, getRegions, getSections, getTown, getTowns} from "./services/cadastreService";
+import {
+    RegionProperties,
+    DepartmentProperties,
+    TownProperties,
+    SectionProperties,
+    ParcelProperties
+} from "./data/featureProperties";
 import {BBox} from "geojson";
 
 mapbox.accessToken = constants.MapboxPublicToken;
@@ -18,7 +24,9 @@ type MapState = {
     zoom: number,
     regionId: string | null,
     departmentId: string | null,
-    townId: string | null
+    townId: string | null,
+    sectionId: string | null,
+    parcelId: string | null
 };
 
 export default class Map extends React.Component<MapProps, MapState> {
@@ -32,7 +40,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             zoom: 5,
             regionId: null,
             departmentId: null,
-            townId: null
+            townId: null,
+            sectionId: null,
+            parcelId: null
         };
         this.mapElement = React.createRef();
     }
@@ -219,13 +229,90 @@ export default class Map extends React.Component<MapProps, MapState> {
                 townId: properties.id
             });
 
-            new mapbox.Popup()
-                .setLngLat(e.lngLat)
-                .setText(properties.name)
-                .addTo(map);
+            let town = await getTown(properties.id);
+            this.fitToBoundingBox(map, town.bbox!)
+
+            await this.loadSections(map, properties.id);
         });
 
         this.enablePointerOnLayerHover(map, "towns");
+    }
+
+    async loadSections(map: mapbox.Map, townId: string) {
+        let existingSource = map.getSource("sections") as GeoJSONSource;
+        let sections = await getSections(townId);
+
+        if (existingSource) {
+            existingSource.setData(sections);
+            return;
+        }
+
+        map.addSource("sections", {
+            type: "geojson",
+            data: sections
+        });
+
+        this.addOutlinedLayer(map, "sections", "#ffff00");
+
+        map.on("click", "sections", async (e) => {
+            let feature = e.features![0];
+            let properties = feature.properties as SectionProperties;
+
+            if (this.state.sectionId === properties.id) {
+                return;
+            }
+
+            this.setState({
+                sectionId: properties.id
+            });
+
+            let sectionFeature = sections.features.find(f => f.properties!.id === properties.id);
+
+            if (sectionFeature) {
+                this.fitToBoundingBox(map, sectionFeature.bbox!)
+            }
+
+            await this.loadParcels(map, properties.id);
+        });
+
+        this.enablePointerOnLayerHover(map, "sections");
+    }
+
+    async loadParcels(map: mapbox.Map, sectionId: string) {
+        let existingSource = map.getSource("parcels") as GeoJSONSource;
+        let parcels = await getParcels(sectionId);
+
+        if (existingSource) {
+            existingSource.setData(parcels);
+            return;
+        }
+
+        map.addSource("parcels", {
+            type: "geojson",
+            data: parcels
+        });
+
+        this.addOutlinedLayer(map, "parcels", "#00ffff");
+
+        map.on("click", "parcels", async (e) => {
+            let feature = e.features![0];
+            let properties = feature.properties as ParcelProperties;
+
+            if (this.state.parcelId === properties.id) {
+                return;
+            }
+
+            this.setState({
+                parcelId: properties.id
+            });
+
+            new mapbox.Popup()
+                .setLngLat(e.lngLat)
+                .setText(properties.id)
+                .addTo(map);
+        });
+
+        this.enablePointerOnLayerHover(map, "sections");
     }
 
     enablePointerOnLayerHover(map: mapbox.Map, layerId: string) {

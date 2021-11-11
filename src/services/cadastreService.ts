@@ -1,26 +1,33 @@
 import axios from "axios";
-import {FeatureCollection} from "geojson";
+import {Feature, FeatureCollection} from "geojson";
 import {constants} from "../constants";
 
 
-async function fetchFeatureCollection(path: string): Promise<FeatureCollection> {
-    return new Promise<FeatureCollection>((resolve, reject) => {
-        axios.get(constants.ApiUrl + path).then(async response => {
-            resolve(response.data as FeatureCollection);
-        }).catch(err => {
-            reject(err);
-        });
-    });
+async function getResponse<T>(path: string): Promise<T> {
+    let response = await axios.get<T>(constants.ApiUrl + path);
+    return response.data;
 }
 
 export async function getRegions(): Promise<FeatureCollection> {
-    return fetchFeatureCollection("/regions");
+    return getResponse("/regions");
 }
 
 export async function getDepartments(regionId: string): Promise<FeatureCollection> {
-    return fetchFeatureCollection("/regions/" + regionId + "/departments");
+    return getResponse("/regions/" + regionId + "/departments");
 }
 
 export async function getTowns(departmentId: string): Promise<FeatureCollection> {
-    return fetchFeatureCollection("/departments/" + departmentId + "/towns");
+    return getResponse("/departments/" + departmentId + "/towns");
+}
+
+export async function getTown(townId: string): Promise<Feature> {
+    return getResponse("/towns/" + townId);
+}
+
+export async function getSections(townId: string): Promise<FeatureCollection> {
+    return getResponse("/towns/" + townId + "/sections");
+}
+
+export async function getParcels(sectionId: string): Promise<FeatureCollection> {
+    return getResponse("/sections/" + sectionId + "/parcels");
 }

@@ -13,3 +13,11 @@ export interface TownProperties {
     id: string,
     name: string
 }
+
+export interface SectionProperties {
+    id: string
+}
+
+export interface ParcelProperties {
+    id: string
+}
