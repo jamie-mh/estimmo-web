@@ -8,3 +8,8 @@ export interface DepartmentProperties {
     regionId: string,
     name: string
 }
+
+export interface TownProperties {
+    id: string,
+    name: string
+}

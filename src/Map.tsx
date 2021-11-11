@@ -4,8 +4,8 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "./Map.css";
 
 import {constants} from "./constants";
-import {getDepartments, getRegions} from "./services/cadastreService";
-import {RegionProperties, DepartmentProperties} from "./data/featureProperties";
+import {getDepartments, getRegions, getTowns} from "./services/cadastreService";
+import {RegionProperties, DepartmentProperties, TownProperties} from "./data/featureProperties";
 import {BBox} from "geojson";
 
 mapbox.accessToken = constants.MapboxPublicToken;
@@ -15,7 +15,10 @@ type MapProps = {};
 type MapState = {
     longitude: number,
     latitude: number,
-    zoom: number
+    zoom: number,
+    regionId: string | null,
+    departmentId: string | null,
+    townId: string | null
 };
 
 export default class Map extends React.Component<MapProps, MapState> {
@@ -26,7 +29,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.state = {
             latitude: 46.71109,
             longitude: 1.7191036,
-            zoom: 5
+            zoom: 5,
+            regionId: null,
+            departmentId: null,
+            townId: null
         };
         this.mapElement = React.createRef();
     }
@@ -58,6 +64,46 @@ export default class Map extends React.Component<MapProps, MapState> {
         ]);
     }
 
+    addOutlinedLayer(map: mapbox.Map, id: string, colour: string) {
+        map.addLayer({
+            id: id,
+            type: "fill",
+            source: id,
+            layout: {},
+            paint: {
+                "fill-color": colour,
+                "fill-opacity": 0.2
+            }
+        });
+
+        map.addLayer({
+            id: id + "-outline",
+            type: "line",
+            source: id,
+            layout: {},
+            paint: {
+                "line-color": "#000000",
+                "line-width": 1
+            }
+        });
+    }
+
+    clearLayerAndSource(map: mapbox.Map, id: string) {
+        let outlineId = id + "-outline";
+
+        if (map.getLayer(outlineId)) {
+            map.removeLayer(outlineId);
+        }
+
+        if (map.getLayer(id)) {
+            map.removeLayer(id);
+        }
+
+        if (map.getSource(id)) {
+            map.removeSource(id);
+        }
+    }
+
     async loadRegions(map: mapbox.Map) {
         let regions = await getRegions();
 
@@ -66,31 +112,22 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: regions
         });
 
-        map.addLayer({
-            id: "regions",
-            type: "fill",
-            source: "regions",
-            layout: {},
-            paint: {
-                "fill-color": "#ff0000",
-                "fill-opacity": 0.2
-            }
-        });
-
-        map.addLayer({
-            id: "regions-outline",
-            type: "line",
-            source: "regions",
-            layout: {},
-            paint: {
-                "line-color": "#000000",
-                "line-width": 1
-            }
-        });
+        this.addOutlinedLayer(map, "regions", "#ff0000");
 
         map.on("click", "regions", async (e) => {
             let feature = e.features![0];
             let properties = feature.properties as RegionProperties;
+
+            if (this.state.regionId === properties.id) {
+                return;
+            }
+
+            this.setState({
+                regionId: properties.id
+            });
+
+            this.clearLayerAndSource(map, "departments");
+            this.clearLayerAndSource(map, "towns");
 
             // The event feature doesn't have the bbox property, so find it in the source
             let regionFeature = regions.features.find(f => f.properties!.id === properties.id);
@@ -119,31 +156,59 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: departments
         });
 
-        map.addLayer({
-            id: "departments",
-            type: "fill",
-            source: "departments",
-            layout: {},
-            paint: {
-                "fill-color": "#00ff00",
-                "fill-opacity": 0.2
-            }
-        });
-
-        map.addLayer({
-            id: "departments-outline",
-            type: "line",
-            source: "departments",
-            layout: {},
-            paint: {
-                "line-color": "#000000",
-                "line-width": 1
-            }
-        });
+        this.addOutlinedLayer(map, "departments", "#00ff00");
 
         map.on("click", "departments", async (e) => {
             let feature = e.features![0];
             let properties = feature.properties as DepartmentProperties;
+
+            if (this.state.departmentId === properties.id) {
+                return;
+            }
+
+            this.setState({
+                departmentId: properties.id
+            });
+
+            let departmentFeature = departments.features.find(f => f.properties!.id === properties.id);
+
+            if (departmentFeature) {
+                this.fitToBoundingBox(map, departmentFeature.bbox!)
+            }
+
+            await this.loadTowns(map, properties.id);
+        });
+
+        this.enablePointerOnLayerHover(map, "departments");
+    }
+
+    async loadTowns(map: mapbox.Map, departmentId: string) {
+        let existingSource = map.getSource("towns") as GeoJSONSource;
+        let towns = await getTowns(departmentId);
+
+        if (existingSource) {
+            existingSource.setData(towns);
+            return;
+        }
+
+        map.addSource("towns", {
+            type: "geojson",
+            data: towns
+        });
+
+        this.addOutlinedLayer(map, "towns", "#0000ff");
+
+        map.on("click", "towns", async (e) => {
+            let feature = e.features![0];
+            let properties = feature.properties as TownProperties;
+
+            if (this.state.townId === properties.id) {
+                return;
+            }
+
+            this.setState({
+                townId: properties.id
+            });
 
             new mapbox.Popup()
                 .setLngLat(e.lngLat)
@@ -151,7 +216,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 .addTo(map);
         });
 
-        this.enablePointerOnLayerHover(map, "departments");
+        this.enablePointerOnLayerHover(map, "towns");
     }
 
     enablePointerOnLayerHover(map: mapbox.Map, layerId: string) {

@@ -20,3 +20,7 @@ export async function getRegions(): Promise<FeatureCollection> {
 export async function getDepartments(regionId: string): Promise<FeatureCollection> {
     return fetchFeatureCollection("/regions/" + regionId + "/departments");
 }
+
+export async function getTowns(departmentId: string): Promise<FeatureCollection> {
+    return fetchFeatureCollection("/departments/" + departmentId + "/towns");
+}
