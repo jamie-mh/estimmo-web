@@ -196,7 +196,16 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: towns
         });
 
-        this.addOutlinedLayer(map, "towns", "#0000ff");
+        map.addLayer({
+            id: "towns",
+            type: "circle",
+            source: "towns",
+            layout: {},
+            paint: {
+                "circle-color": "#0000ff",
+                "circle-radius": 8
+            }
+        });
 
         map.on("click", "towns", async (e) => {
             let feature = e.features![0];
