@@ -1,11 +1,12 @@
 import React from 'react';
+
 import Map from './Map';
 import './App.css';
 
-function App() {
+const App = function init(): React.ReactElement {
     return (
-        <Map/>
+        <Map />
     );
-}
+};
 
 export default App;

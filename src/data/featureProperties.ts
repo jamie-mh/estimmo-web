@@ -1,23 +1,23 @@
 export interface RegionProperties {
-    id: string,
-    name: string
+    id: string;
+    name: string;
 }
 
 export interface DepartmentProperties {
-    id: string,
-    regionId: string,
-    name: string
+    id: string;
+    regionId: string;
+    name: string;
 }
 
 export interface TownProperties {
-    id: string,
-    name: string
+    id: string;
+    name: string;
 }
 
 export interface SectionProperties {
-    id: string
+    id: string;
 }
 
 export interface ParcelProperties {
-    id: string
+    id: string;
 }
