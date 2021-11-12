@@ -1,5 +1,5 @@
 import { BBox } from 'geojson';
-import mapbox, { GeoJSONSource, MapboxEvent } from 'mapbox-gl';
+import mapbox, { AnySourceImpl, GeoJSONSource, MapboxEvent } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.css';
@@ -108,7 +108,12 @@ export default class Map extends React.Component<MapProps, MapState> {
         const outlineId = `${id}-outline`;
         map.removeLayer(outlineId);
         map.removeLayer(id);
-        map.removeSource(id);
+
+        const source = map.getSource(id) as AnySourceImpl | undefined;
+
+        if (source) {
+            map.removeSource(id);
+        }
     }
 
     private enablePointerOnLayerHover(map: mapbox.Map, layerId: string): void {
