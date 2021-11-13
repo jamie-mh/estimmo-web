@@ -1,33 +1,29 @@
-import axios from 'axios';
 import { Feature, FeatureCollection } from 'geojson';
 
-import { constants } from '../constants';
+import { ApiService } from './apiService';
 
-async function getResponse<T>(path: string): Promise<T> {
-    const response = await axios.get<T>(constants.ApiUrl + path);
-    return response.data;
-}
+export class CadastreService extends ApiService {
+    public getDepartments(regionId: string): Promise<FeatureCollection> {
+        return this.makeGetRequest(`/regions/${regionId}/departments`);
+    }
 
-export async function getRegions(): Promise<FeatureCollection> {
-    return getResponse('/regions');
-}
+    public getParcels(sectionId: string): Promise<FeatureCollection> {
+        return this.makeGetRequest(`/sections/${sectionId}/parcels`);
+    }
 
-export async function getDepartments(regionId: string): Promise<FeatureCollection> {
-    return getResponse(`/regions/${regionId}/departments`);
-}
+    public getRegions(): Promise<FeatureCollection> {
+        return this.makeGetRequest('/regions');
+    }
 
-export async function getTowns(departmentId: string): Promise<FeatureCollection> {
-    return getResponse(`/departments/${departmentId}/towns`);
-}
+    public getSections(townId: string): Promise<FeatureCollection> {
+        return this.makeGetRequest(`/towns/${townId}/sections`);
+    }
 
-export async function getTown(townId: string): Promise<Feature> {
-    return getResponse(`/towns/${townId}`);
-}
+    public getTown(townId: string): Promise<Feature> {
+        return this.makeGetRequest(`/towns/${townId}`);
+    }
 
-export async function getSections(townId: string): Promise<FeatureCollection> {
-    return getResponse(`/towns/${townId}/sections`);
-}
-
-export async function getParcels(sectionId: string): Promise<FeatureCollection> {
-    return getResponse(`/sections/${sectionId}/parcels`);
+    public getTowns(departmentId: string): Promise<FeatureCollection> {
+        return this.makeGetRequest(`/departments/${departmentId}/towns`);
+    }
 }

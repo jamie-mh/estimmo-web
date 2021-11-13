@@ -12,9 +12,7 @@ import {
     SectionProperties,
     ParcelProperties,
 } from './data/featureProperties';
-import {
-    getDepartments, getParcels, getRegions, getSections, getTown, getTowns,
-} from './services/cadastreService';
+import { CadastreService } from './services/cadastreService';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
@@ -33,6 +31,7 @@ interface MapState {
 
 export default class Map extends React.Component<MapProps, MapState> {
     private readonly mapElement: React.RefObject<HTMLDivElement>;
+    private readonly cadastreService: CadastreService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -46,7 +45,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             sectionId: null,
             parcelId: null,
         };
+
         this.mapElement = React.createRef();
+        this.cadastreService = new CadastreService();
     }
 
     public componentDidMount(): void {
@@ -137,7 +138,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadDepartments(map: mapbox.Map, regionId: string): Promise<void> {
         const existingSource = map.getSource('departments') as GeoJSONSource | undefined;
-        const departments = await getDepartments(regionId);
+        const departments = await this.cadastreService.getDepartments(regionId);
 
         if (existingSource) {
             existingSource.setData(departments);
@@ -186,7 +187,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadParcels(map: mapbox.Map, sectionId: string): Promise<void> {
         const existingSource = map.getSource('parcels') as GeoJSONSource | undefined;
-        const parcels = await getParcels(sectionId);
+        const parcels = await this.cadastreService.getParcels(sectionId);
 
         if (existingSource) {
             existingSource.setData(parcels);
@@ -227,7 +228,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private async loadRegions(map: mapbox.Map): Promise<void> {
-        const regions = await getRegions();
+        const regions = await this.cadastreService.getRegions();
 
         map.addSource('regions', {
             type: 'geojson',
@@ -275,7 +276,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadSections(map: mapbox.Map, townId: string): Promise<void> {
         const existingSource = map.getSource('sections') as GeoJSONSource | undefined;
-        const sections = await getSections(townId);
+        const sections = await this.cadastreService.getSections(townId);
 
         if (existingSource) {
             existingSource.setData(sections);
@@ -324,7 +325,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadTowns(map: mapbox.Map, departmentId: string): Promise<void> {
         const existingSource = map.getSource('towns') as GeoJSONSource | undefined;
-        const towns = await getTowns(departmentId);
+        const towns = await this.cadastreService.getTowns(departmentId);
 
         if (existingSource) {
             existingSource.setData(towns);
@@ -365,7 +366,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             });
 
             (async (): Promise<void> => {
-                const town = await getTown(properties.id);
+                const town = await this.cadastreService.getTown(properties.id);
 
                 if (town.bbox) {
                     this.fitToBoundingBox(map, town.bbox);
