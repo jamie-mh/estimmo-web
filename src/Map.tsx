@@ -59,6 +59,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             style: 'mapbox://styles/mapbox/streets-v11',
             center: [1.7191036, 46.71109],
             zoom: 5,
+            maxBounds: [
+                [-4.987793, 42.195969],
+                [8.679199, 51.248163],
+            ],
         });
 
         map.on('load', (event: mapbox.MapboxEvent) => {
