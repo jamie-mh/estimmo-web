@@ -1,5 +1,5 @@
 import { BBox } from 'geojson';
-import mapbox, { AnySourceImpl, GeoJSONSource, MapboxEvent } from 'mapbox-gl';
+import mapbox, { AnySourceImpl, GeoJSONSource } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.css';
@@ -65,7 +65,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         map.on('load', (event: mapbox.MapboxEvent) => {
             (async (): Promise<void> => {
-                await this.onMapLoaded(event);
+                await this.loadRegions(event.target);
             })().catch((err) => {
                 console.log(err);
             });
@@ -453,9 +453,5 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         this.enablePointerOnLayerHover(map, 'towns');
-    }
-
-    private async onMapLoaded(event: MapboxEvent): Promise<void> {
-        await this.loadRegions(event.target);
     }
 }
