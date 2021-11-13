@@ -70,6 +70,59 @@ export default class Map extends React.Component<MapProps, MapState> {
                 console.log(err);
             });
         });
+
+        map.on('zoom', (event) => {
+            this.onMapZoom(event.target);
+        });
+    }
+
+    public onMapZoom(map: mapbox.Map): void {
+        const zoom = map.getZoom();
+        const {
+            regionId,
+            departmentId,
+            townId,
+            sectionId,
+        } = this.state;
+
+        let showRegions = false;
+        let showDepartments = false;
+        let showTowns = false;
+        let showSections = false;
+        let showParcels = false;
+
+        if (zoom >= 14) {
+            showParcels = true;
+        } else if (zoom >= 11) {
+            showSections = true;
+        } else if (zoom >= 8) {
+            showTowns = true;
+        } else if (zoom >= 7) {
+            showDepartments = true;
+        } else {
+            showRegions = true;
+        }
+
+        this.setLayerVisibility(map, 'regions', showRegions);
+        this.setLayerVisibility(map, 'regions-outline', showRegions);
+
+        if (regionId !== null) {
+            this.setLayerVisibility(map, 'departments', showDepartments);
+            this.setLayerVisibility(map, 'departments-outline', showDepartments);
+        }
+
+        if (departmentId !== null) {
+            this.setLayerVisibility(map, 'towns', showTowns);
+        }
+
+        if (townId !== null) {
+            this.setLayerVisibility(map, 'sections', showSections);
+            this.setLayerVisibility(map, 'sections-outline', showSections);
+        }
+
+        if (sectionId !== null) {
+            this.setLayerVisibility(map, 'parcels-outline', showParcels);
+        }
     }
 
     public render(): React.ReactElement {
@@ -78,33 +131,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                 <div ref={this.mapElement} className="map" />
             </div>
         );
-    }
-
-    private getMinMaxPropertyValues(valuesResult: PropertyValues, propertyType: PropertyType): [number, number] {
-        let min = -1;
-        let max = -1;
-
-        for (const [, values] of Object.entries(valuesResult)) {
-            const value = values[propertyType];
-
-            if (!value) {
-                continue;
-            }
-
-            if (min === -1 || value < min) {
-                min = value;
-            }
-
-            if (value > max) {
-                max = value;
-            }
-        }
-
-        if (min === max) {
-            return [0, max];
-        }
-
-        return [min, max];
     }
 
     private addOutlineLayer(map: mapbox.Map, id: string): void {
@@ -147,15 +173,48 @@ export default class Map extends React.Component<MapProps, MapState> {
                     max,
                     '#ff0000',
                 ],
-                'fill-opacity': 0.5,
+                'fill-opacity': 0.2,
             },
         });
     }
 
+    private getMinMaxPropertyValues(valuesResult: PropertyValues, propertyType: PropertyType): [number, number] {
+        let min = -1;
+        let max = -1;
+
+        for (const [, values] of Object.entries(valuesResult)) {
+            const value = values[propertyType];
+
+            if (!value) {
+                continue;
+            }
+
+            if (min === -1 || value < min) {
+                min = value;
+            }
+
+            if (value > max) {
+                max = value;
+            }
+        }
+
+        if (min === max) {
+            return [0, max];
+        }
+
+        return [min, max];
+    }
+
     private clearLayerAndSource(map: mapbox.Map, id: string): void {
         const outlineId = `${id}-outline`;
-        map.removeLayer(outlineId);
-        map.removeLayer(id);
+
+        if (map.getLayer(outlineId) as mapbox.AnyLayer | undefined) {
+            map.removeLayer(outlineId);
+        }
+
+        if (map.getLayer(id) as mapbox.AnyLayer | undefined) {
+            map.removeLayer(id);
+        }
 
         const source = map.getSource(id) as AnySourceImpl | undefined;
 
@@ -215,10 +274,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            this.setState({
-                departmentId: properties.id,
-            });
-
             const departmentFeature = departments.features.find((f) => f.properties?.id === properties.id);
 
             if (departmentFeature?.bbox) {
@@ -227,6 +282,10 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             (async (): Promise<void> => {
                 await this.loadTowns(map, properties.id);
+
+                this.setState({
+                    departmentId: properties.id,
+                });
             })().catch((err) => {
                 console.log(err);
             });
@@ -302,10 +361,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            this.setState({
-                regionId: properties.id,
-            });
-
             this.clearLayerAndSource(map, 'departments');
             this.clearLayerAndSource(map, 'towns');
 
@@ -318,6 +373,10 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             (async (): Promise<void> => {
                 await this.loadDepartments(map, properties.id);
+
+                this.setState({
+                    regionId: properties.id,
+                });
             })().catch((err) => {
                 console.log(err);
             });
@@ -343,6 +402,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         this.addPropertyValuesLayer(map, 'sections', propertyValues);
+        this.addOutlineLayer(map, 'sections');
 
         map.on('click', 'sections', (e) => {
             if (!e.features || e.features.length === 0) {
@@ -357,10 +417,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            this.setState({
-                sectionId: properties.id,
-            });
-
             const sectionFeature = sections.features.find((f) => f.properties?.id === properties.id);
 
             if (sectionFeature?.bbox) {
@@ -369,6 +425,10 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             (async (): Promise<void> => {
                 await this.loadParcels(map, properties.id);
+
+                this.setState({
+                    sectionId: properties.id,
+                });
             })().catch((err) => {
                 console.log(err);
             });
@@ -435,10 +495,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            this.setState({
-                townId: properties.id,
-            });
-
             (async (): Promise<void> => {
                 const town = await this.cadastreService.getTown(properties.id);
 
@@ -447,11 +503,19 @@ export default class Map extends React.Component<MapProps, MapState> {
                 }
 
                 await this.loadSections(map, properties.id);
+
+                this.setState({
+                    townId: properties.id,
+                });
             })().catch((err) => {
                 console.log(err);
             });
         });
 
         this.enablePointerOnLayerHover(map, 'towns');
+    }
+
+    private setLayerVisibility(map: mapbox.Map, id: string, isVisible: boolean): void {
+        map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none');
     }
 }
