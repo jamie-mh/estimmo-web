@@ -27,7 +27,6 @@ interface MapState {
     departmentId: string | null;
     townId: string | null;
     sectionId: string | null;
-    parcelId: string | null;
 }
 
 export default class Map extends React.Component<MapProps, MapState> {
@@ -43,7 +42,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             departmentId: null,
             townId: null,
             sectionId: null,
-            parcelId: null,
         };
 
         this.cadastreService = new CadastreService();
@@ -317,15 +315,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const feature = e.features[0];
             const properties = feature.properties as ParcelProperties;
-            const { parcelId } = this.state;
-
-            if (parcelId === properties.id) {
-                return;
-            }
-
-            this.setState({
-                parcelId: properties.id,
-            });
 
             new mapbox.Popup()
                 .setLngLat(e.lngLat)
@@ -355,11 +344,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const feature = e.features[0];
             const properties = feature.properties as RegionProperties;
-            const { regionId } = this.state;
-
-            if (regionId === properties.id) {
-                return;
-            }
 
             this.clearLayerAndSource(map, 'departments');
             this.clearLayerAndSource(map, 'towns');
@@ -411,12 +395,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const feature = e.features[0];
             const properties = feature.properties as SectionProperties;
-            const { sectionId } = this.state;
-
-            if (sectionId === properties.id) {
-                return;
-            }
-
             const sectionFeature = sections.features.find((f) => f.properties?.id === properties.id);
 
             if (sectionFeature?.bbox) {
@@ -489,11 +467,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const feature = e.features[0];
             const properties = feature.properties as TownProperties;
-            const { townId } = this.state;
-
-            if (townId === properties.id) {
-                return;
-            }
 
             (async (): Promise<void> => {
                 const town = await this.cadastreService.getTown(properties.id);
