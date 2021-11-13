@@ -66,7 +66,7 @@
                 "memberTypes": [
                     // Index signature
                     "signature",
-                  
+
                     // Fields
                     "public-static-field",
                     "protected-static-field",
@@ -80,12 +80,12 @@
                     "public-abstract-field",
                     "protected-abstract-field",
                     "private-abstract-field",
-                  
+
                     // Constructors
                     "public-constructor",
                     "protected-constructor",
                     "private-constructor",
-                  
+
                     // Methods
                     "public-static-method",
                     "protected-static-method",
@@ -103,6 +103,8 @@
             }
         }],
         "semi": "off",
+        "no-continue": "off",
+        "no-restricted-syntax": "off",
         "@typescript-eslint/semi": ["warn"],
         "no-unused-vars": "off",
         "@typescript-eslint/no-unused-vars": ["error"],
@@ -149,6 +151,8 @@
         "@typescript-eslint/switch-exhaustiveness-check": "error",
         "@typescript-eslint/triple-slash-reference": "error",
         "@typescript-eslint/type-annotation-spacing": "error",
+        "no-shadow": "off",
+        "@typescript-eslint/no-shadow": ["error"],
         "@typescript-eslint/no-use-before-define": ["error"],
         "no-use-before-define": "off",
         "import/no-unresolved": ["error", {

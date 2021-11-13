@@ -6,22 +6,23 @@ import './Map.css';
 
 import { constants } from './constants';
 import {
-    RegionProperties,
     DepartmentProperties,
-    TownProperties,
-    SectionProperties,
     ParcelProperties,
+    RegionProperties,
+    SectionProperties,
+    TownProperties,
 } from './data/featureProperties';
+import { PropertyType } from './data/propertyType';
+import { PropertyValues } from './data/propertyValues';
 import { CadastreService } from './services/cadastreService';
+import { PropertyValuesService } from './services/propertyValuesService';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
 interface MapProps { }
 
 interface MapState {
-    longitude: number;
-    latitude: number;
-    zoom: number;
+    propertyType: PropertyType;
     regionId: string | null;
     departmentId: string | null;
     townId: string | null;
@@ -30,15 +31,14 @@ interface MapState {
 }
 
 export default class Map extends React.Component<MapProps, MapState> {
-    private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
+    private readonly mapElement: React.RefObject<HTMLDivElement>;
+    private readonly propertyValuesService: PropertyValuesService;
 
     public constructor(props: MapProps) {
         super(props);
         this.state = {
-            latitude: 46.71109,
-            longitude: 1.7191036,
-            zoom: 5,
+            propertyType: PropertyType.HOUSE,
             regionId: null,
             departmentId: null,
             townId: null,
@@ -46,13 +46,12 @@ export default class Map extends React.Component<MapProps, MapState> {
             parcelId: null,
         };
 
-        this.mapElement = React.createRef();
         this.cadastreService = new CadastreService();
+        this.mapElement = React.createRef();
+        this.propertyValuesService = new PropertyValuesService();
     }
 
     public componentDidMount(): void {
-        const { longitude, latitude, zoom } = this.state;
-
         if (!this.mapElement.current) {
             return;
         }
@@ -60,8 +59,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         const map = new mapbox.Map({
             container: this.mapElement.current,
             style: 'mapbox://styles/mapbox/streets-v11',
-            center: [longitude, latitude],
-            zoom,
+            center: [1.7191036, 46.71109],
+            zoom: 5,
         });
 
         map.on('load', (event: mapbox.MapboxEvent) => {
@@ -81,18 +80,34 @@ export default class Map extends React.Component<MapProps, MapState> {
         );
     }
 
-    private addOutlinedLayer(map: mapbox.Map, id: string, colour: string): void {
-        map.addLayer({
-            id,
-            type: 'fill',
-            source: id,
-            layout: {},
-            paint: {
-                'fill-color': colour,
-                'fill-opacity': 0.2,
-            },
-        });
+    private getMinMaxPropertyValues(valuesResult: PropertyValues, propertyType: PropertyType): [number, number] {
+        let min = -1;
+        let max = -1;
 
+        for (const [, values] of Object.entries(valuesResult)) {
+            const value = values[propertyType];
+
+            if (!value) {
+                continue;
+            }
+
+            if (min === -1 || value < min) {
+                min = value;
+            }
+
+            if (value > max) {
+                max = value;
+            }
+        }
+
+        if (min === max) {
+            return [0, max];
+        }
+
+        return [min, max];
+    }
+
+    private addOutlineLayer(map: mapbox.Map, id: string): void {
         map.addLayer({
             id: `${id}-outline`,
             type: 'line',
@@ -101,6 +116,38 @@ export default class Map extends React.Component<MapProps, MapState> {
             paint: {
                 'line-color': '#000000',
                 'line-width': 1,
+            },
+        });
+    }
+
+    private addPropertyValuesLayer(map: mapbox.Map, id: string, values: PropertyValues): void {
+        const { propertyType } = this.state;
+        const [min, max] = this.getMinMaxPropertyValues(values, propertyType);
+
+        map.addLayer({
+            id,
+            type: 'fill',
+            source: id,
+            layout: {},
+            paint: {
+                'fill-color': [
+                    'interpolate',
+                    ['linear'],
+                    [
+                        'get',
+                        propertyType.toString(),
+                        [
+                            'get',
+                            ['get', 'id'],
+                            ['literal', values],
+                        ],
+                    ],
+                    min,
+                    '#00ff00',
+                    max,
+                    '#ff0000',
+                ],
+                'fill-opacity': 0.5,
             },
         });
     }
@@ -145,12 +192,15 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        const propertyValues = await this.propertyValuesService.getForDepartments(regionId);
+
         map.addSource('departments', {
             type: 'geojson',
             data: departments,
         });
 
-        this.addOutlinedLayer(map, 'departments', '#00ff00');
+        this.addPropertyValuesLayer(map, 'departments', propertyValues);
+        this.addOutlineLayer(map, 'departments');
 
         map.on('click', 'departments', (e) => {
             if (!e.features || e.features.length === 0) {
@@ -199,7 +249,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: parcels,
         });
 
-        this.addOutlinedLayer(map, 'parcels', '#00ffff');
+        this.addOutlineLayer(map, 'parcels');
 
         map.on('click', 'parcels', (e) => {
             if (!e.features || e.features.length === 0) {
@@ -229,13 +279,15 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadRegions(map: mapbox.Map): Promise<void> {
         const regions = await this.cadastreService.getRegions();
+        const propertyValues = await this.propertyValuesService.getForRegions();
 
         map.addSource('regions', {
             type: 'geojson',
             data: regions,
         });
 
-        this.addOutlinedLayer(map, 'regions', '#ff0000');
+        this.addPropertyValuesLayer(map, 'regions', propertyValues);
+        this.addOutlineLayer(map, 'regions');
 
         map.on('click', 'regions', (e) => {
             if (!e.features || e.features.length === 0) {
@@ -283,12 +335,14 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        const propertyValues = await this.propertyValuesService.getForSections(townId);
+
         map.addSource('sections', {
             type: 'geojson',
             data: sections,
         });
 
-        this.addOutlinedLayer(map, 'sections', '#ffff00');
+        this.addPropertyValuesLayer(map, 'sections', propertyValues);
 
         map.on('click', 'sections', (e) => {
             if (!e.features || e.features.length === 0) {
@@ -337,13 +391,33 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: towns,
         });
 
+        const propertyValues = await this.propertyValuesService.getForTowns(departmentId);
+        const { propertyType } = this.state;
+        const [min, max] = this.getMinMaxPropertyValues(propertyValues, propertyType);
+
         map.addLayer({
             id: 'towns',
             type: 'circle',
             source: 'towns',
             layout: {},
             paint: {
-                'circle-color': '#0000ff',
+                'circle-color': [
+                    'interpolate',
+                    ['linear'],
+                    [
+                        'get',
+                        propertyType.toString(),
+                        [
+                            'get',
+                            ['get', 'id'],
+                            ['literal', propertyValues],
+                        ],
+                    ],
+                    min,
+                    '#00ff00',
+                    max,
+                    '#ff0000',
+                ],
                 'circle-radius': 8,
             },
         });
