@@ -142,8 +142,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             source: id,
             layout: {},
             paint: {
-                'line-color': '#000000',
-                'line-width': 1,
+                'line-color': '#171717',
+                'line-width': 2,
             },
         });
     }
@@ -460,7 +460,10 @@ export default class Map extends React.Component<MapProps, MapState> {
                     max,
                     '#ff0000',
                 ],
-                'circle-radius': 8,
+                'circle-radius': 12,
+                'circle-opacity': 0.6,
+                'circle-stroke-color': '#171717',
+                'circle-stroke-width': 2,
             },
         });
 
