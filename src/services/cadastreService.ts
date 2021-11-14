@@ -1,4 +1,4 @@
-import { Feature, FeatureCollection } from 'geojson';
+import { FeatureCollection } from 'geojson';
 
 import { ApiService } from './apiService';
 
@@ -13,10 +13,6 @@ export class CadastreService extends ApiService {
 
     public getSections(townId: string): Promise<FeatureCollection> {
         return this.makeGetRequest(`/towns/${townId}/sections`);
-    }
-
-    public getTown(townId: string): Promise<Feature> {
-        return this.makeGetRequest(`/towns/${townId}`);
     }
 
     public getTowns(departmentId: string): Promise<FeatureCollection> {

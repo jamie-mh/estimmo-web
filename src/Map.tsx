@@ -108,6 +108,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         if (departmentId !== null) {
             this.setLayerVisibility(map, 'towns', showTowns);
+            this.setLayerVisibility(map, 'towns-outline', showTowns);
         }
 
         if (townId !== null) {
@@ -378,38 +379,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: towns,
         });
 
-        const { propertyType } = this.state;
-        const [min, max] = this.getMinMaxPropertyValues(propertyValues, propertyType);
-
-        map.addLayer({
-            id: 'towns',
-            type: 'circle',
-            source: 'towns',
-            layout: {},
-            paint: {
-                'circle-color': [
-                    'interpolate',
-                    ['linear'],
-                    [
-                        'get',
-                        propertyType.toString(),
-                        [
-                            'get',
-                            ['get', 'id'],
-                            ['literal', propertyValues],
-                        ],
-                    ],
-                    min,
-                    '#00ff00',
-                    max,
-                    '#ff0000',
-                ],
-                'circle-radius': 12,
-                'circle-opacity': 0.6,
-                'circle-stroke-color': '#171717',
-                'circle-stroke-width': 2,
-            },
-        });
+        this.addPropertyValuesLayer(map, 'towns', propertyValues);
+        this.addOutlineLayer(map, 'towns');
 
         map.on('click', 'towns', (e) => {
             if (!e.features || e.features.length === 0) {
@@ -418,14 +389,13 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const feature = e.features[0];
             const properties = feature.properties as TownProperties;
+            const townFeature = towns.features.find((f) => f.properties?.id === properties.id);
+
+            if (townFeature?.bbox) {
+                this.fitToBoundingBox(map, townFeature.bbox);
+            }
 
             (async (): Promise<void> => {
-                const town = await this.cadastreService.getTown(properties.id);
-
-                if (town.bbox) {
-                    this.fitToBoundingBox(map, town.bbox);
-                }
-
                 await this.loadSections(map, properties.id);
 
                 this.setState({
