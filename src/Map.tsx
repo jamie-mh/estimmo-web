@@ -234,15 +234,14 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private async loadDepartments(map: mapbox.Map, regionId: string): Promise<void> {
-        const existingSource = map.getSource('departments') as GeoJSONSource | undefined;
         const departments = await this.cadastreService.getDepartments(regionId);
+        const propertyValues = await this.propertyValuesService.getForDepartments(regionId);
+
+        const existingSource = map.getSource('departments') as GeoJSONSource | undefined;
 
         if (existingSource) {
-            existingSource.setData(departments);
-            return;
+            this.clearLayerAndSource(map, 'departments');
         }
-
-        const propertyValues = await this.propertyValuesService.getForDepartments(regionId);
 
         map.addSource('departments', {
             type: 'geojson',
@@ -330,15 +329,14 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private async loadSections(map: mapbox.Map, townId: string): Promise<void> {
-        const existingSource = map.getSource('sections') as GeoJSONSource | undefined;
         const sections = await this.cadastreService.getSections(townId);
+        const propertyValues = await this.propertyValuesService.getForSections(townId);
+
+        const existingSource = map.getSource('sections') as GeoJSONSource | undefined;
 
         if (existingSource) {
-            existingSource.setData(sections);
-            return;
+            this.clearLayerAndSource(map, 'sections');
         }
-
-        const propertyValues = await this.propertyValuesService.getForSections(townId);
 
         map.addSource('sections', {
             type: 'geojson',
@@ -366,12 +364,13 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private async loadTowns(map: mapbox.Map, departmentId: string): Promise<void> {
-        const existingSource = map.getSource('towns') as GeoJSONSource | undefined;
         const towns = await this.cadastreService.getTowns(departmentId);
+        const propertyValues = await this.propertyValuesService.getForTowns(departmentId);
+
+        const existingSource = map.getSource('towns') as GeoJSONSource | undefined;
 
         if (existingSource) {
-            existingSource.setData(towns);
-            return;
+            this.clearLayerAndSource(map, 'towns');
         }
 
         map.addSource('towns', {
@@ -379,7 +378,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: towns,
         });
 
-        const propertyValues = await this.propertyValuesService.getForTowns(departmentId);
         const { propertyType } = this.state;
         const [min, max] = this.getMinMaxPropertyValues(propertyValues, propertyType);
 
