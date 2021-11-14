@@ -17,7 +17,3 @@ export interface TownProperties {
 export interface SectionProperties {
     id: string;
 }
-
-export interface ParcelProperties {
-    id: string;
-}

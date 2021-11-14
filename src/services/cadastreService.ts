@@ -7,10 +7,6 @@ export class CadastreService extends ApiService {
         return this.makeGetRequest(`/regions/${regionId}/departments`);
     }
 
-    public getParcels(sectionId: string): Promise<FeatureCollection> {
-        return this.makeGetRequest(`/sections/${sectionId}/parcels`);
-    }
-
     public getRegions(): Promise<FeatureCollection> {
         return this.makeGetRequest('/regions');
     }

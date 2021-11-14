@@ -7,7 +7,6 @@ import './Map.css';
 import { constants } from './constants';
 import {
     DepartmentProperties,
-    ParcelProperties,
     RegionProperties,
     SectionProperties,
     TownProperties,
@@ -26,7 +25,6 @@ interface MapState {
     regionId: string | null;
     departmentId: string | null;
     townId: string | null;
-    sectionId: string | null;
 }
 
 export default class Map extends React.Component<MapProps, MapState> {
@@ -41,7 +39,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             regionId: null,
             departmentId: null,
             townId: null,
-            sectionId: null,
         };
 
         this.cadastreService = new CadastreService();
@@ -84,18 +81,14 @@ export default class Map extends React.Component<MapProps, MapState> {
             regionId,
             departmentId,
             townId,
-            sectionId,
         } = this.state;
 
         let showRegions = false;
         let showDepartments = false;
         let showTowns = false;
         let showSections = false;
-        let showParcels = false;
 
-        if (zoom >= 14) {
-            showParcels = true;
-        } else if (zoom >= 11) {
+        if (zoom >= 11) {
             showSections = true;
         } else if (zoom >= 8) {
             showTowns = true;
@@ -120,10 +113,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         if (townId !== null) {
             this.setLayerVisibility(map, 'sections', showSections);
             this.setLayerVisibility(map, 'sections-outline', showSections);
-        }
-
-        if (sectionId !== null) {
-            this.setLayerVisibility(map, 'parcels-outline', showParcels);
         }
     }
 
@@ -296,39 +285,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.enablePointerOnLayerHover(map, 'departments');
     }
 
-    private async loadParcels(map: mapbox.Map, sectionId: string): Promise<void> {
-        const existingSource = map.getSource('parcels') as GeoJSONSource | undefined;
-        const parcels = await this.cadastreService.getParcels(sectionId);
-
-        if (existingSource) {
-            existingSource.setData(parcels);
-            return;
-        }
-
-        map.addSource('parcels', {
-            type: 'geojson',
-            data: parcels,
-        });
-
-        this.addOutlineLayer(map, 'parcels');
-
-        map.on('click', 'parcels', (e) => {
-            if (!e.features || e.features.length === 0) {
-                return;
-            }
-
-            const feature = e.features[0];
-            const properties = feature.properties as ParcelProperties;
-
-            new mapbox.Popup()
-                .setLngLat(e.lngLat)
-                .setText(properties.id)
-                .addTo(map);
-        });
-
-        this.enablePointerOnLayerHover(map, 'parcels');
-    }
-
     private async loadRegions(map: mapbox.Map): Promise<void> {
         const regions = await this.cadastreService.getRegions();
         const propertyValues = await this.propertyValuesService.getForRegions();
@@ -404,16 +360,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             if (sectionFeature?.bbox) {
                 this.fitToBoundingBox(map, sectionFeature.bbox);
             }
-
-            (async (): Promise<void> => {
-                await this.loadParcels(map, properties.id);
-
-                this.setState({
-                    sectionId: properties.id,
-                });
-            })().catch((err) => {
-                console.log(err);
-            });
         });
 
         this.enablePointerOnLayerHover(map, 'sections');
