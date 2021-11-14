@@ -70,7 +70,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             });
         });
 
-        map.on('zoom', (event) => {
+        map.on('zoomend', (event) => {
             this.onMapZoom(event.target);
         });
     }
@@ -92,7 +92,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             showSections = true;
         } else if (zoom >= 8) {
             showTowns = true;
-        } else if (zoom >= 7) {
+        } else if (zoom >= 6) {
             showDepartments = true;
         } else {
             showRegions = true;
@@ -442,6 +442,8 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private setLayerVisibility(map: mapbox.Map, id: string, isVisible: boolean): void {
-        map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none');
+        if (map.getLayer(id) as mapbox.AnyLayer | undefined) {
+            map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none');
+        }
     }
 }
