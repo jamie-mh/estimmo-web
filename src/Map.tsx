@@ -139,8 +139,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private addPropertyValuesLayer(map: mapbox.Map, id: string, values: PropertyValues): void {
-        const { propertyType } = this.state;
-        const [min, max] = this.getMinMaxPropertyValues(values, propertyType);
+        const [min, max] = this.getMinMaxPropertyValues(values);
 
         map.addLayer({
             id,
@@ -149,38 +148,36 @@ export default class Map extends React.Component<MapProps, MapState> {
             layout: {},
             paint: {
                 'fill-color': [
-                    'interpolate',
-                    ['linear'],
+                    'let',
+                    'hasValues',
+                    ['has', ['get', 'id'], ['literal', values]],
                     [
-                        'get',
-                        propertyType.toString(),
+                        'interpolate',
+                        ['linear'],
                         [
-                            'get',
-                            ['get', 'id'],
-                            ['literal', values],
+                            'case',
+                            ['var', 'hasValues'],
+                            ['get', ['get', 'id'], ['literal', values]],
+                            -1,
                         ],
+                        -1,
+                        '#000000',
+                        min,
+                        '#00ff00',
+                        max,
+                        '#ff0000',
                     ],
-                    min,
-                    '#00ff00',
-                    max,
-                    '#ff0000',
                 ],
-                'fill-opacity': 0.2,
+                'fill-opacity': 0.4,
             },
         });
     }
 
-    private getMinMaxPropertyValues(valuesResult: PropertyValues, propertyType: PropertyType): [number, number] {
+    private getMinMaxPropertyValues(values: PropertyValues): [number, number] {
         let min = -1;
         let max = -1;
 
-        for (const [, values] of Object.entries(valuesResult)) {
-            const value = values[propertyType];
-
-            if (!value) {
-                continue;
-            }
-
+        for (const [, value] of Object.entries(values)) {
             if (min === -1 || value < min) {
                 min = value;
             }
@@ -236,7 +233,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadDepartments(map: mapbox.Map, regionId: string): Promise<void> {
         const departments = await this.cadastreService.getDepartments(regionId);
-        const propertyValues = await this.propertyValuesService.getForDepartments(regionId);
+
+        const { propertyType } = this.state;
+        const propertyValues = await this.propertyValuesService.getForDepartments(regionId, propertyType);
 
         const existingSource = map.getSource('departments') as GeoJSONSource | undefined;
 
@@ -287,7 +286,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadRegions(map: mapbox.Map): Promise<void> {
         const regions = await this.cadastreService.getRegions();
-        const propertyValues = await this.propertyValuesService.getForRegions();
+
+        const { propertyType } = this.state;
+        const propertyValues = await this.propertyValuesService.getForRegions(propertyType);
 
         map.addSource('regions', {
             type: 'geojson',
@@ -331,7 +332,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadSections(map: mapbox.Map, townId: string): Promise<void> {
         const sections = await this.cadastreService.getSections(townId);
-        const propertyValues = await this.propertyValuesService.getForSections(townId);
+
+        const { propertyType } = this.state;
+        const propertyValues = await this.propertyValuesService.getForSections(townId, propertyType);
 
         const existingSource = map.getSource('sections') as GeoJSONSource | undefined;
 
@@ -366,7 +369,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadTowns(map: mapbox.Map, departmentId: string): Promise<void> {
         const towns = await this.cadastreService.getTowns(departmentId);
-        const propertyValues = await this.propertyValuesService.getForTowns(departmentId);
+
+        const { propertyType } = this.state;
+        const propertyValues = await this.propertyValuesService.getForTowns(departmentId, propertyType);
 
         const existingSource = map.getSource('towns') as GeoJSONSource | undefined;
 
