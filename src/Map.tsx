@@ -28,8 +28,8 @@ interface MapState {
 }
 
 export default class Map extends React.Component<MapProps, MapState> {
-    private readonly cadastreService: CadastreService;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
+    private readonly cadastreService: CadastreService;
     private readonly propertyValuesService: PropertyValuesService;
 
     public constructor(props: MapProps) {
@@ -41,8 +41,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             townId: null,
         };
 
-        this.cadastreService = new CadastreService();
         this.mapElement = React.createRef();
+        this.cadastreService = new CadastreService();
         this.propertyValuesService = new PropertyValuesService();
     }
 
