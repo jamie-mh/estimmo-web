@@ -1,7 +1,7 @@
 import React from 'react';
 
 import Map from './Map';
-import './App.css';
+import './App.scss';
 
 const App = function init(): React.ReactElement {
     return (
