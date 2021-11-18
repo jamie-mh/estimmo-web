@@ -4,17 +4,17 @@ import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.css';
 
-import { constants } from './constants';
+import { constants } from '../constants';
 import {
     DepartmentProperties,
     RegionProperties,
     SectionProperties,
     TownProperties,
-} from './data/featureProperties';
-import { PropertyType } from './data/propertyType';
-import { PropertyValues } from './data/propertyValues';
-import { CadastreService } from './services/cadastreService';
-import { PropertyValuesService } from './services/propertyValuesService';
+} from '../data/featureProperties';
+import { PropertyType } from '../data/propertyType';
+import { PropertyValues } from '../data/propertyValues';
+import { CadastreService } from '../services/cadastreService';
+import { PropertyValuesService } from '../services/propertyValuesService';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
