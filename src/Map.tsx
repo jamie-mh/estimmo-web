@@ -139,7 +139,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private addPropertyValuesLayer(map: mapbox.Map, id: string, values: PropertyValues): void {
-        const [min, max] = this.getMinMaxPropertyValues(values);
+        const [min, max, avg] = this.getMinMaxAveragePropertyValues(values);
 
         map.addLayer({
             id,
@@ -164,6 +164,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                         '#000000',
                         min,
                         '#00ff00',
+                        avg,
+                        '#ff7f00',
                         max,
                         '#ff0000',
                     ],
@@ -173,11 +175,14 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private getMinMaxPropertyValues(values: PropertyValues): [number, number] {
+    private getMinMaxAveragePropertyValues(values: PropertyValues): [number, number, number] {
         let min = -1;
         let max = -1;
+        let sum = 0;
 
         for (const [, value] of Object.entries(values)) {
+            sum += value;
+
             if (min === -1 || value < min) {
                 min = value;
             }
@@ -187,11 +192,13 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
         }
 
+        const average = sum / Object.entries(values).length;
+
         if (min === max) {
-            return [0, max];
+            return [0, max, average];
         }
 
-        return [min, max];
+        return [min, max, average];
     }
 
     private clearLayerAndSource(map: mapbox.Map, id: string): void {
