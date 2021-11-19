@@ -79,20 +79,33 @@ export default class Map extends React.Component<MapProps, MapState> {
             townId,
         } = this.state;
 
-        let showRegions = false;
-        let showDepartments = false;
-        let showTowns = false;
-        let showSections = false;
+        // Determine which layers can be shown based on zoom level
+        let maybeShowRegions = false;
+        let maybeShowDepartments = false;
+        let maybeShowTowns = false;
+        let maybeShowSections = false;
 
-        if (zoom >= 11) {
-            showSections = true;
-        } else if (zoom >= 8) {
-            showTowns = true;
-        } else if (zoom >= 6) {
-            showDepartments = true;
-        } else {
-            showRegions = true;
+        if (zoom > 12 && zoom <= 22) {
+            maybeShowSections = true;
         }
+
+        if (zoom > 8.5 && zoom <= 12) {
+            maybeShowTowns = true;
+        }
+
+        if (zoom > 6 && zoom <= 8.5) {
+            maybeShowDepartments = true;
+        }
+
+        if (zoom >= 0 && zoom <= 6) {
+            maybeShowRegions = true;
+        }
+
+        // Figure out which layers will actually be shown
+        const showRegions = maybeShowRegions || regionId === null;
+        const showDepartments = maybeShowDepartments || (!maybeShowRegions && departmentId === null);
+        const showTowns = maybeShowTowns || (!maybeShowRegions && !maybeShowDepartments && townId === null);
+        const showSections = maybeShowSections || (!maybeShowRegions && !maybeShowDepartments && !maybeShowTowns);
 
         this.setLayerVisibility(map, 'regions', showRegions);
         this.setLayerVisibility(map, 'regions-outline', showRegions);
