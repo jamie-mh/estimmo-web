@@ -1,0 +1,11 @@
+@import "../values";
+
+.breadcrumbs {
+
+    a:not(:last-of-type)::after {
+        display: inline-block;
+        content: '/';
+        color: $text_200;
+        margin: 0 8px;
+    }
+}
