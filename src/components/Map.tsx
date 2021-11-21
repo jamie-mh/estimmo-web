@@ -247,6 +247,14 @@ export default class Map extends React.Component<MapProps, MapState> {
         ]);
     }
 
+    private getPropertiesFromFeatures<T>(features: mapbox.MapboxGeoJSONFeature[] | undefined): T | null {
+        if (!features || features.length === 0) {
+            return null;
+        }
+
+        return features[0]?.properties as T;
+    }
+
     private async loadDepartments(map: mapbox.Map, regionId: string): Promise<void> {
         const departments = await this.cadastreService.getDepartments(regionId);
 
@@ -268,12 +276,12 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer(map, 'departments');
 
         map.on('click', 'departments', (e) => {
-            if (!e.features || e.features.length === 0) {
+            const properties = this.getPropertiesFromFeatures<DepartmentProperties>(e.features);
+
+            if (!properties) {
                 return;
             }
 
-            const feature = e.features[0];
-            const properties = feature.properties as DepartmentProperties;
             const { departmentId } = this.state;
 
             if (departmentId === properties.id) {
@@ -315,12 +323,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer(map, 'regions');
 
         map.on('click', 'regions', (e) => {
-            if (!e.features || e.features.length === 0) {
+            const properties = this.getPropertiesFromFeatures<RegionProperties>(e.features);
+
+            if (!properties) {
                 return;
             }
-
-            const feature = e.features[0];
-            const properties = feature.properties as RegionProperties;
 
             this.clearLayerAndSource(map, 'departments');
             this.clearLayerAndSource(map, 'towns');
@@ -367,12 +374,12 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer(map, 'sections');
 
         map.on('click', 'sections', (e) => {
-            if (!e.features || e.features.length === 0) {
+            const properties = this.getPropertiesFromFeatures<SectionProperties>(e.features);
+
+            if (!properties) {
                 return;
             }
 
-            const feature = e.features[0];
-            const properties = feature.properties as SectionProperties;
             const sectionFeature = sections.features.find((f) => f.properties?.id === properties.id);
 
             if (sectionFeature?.bbox) {
@@ -404,12 +411,12 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer(map, 'towns');
 
         map.on('click', 'towns', (e) => {
-            if (!e.features || e.features.length === 0) {
+            const properties = this.getPropertiesFromFeatures<TownProperties>(e.features);
+
+            if (!properties) {
                 return;
             }
 
-            const feature = e.features[0];
-            const properties = feature.properties as TownProperties;
             const townFeature = towns.features.find((f) => f.properties?.id === properties.id);
 
             if (townFeature?.bbox) {
