@@ -13,8 +13,11 @@ $search_height_md: 40px;
     display: flex;
     align-items: center;
     height: $header_height_sm;
-    width: 100%;
+    position: fixed;
+    top: 0; right: 0; left: 0;
     box-shadow: 0 4px 2px 0 rgba(0, 0, 0, .1);
+    background: #fff;
+    z-index: 99;
 }
 
 @media(min-width: $break_md) {

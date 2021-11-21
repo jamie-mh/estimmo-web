@@ -2,7 +2,7 @@ import { BBox } from 'geojson';
 import mapbox, { AnySourceImpl, GeoJSONSource } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import './Map.css';
+import './Map.scss';
 
 import { constants } from '../constants';
 import {
@@ -59,6 +59,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         map.on('load', (event: mapbox.MapboxEvent) => {
+            event.target.resize();
+
             (async (): Promise<void> => {
                 await this.loadRegions(event.target);
             })().catch((err) => {
@@ -128,9 +130,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     public render(): React.ReactElement {
         return (
-            <div>
-                <div ref={this.mapElement} className="map" />
-            </div>
+            <div ref={this.mapElement} id="map" />
         );
     }
 
