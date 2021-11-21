@@ -1,0 +1,157 @@
+@import "../scss/values";
+
+$header_height_sm: 50px;
+$header_height_md: 60px;
+
+$logo_height_sm: 18px;
+$logo_height_md: 22px;
+
+$search_height_sm: 30px;
+$search_height_md: 40px;
+
+#head {
+    display: flex;
+    align-items: center;
+    height: $header_height_sm;
+    width: 100%;
+    box-shadow: 0 4px 2px 0 rgba(0, 0, 0, .1);
+}
+
+@media(min-width: $break_md) {
+    #head {
+        height: $header_height_md;
+    }
+}
+
+#open-nav {
+    height: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0 12px;
+}
+
+@media(min-width: $break_md) {
+    #open-nav {
+        display: none;
+    }
+}
+
+#logo img {
+    display: block;
+    height: $logo_height_sm;
+}
+
+@media(min-width: $break_md) {
+    #logo img {
+        height: $logo_height_md;
+    }
+}
+
+#search {
+    flex-grow: 1;
+
+    input {
+        width: 100%;
+        height: $search_height_sm;
+    }
+}
+
+@media(min-width: $break_md) {
+    #search input {
+        height: $search_height_md;
+    }
+}
+
+#nav {
+    position: fixed;
+    top: 0; right: 20%; bottom: 0; left: 0;
+    background: #fff;
+    z-index: 100;
+    transition: transform .2s ease;
+    transform: translateX(-100%);
+
+    &.visible {
+        box-shadow: 10px 0 110px 0 rgba(0, 0, 0, .4);
+        transform: translateX(0);
+    }
+
+    button, ul {
+        float: left;
+    }
+
+    ul {
+        display: block;
+        width: 100%;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        a {
+            display: block;
+            width: 100%;
+            text-decoration: none;
+            color: $text_500;
+            padding: 12px 20px;
+        }
+
+        li {
+            border-bottom: solid 1px $neutral_500;
+            transition: border-color .2s ease;
+        }
+
+        li:hover {
+            border-color: $primary_500;
+        }
+    }
+}
+
+@media(min-width: $break_md) {
+    #nav {
+        display: flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        position: static;
+        background: transparent;
+
+        &, &.visible {
+            transform: translateX(0);
+            box-shadow: none;
+        }
+
+        ul {
+            display: inline;
+            width: auto;
+
+            a {
+                display: inline;
+                padding: 0;
+            }
+
+            a:hover {
+                border-bottom: 1px solid $primary_500;
+            }
+
+            li {
+                float: left;
+                border: none;
+            }
+
+            li:not(:last-of-type) {
+                margin-right: 16px;
+            }
+        }
+    }
+}
+
+#close-nav {
+    width: 100%;
+    height: $header_height_sm;
+    background: $neutral_500;
+    border: 0;
+}
+
+@media(min-width: $break_md) {
+    #close-nav {
+        display: none;
+    }
+}

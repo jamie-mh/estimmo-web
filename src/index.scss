@@ -1,1 +1,8 @@
-@import "../node_modules/normalize.css/normalize.css"
+@import "../node_modules/normalize.css/normalize.css";
+
+@import "scss/utility";
+@import "scss/grid";
+@import "scss/global";
+
+@import "scss/components/button.scss";
+@import "scss/components/form.scss";
