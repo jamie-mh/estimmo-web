@@ -4,6 +4,6 @@ interface Constants {
 }
 
 export const constants: Constants = {
-    ApiUrl: 'http://localhost:5000',
+    ApiUrl: 'https://estimmo-api.jmh.me',
     MapboxPublicToken: 'pk.eyJ1IjoiamFtaWVtaCIsImEiOiJja3ZwYnk0OWwxcWJ3MndrbGpwcHFnZnJ4In0.SBx3ccwkWhx0fnv1ElGUEA',
 };
