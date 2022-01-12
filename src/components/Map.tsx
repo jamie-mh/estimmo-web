@@ -1,4 +1,4 @@
-import { BBox } from 'geojson';
+import { BBox, FeatureCollection, Geometry } from 'geojson';
 import mapbox, { AnySourceImpl, GeoJSONSource } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -6,22 +6,19 @@ import './Map.scss';
 
 import { constants } from '../constants';
 import {
+    AverageValueProperties,
     DepartmentProperties,
     RegionProperties,
     SectionProperties,
     TownProperties,
 } from '../data/featureProperties';
-import { PropertyType } from '../data/propertyType';
-import { PropertyValues } from '../data/propertyValues';
 import { CadastreService } from '../services/cadastreService';
-import { PropertyValuesService } from '../services/propertyValuesService';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
 interface MapProps { }
 
 interface MapState {
-    propertyType: PropertyType;
     regionId: string | null;
     departmentId: string | null;
     townId: string | null;
@@ -30,12 +27,10 @@ interface MapState {
 export default class Map extends React.Component<MapProps, MapState> {
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
-    private readonly propertyValuesService: PropertyValuesService;
 
     public constructor(props: MapProps) {
         super(props);
         this.state = {
-            propertyType: PropertyType.HOUSE,
             regionId: null,
             departmentId: null,
             townId: null,
@@ -43,7 +38,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.mapElement = React.createRef();
         this.cadastreService = new CadastreService();
-        this.propertyValuesService = new PropertyValuesService();
     }
 
     public componentDidMount(): void {
@@ -147,8 +141,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private addPropertyValuesLayer(map: mapbox.Map, id: string, values: PropertyValues): void {
-        const [min, max, avg] = this.getMinMaxAveragePropertyValues(values);
+    private addPropertyValuesLayer(map: mapbox.Map, id: string, collection: FeatureCollection<Geometry, AverageValueProperties>): void {
+        const [min, max, avg] = this.getMinMaxAveragePropertyValues(collection);
 
         map.addLayer({
             id,
@@ -161,8 +155,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ['linear'],
                     [
                         'case',
-                        ['has', ['get', 'id'], ['literal', values]],
-                        ['get', ['get', 'id'], ['literal', values]],
+                        ['has', 'averageValue'],
+                        ['get', 'averageValue'],
                         -1,
                     ],
                     -1,
@@ -179,12 +173,13 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private getMinMaxAveragePropertyValues(values: PropertyValues): [number, number, number] {
+    private getMinMaxAveragePropertyValues(collection: FeatureCollection<Geometry, AverageValueProperties>): [number, number, number] {
         let min = -1;
         let max = -1;
         let sum = 0;
 
-        for (const [, value] of Object.entries(values)) {
+        for (const feature of collection.features) {
+            const value = feature.properties.averageValue;
             sum += value;
 
             if (min === -1 || value < min) {
@@ -196,7 +191,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
         }
 
-        const average = sum / Object.entries(values).length;
+        const average = sum / collection.features.length;
 
         if (min === max) {
             return [0, max, average];
@@ -252,10 +247,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadDepartments(map: mapbox.Map, regionId: string): Promise<void> {
         const departments = await this.cadastreService.getDepartments(regionId);
-
-        const { propertyType } = this.state;
-        const propertyValues = await this.propertyValuesService.getForDepartments(regionId, propertyType);
-
         const existingSource = map.getSource('departments') as GeoJSONSource | undefined;
 
         if (existingSource) {
@@ -267,7 +258,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: departments,
         });
 
-        this.addPropertyValuesLayer(map, 'departments', propertyValues);
+        this.addPropertyValuesLayer(map, 'departments', departments);
         this.addOutlineLayer(map, 'departments');
 
         map.on('click', 'departments', (e) => {
@@ -306,15 +297,12 @@ export default class Map extends React.Component<MapProps, MapState> {
     private async loadRegions(map: mapbox.Map): Promise<void> {
         const regions = await this.cadastreService.getRegions();
 
-        const { propertyType } = this.state;
-        const propertyValues = await this.propertyValuesService.getForRegions(propertyType);
-
         map.addSource('regions', {
             type: 'geojson',
             data: regions,
         });
 
-        this.addPropertyValuesLayer(map, 'regions', propertyValues);
+        this.addPropertyValuesLayer(map, 'regions', regions);
         this.addOutlineLayer(map, 'regions');
 
         map.on('click', 'regions', (e) => {
@@ -350,10 +338,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadSections(map: mapbox.Map, townId: string): Promise<void> {
         const sections = await this.cadastreService.getSections(townId);
-
-        const { propertyType } = this.state;
-        const propertyValues = await this.propertyValuesService.getForSections(townId, propertyType);
-
         const existingSource = map.getSource('sections') as GeoJSONSource | undefined;
 
         if (existingSource) {
@@ -365,7 +349,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: sections,
         });
 
-        this.addPropertyValuesLayer(map, 'sections', propertyValues);
+        this.addPropertyValuesLayer(map, 'sections', sections);
         this.addOutlineLayer(map, 'sections');
 
         map.on('click', 'sections', (e) => {
@@ -387,10 +371,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private async loadTowns(map: mapbox.Map, departmentId: string): Promise<void> {
         const towns = await this.cadastreService.getTowns(departmentId);
-
-        const { propertyType } = this.state;
-        const propertyValues = await this.propertyValuesService.getForTowns(departmentId, propertyType);
-
         const existingSource = map.getSource('towns') as GeoJSONSource | undefined;
 
         if (existingSource) {
@@ -402,7 +382,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: towns,
         });
 
-        this.addPropertyValuesLayer(map, 'towns', propertyValues);
+        this.addPropertyValuesLayer(map, 'towns', towns);
         this.addOutlineLayer(map, 'towns');
 
         map.on('click', 'towns', (e) => {

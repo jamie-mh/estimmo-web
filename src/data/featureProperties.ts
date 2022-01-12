@@ -1,19 +1,23 @@
-export interface RegionProperties {
+export interface AverageValueProperties {
+    averageValue: number;
+}
+
+export interface RegionProperties extends AverageValueProperties {
     id: string;
     name: string;
 }
 
-export interface DepartmentProperties {
+export interface DepartmentProperties extends AverageValueProperties {
     id: string;
     regionId: string;
     name: string;
 }
 
-export interface TownProperties {
+export interface TownProperties extends AverageValueProperties {
     id: string;
     name: string;
 }
 
-export interface SectionProperties {
+export interface SectionProperties extends AverageValueProperties {
     id: string;
 }
