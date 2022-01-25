@@ -274,7 +274,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const departmentFeature = departments.features.find((f) => f.properties?.id === properties.id);
+            const departmentFeature = departments.features.find((f) => f.properties.id === properties.id);
 
             if (departmentFeature?.bbox) {
                 this.fitToBoundingBox(map, departmentFeature.bbox);
@@ -316,7 +316,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.clearLayerAndSource(map, 'towns');
 
             // The event feature doesn't have the bbox property, so find it in the source
-            const regionFeature = regions.features.find((f) => f.properties?.id === properties.id);
+            const regionFeature = regions.features.find((f) => f.properties.id === properties.id);
 
             if (regionFeature?.bbox) {
                 this.fitToBoundingBox(map, regionFeature.bbox);
@@ -359,7 +359,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const sectionFeature = sections.features.find((f) => f.properties?.id === properties.id);
+            const sectionFeature = sections.features.find((f) => f.properties.id === properties.id);
 
             if (sectionFeature?.bbox) {
                 this.fitToBoundingBox(map, sectionFeature.bbox);
@@ -392,7 +392,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const townFeature = towns.features.find((f) => f.properties?.id === properties.id);
+            const townFeature = towns.features.find((f) => f.properties.id === properties.id);
 
             if (townFeature?.bbox) {
                 this.fitToBoundingBox(map, townFeature.bbox);
