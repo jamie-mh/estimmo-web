@@ -155,8 +155,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ['linear'],
                     [
                         'case',
-                        ['has', 'averageValue'],
-                        ['get', 'averageValue'],
+                        ['has', '1', ['get', 'averageValues']],
+                        ['get', '1', ['get', 'averageValues']],
                         -1,
                     ],
                     -1,
@@ -177,9 +177,16 @@ export default class Map extends React.Component<MapProps, MapState> {
         let min = -1;
         let max = -1;
         let sum = 0;
+        let count = 0;
 
         for (const feature of collection.features) {
-            const value = feature.properties.averageValue;
+            if (!feature.properties.averageValues['1']) {
+                continue;
+            }
+
+            const value = feature.properties.averageValues['1'];
+
+            count += 1;
             sum += value;
 
             if (min === -1 || value < min) {
@@ -191,7 +198,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
         }
 
-        const average = sum / collection.features.length;
+        const average = sum / count;
 
         if (min === max) {
             return [0, max, average];

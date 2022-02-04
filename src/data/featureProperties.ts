@@ -1,5 +1,7 @@
 export interface AverageValueProperties {
-    averageValue: number;
+    averageValues: {
+        [id: string]: number;
+    };
 }
 
 export interface RegionProperties extends AverageValueProperties {
