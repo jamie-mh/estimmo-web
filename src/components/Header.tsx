@@ -3,7 +3,9 @@ import React from 'react';
 import './Header.scss';
 
 interface HeaderProps {
-
+    onEstimateClick: () => void;
+    onAboutClick: () => void;
+    onContactClick: () => void;
 }
 
 interface HeaderState {
@@ -26,6 +28,11 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
 
     public render(): React.ReactElement {
         const { isNavOpen } = this.state;
+        const {
+            onEstimateClick,
+            onAboutClick,
+            onContactClick,
+        } = this.props;
 
         return (
             <header id="head" className="sm-pr md-pl3 md-pr3">
@@ -45,11 +52,13 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                     <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">Fermer</button>
 
                     <ul>
-                        <li><a href="/a-propos">À Propos</a></li>
-                        <li><a href="/contact">Nous Contacter</a></li>
+                        <li><a href="#about" onClick={(): void => { onAboutClick(); }}>À Propos</a></li>
+                        <li><a href="#contact" onClick={(): void => { onContactClick(); }}>Nous Contacter</a></li>
                     </ul>
 
-                    <button type="button" className="button primary sm-ml sm-mt md-mr2">Estimer mon bien</button>
+                    <button type="button" className="button primary sm-ml sm-mt md-mr2" onClick={(): void => { onEstimateClick(); }}>
+                        Estimer mon bien
+                    </button>
                 </nav>
             </header>
         );
