@@ -136,6 +136,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             layout: {},
             paint: {
                 'line-color': '#171717',
+                'line-opacity': 0.6,
                 'line-width': 2,
             },
         });
