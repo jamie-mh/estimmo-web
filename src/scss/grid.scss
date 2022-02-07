@@ -16,6 +16,26 @@
     flex-wrap: wrap;
 }
 
+.row.gaps {
+    margin-left: -12px;
+    margin-right: -12px;
+
+    [class^="sm-col"], [class^="md-col"] {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+.row.gaps2 {
+    margin-left: -24px;
+    margin-right: -24px;
+
+    [class^="sm-col"], [class^="md-col"] {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+
 .row.reverse {
     flex-direction: row-reverse;
 }

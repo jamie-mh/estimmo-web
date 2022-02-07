@@ -1,6 +1,7 @@
 import React from 'react';
 
 import AboutModal from './AboutModal';
+import EstimateModal from './EstimateModal';
 import Header from './Header';
 import InfoBox from './InfoBox';
 import Map from './Map';
@@ -12,6 +13,7 @@ interface AppProps {
 }
 
 interface AppState {
+    isEstimateModalOpen: boolean;
     isAboutModalOpen: boolean;
 }
 
@@ -19,32 +21,38 @@ export default class App extends React.Component<AppProps, AppState> {
     public constructor(props: AppProps) {
         super(props);
         this.state = {
+            isEstimateModalOpen: false,
             isAboutModalOpen: false,
         };
     }
 
     public render(): React.ReactElement {
-        const { isAboutModalOpen } = this.state;
+        const { isEstimateModalOpen, isAboutModalOpen } = this.state;
 
         return (
             <main>
-                <Header onEstimateClick={(): void => { }} onAboutClick={(): void => { this.openAboutModal(); }} onContactClick={(): void => { }} />
+                <Header
+                    onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
+                    onAboutClick={(): void => { this.setAboutModalOpen(true); }}
+                    onContactClick={(): void => { }}
+                />
                 <Map />
                 <InfoBox />
-                { isAboutModalOpen && <AboutModal onClose={(): void => { this.closeAboutModal(); }} />}
+                { isEstimateModalOpen && <EstimateModal onClose={(): void => { this.setEstimateModalOpen(false); }} />}
+                { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
             </main>
         );
     }
 
-    private openAboutModal(): void {
+    private setEstimateModalOpen(isOpen: boolean): void {
         this.setState({
-            isAboutModalOpen: true,
+            isEstimateModalOpen: isOpen,
         });
     }
 
-    private closeAboutModal(): void {
+    private setAboutModalOpen(isOpen: boolean): void {
         this.setState({
-            isAboutModalOpen: false,
+            isAboutModalOpen: isOpen,
         });
     }
 }

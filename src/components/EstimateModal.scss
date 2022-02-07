@@ -1,0 +1,28 @@
+@import "../scss/values";
+
+.estimate-type-radio {
+    label {
+        display: block;
+        text-align: center;
+        font-size: 22px;
+        border: solid 1px $neutral_600;
+        cursor: pointer;
+        padding: 30px;
+        margin-bottom: 0;
+        border-radius: 8px;
+        
+        .material-icons {
+            display: block;
+            font-size: 32px;
+            margin: 0 0 12px 0;
+        }
+    }
+
+    input {
+        display: none;
+    }
+
+    input:checked + label {
+        background: $neutral_400;
+    }
+}
