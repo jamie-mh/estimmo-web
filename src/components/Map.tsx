@@ -47,7 +47,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const map = new mapbox.Map({
             container: this.mapElement.current,
-            style: 'mapbox://styles/mapbox/streets-v11',
+            style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh',
             center: [1.7191036, 46.71109],
             zoom: 5,
         });
