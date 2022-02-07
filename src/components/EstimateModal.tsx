@@ -49,7 +49,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                 <label htmlFor="estimate-address">Adresse</label>
                 <div className="row mb2">
                     <div className="sm-col12 sm-mb md-col9">
-                        <input id="estimate-address" type="text" placeholder="Tapez pour rechercher" />
+                        <input id="estimate-address" type="text" placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher" />
                     </div>
                     <div className="sm-col12 md-col3 md-pl">
                         <button type="button" className="button w100">
