@@ -1,6 +1,7 @@
 import React from 'react';
 
 import AboutModal from './AboutModal';
+import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
 import Header from './Header';
 import InfoBox from './InfoBox';
@@ -15,6 +16,7 @@ interface AppProps {
 interface AppState {
     isEstimateModalOpen: boolean;
     isAboutModalOpen: boolean;
+    isContactModalOpen: boolean;
 }
 
 export default class App extends React.Component<AppProps, AppState> {
@@ -23,23 +25,25 @@ export default class App extends React.Component<AppProps, AppState> {
         this.state = {
             isEstimateModalOpen: false,
             isAboutModalOpen: false,
+            isContactModalOpen: false,
         };
     }
 
     public render(): React.ReactElement {
-        const { isEstimateModalOpen, isAboutModalOpen } = this.state;
+        const { isEstimateModalOpen, isAboutModalOpen, isContactModalOpen } = this.state;
 
         return (
             <main>
                 <Header
                     onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
                     onAboutClick={(): void => { this.setAboutModalOpen(true); }}
-                    onContactClick={(): void => { }}
+                    onContactClick={(): void => { this.setContactModalOpen(true); }}
                 />
                 <Map />
                 <InfoBox />
                 { isEstimateModalOpen && <EstimateModal onClose={(): void => { this.setEstimateModalOpen(false); }} />}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
+                { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
             </main>
         );
     }
@@ -53,6 +57,12 @@ export default class App extends React.Component<AppProps, AppState> {
     private setAboutModalOpen(isOpen: boolean): void {
         this.setState({
             isAboutModalOpen: isOpen,
+        });
+    }
+
+    private setContactModalOpen(isOpen: boolean): void {
+        this.setState({
+            isContactModalOpen: isOpen,
         });
     }
 }
