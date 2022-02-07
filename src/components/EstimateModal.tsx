@@ -22,7 +22,10 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
         return (
             <Modal title="Estimer mon bien" onClose={onClose}>
-                <p className="mt0 mb2">Grâce à notre base de données de transactions foncières, nous vous proposons un outil qui vous permet d&apos;estimer la valeur de votre bien selon certains critères.</p>
+                <p className="mt0 mb2">
+                    Grâce à notre base de données de transactions foncières, nous vous proposons un outil qui vous
+                    permet d&apos;estimer la valeur de votre bien selon certains critères.
+                </p>
 
                 <label className="mb">Type de bien</label>
                 <div className="row gaps mb2">
