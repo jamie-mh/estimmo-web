@@ -4,6 +4,7 @@ import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
 import Header from './Header';
+import HelpBox from './HelpBox';
 import InfoBox from './InfoBox';
 import Map from './Map';
 
@@ -41,6 +42,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 />
                 <Map />
                 <InfoBox />
+                <HelpBox />
                 { isEstimateModalOpen && <EstimateModal onClose={(): void => { this.setEstimateModalOpen(false); }} />}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
                 { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
