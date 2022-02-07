@@ -1,5 +1,10 @@
-import React from 'react';
+import { Feature, Point } from 'geojson';
+import React, { ChangeEvent } from 'react';
+import { debounce } from 'ts-debounce';
 
+import { AddressProperties } from '../data/addressProperties';
+import { PropertyType } from '../data/propertyType';
+import { AddressService } from '../services/addressService';
 import Modal from './Modal';
 
 import './EstimateModal.scss';
@@ -9,16 +14,85 @@ interface EstimateModalProps {
 }
 
 interface EstimateModalState {
+    addressSuggestions: Feature<Point, AddressProperties>[];
 
+    type: PropertyType;
+    coordinates: Point | null;
+    buildingSurface: number | null;
+    landSurface: number | null;
+    roomCount: number | null;
 }
 
 export default class EstimateModal extends React.Component<EstimateModalProps, EstimateModalState> {
+    private addressService: AddressService;
+
     public constructor(props: EstimateModalProps) {
         super(props);
+        this.addressService = new AddressService();
+        this.state = {
+            addressSuggestions: [],
+            type: PropertyType.HOUSE,
+            coordinates: null,
+            buildingSurface: null,
+            landSurface: null,
+            roomCount: null,
+        };
+    }
+
+    private updateAddressSuggestions = debounce(async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+        const address = event.target.value;
+
+        if (address === '') {
+            return;
+        }
+
+        const suggestions = await this.addressService.searchAddress(address);
+
+        this.setState({
+            addressSuggestions: suggestions.features,
+        });
+    }, 500);
+
+    private async submit(): Promise<void> {
+        return new Promise<void>(() => {
+            const {
+                type, coordinates, buildingSurface, landSurface, roomCount,
+            } = this.state;
+
+            console.log('type:', type);
+            console.log('coordinates:', coordinates);
+            console.log('building surface:', buildingSurface);
+            console.log('land surface:', landSurface);
+            console.log('room count:', roomCount);
+        });
+    }
+
+    private onAddressSuggestionClick(feature: Feature<Point>): void {
+        this.setState({
+            coordinates: feature.geometry,
+        });
     }
 
     public render(): React.ReactElement {
         const { onClose } = this.props;
+        const {
+            type, addressSuggestions, buildingSurface, landSurface, roomCount,
+        } = this.state;
+
+        const suggestionItems = addressSuggestions.map(
+            (feature): React.ReactElement => (
+                <div
+                    className="item"
+                    role="button"
+                    tabIndex={0}
+                    key={feature.properties.id}
+                    onClick={(): void => { this.onAddressSuggestionClick(feature); }}
+                    onKeyDown={(event): void => { if (event.key === 'Enter') { this.onAddressSuggestionClick(feature); } }}
+                >
+                    {feature.properties.label}
+                </div>
+            ),
+        );
 
         return (
             <Modal title="Estimer mon bien" onClose={onClose}>
@@ -31,7 +105,14 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                 <div className="row gaps mb2">
                     <div className="sm-col6">
                         <div className="estimate-type-radio">
-                            <input type="radio" name="estimate-type" id="estimate-house" value="house" checked />
+                            <input
+                                type="radio"
+                                name="estimate-type"
+                                id="estimate-house"
+                                value="house"
+                                onChange={(): void => { this.setState({ type: PropertyType.HOUSE }); }}
+                                checked={type === PropertyType.HOUSE}
+                            />
                             <label htmlFor="estimate-house">
                                 <span className="material-icons">house</span>
                                 Maison
@@ -40,7 +121,14 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     </div>
                     <div className="sm-col6">
                         <div className="estimate-type-radio">
-                            <input type="radio" name="estimate-type" id="estimate-apartment" value="apartment" />
+                            <input
+                                type="radio"
+                                name="estimate-type"
+                                id="estimate-apartment"
+                                value="apartment"
+                                onChange={(): void => { this.setState({ type: PropertyType.APARTMENT }); }}
+                                checked={type === PropertyType.APARTMENT}
+                            />
                             <label htmlFor="estimate-apartment">
                                 <span className="material-icons"> apartment</span>
                                 Appartment
@@ -52,7 +140,17 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                 <label htmlFor="estimate-address">Adresse</label>
                 <div className="row mb2">
                     <div className="sm-col12 sm-mb md-col9">
-                        <input id="estimate-address" type="text" placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher" />
+                        <div className="address-autocomplete">
+                            <input
+                                id="estimate-address"
+                                type="text"
+                                placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher"
+                                onChange={async (event): Promise<void> => this.updateAddressSuggestions(event)}
+                            />
+                            <div className="suggestions">
+                                {suggestionItems}
+                            </div>
+                        </div>
                     </div>
                     <div className="sm-col12 md-col3 md-pl">
                         <button type="button" className="button w100">
@@ -69,7 +167,13 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                             <sup>2</sup>
                             )
                         </label>
-                        <input id="estimate-building-surface" type="number" placeholder="ex: 110" />
+                        <input
+                            id="estimate-building-surface"
+                            type="number"
+                            placeholder="ex: 110"
+                            value={buildingSurface?.toString()}
+                            onChange={(event): void => { this.setState({ buildingSurface: +event.target.value }); }}
+                        />
                     </div>
                     <div className="sm-col12 sm-mb2 md-col4">
                         <label htmlFor="estimate-land-surface">
@@ -77,15 +181,33 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                             <sup>2</sup>
                             )
                         </label>
-                        <input id="estimate-land-surface" type="number" placeholder="ex: 1000" />
+                        <input
+                            id="estimate-land-surface"
+                            type="number"
+                            placeholder="ex: 1000"
+                            value={landSurface?.toString()}
+                            onChange={(event): void => { this.setState({ landSurface: +event.target.value }); }}
+                        />
                     </div>
                     <div className="sm-col12 md-col4">
                         <label htmlFor="estimate-room-count">Nombre de pièces</label>
-                        <input id="estimate-room-count" type="number" placeholder="ex: 5" />
+                        <input
+                            id="estimate-room-count"
+                            type="number"
+                            placeholder="ex: 5"
+                            value={roomCount?.toString()}
+                            onChange={(event): void => { this.setState({ roomCount: +event.target.value }); }}
+                        />
                     </div>
                 </div>
 
-                <button className="button primary right" type="submit">Estimer mon bien</button>
+                <button
+                    className="button primary right"
+                    type="submit"
+                    onClick={async (): Promise<void> => { await this.submit(); }}
+                >
+                    Estimer mon bien
+                </button>
             </Modal>
         );
     }
