@@ -64,7 +64,9 @@
         }
     }
 
-    input:focus + .suggestions, input:active + .suggestions, .suggestions:active {
+    input:not(:disabled):focus + .suggestions,
+    input:not(:disabled):active + .suggestions,
+    .suggestions:active {
         display: block;
     }
 }
