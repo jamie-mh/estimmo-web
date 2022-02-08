@@ -15,4 +15,15 @@ export class AddressService {
 
         return response.data;
     }
+
+    public async searchPosition(latitude: number, longitude: number): Promise<FeatureCollection<Point, AddressProperties>> {
+        const response = await axios.get<FeatureCollection<Point, AddressProperties>>(`${constants.AddressApiUrl}/reverse`, {
+            params: {
+                lat: latitude,
+                lon: longitude,
+            },
+        });
+
+        return response.data;
+    }
 }

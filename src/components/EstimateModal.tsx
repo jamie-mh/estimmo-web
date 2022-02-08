@@ -15,6 +15,7 @@ interface EstimateModalProps {
 
 interface EstimateModalState {
     addressSuggestions: Feature<Point, AddressProperties>[];
+    currentlyGeolocating: boolean;
 
     type: PropertyType;
     address: string;
@@ -32,6 +33,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         this.addressService = new AddressService();
         this.state = {
             addressSuggestions: [],
+            currentlyGeolocating: false,
             type: PropertyType.HOUSE,
             address: '',
             coordinates: null,
@@ -69,6 +71,32 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         });
     }
 
+    private async geolocate(): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            this.setState({ currentlyGeolocating: true });
+
+            navigator.geolocation.getCurrentPosition((position) => {
+                this.addressService.searchPosition(position.coords.latitude, position.coords.longitude).then((suggestions) => {
+                    const suggestion = suggestions.features[0];
+                    this.setState({
+                        currentlyGeolocating: false,
+                        address: suggestion.properties.label,
+                        coordinates: suggestion.geometry,
+                    });
+                    resolve();
+                }).catch((err) => {
+                    reject(err);
+                });
+            }, (error) => {
+                this.setState({ currentlyGeolocating: false });
+                reject(error);
+            }, {
+                enableHighAccuracy: true,
+                timeout: 6000,
+            });
+        });
+    }
+
     private async onAddressChanged(event: ChangeEvent<HTMLInputElement>): Promise<void> {
         this.setState({
             address: event.target.value,
@@ -86,7 +114,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     public render(): React.ReactElement {
         const { onClose } = this.props;
         const {
-            type, address, addressSuggestions, buildingSurface, landSurface, roomCount,
+            type, address, currentlyGeolocating, addressSuggestions, buildingSurface, landSurface, roomCount,
         } = this.state;
 
         const suggestionItems = addressSuggestions.map(
@@ -165,7 +193,12 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                         </div>
                     </div>
                     <div className="sm-col12 md-col3 md-pl">
-                        <button type="button" className="button w100">
+                        <button
+                            type="button"
+                            className="button w100"
+                            disabled={currentlyGeolocating}
+                            onClick={async (): Promise<void> => { await this.geolocate(); }}
+                        >
                             <span className="material-icons">my_location</span>
                             Me localiser
                         </button>
