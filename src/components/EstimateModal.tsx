@@ -99,7 +99,6 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
     private async onAddressChanged(event: ChangeEvent<HTMLInputElement>): Promise<void> {
         this.setState({
-            addressSuggestions: [],
             address: event.target.value,
         });
         await this.updateAddressSuggestions();
