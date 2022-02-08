@@ -1,9 +1,10 @@
 import React from 'react';
 
+import { SelectedFeature } from '../data/featureProperties';
 import './InfoBox.scss';
 
 interface InfoBoxProps {
-
+    selectedFeatures: SelectedFeature;
 }
 
 interface InfoBoxState {
@@ -11,47 +12,87 @@ interface InfoBoxState {
 }
 
 export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState> {
+    private numberFormat = new Intl.NumberFormat('fr-FR');
+
     public constructor(props: InfoBoxProps) {
         super(props);
     }
 
-    public render(): React.ReactElement {
+    public render(): React.ReactElement | null {
+        const { selectedFeatures } = this.props;
+        const currentFeature = selectedFeatures.town
+            || selectedFeatures.department
+            || selectedFeatures.region
+            || selectedFeatures.country;
+
+        if (!currentFeature) {
+            return null;
+        }
+
+        let currentAverageValues = currentFeature.averageValues || null;
+        let currentMinValues = currentFeature.minValues || null;
+        let currentMaxValues = currentFeature.maxValues || null;
+
+        if (selectedFeatures.section) {
+            currentAverageValues = selectedFeatures.section.averageValues || null;
+            currentMinValues = selectedFeatures.town?.minValues || null;
+            currentMaxValues = selectedFeatures.town?.maxValues || null;
+        }
+
         return (
             <div id="info-box">
                 <h1>
-                    Brest
-                    <small>(29600)</small>
+                    {selectedFeatures.section ? selectedFeatures.town?.name : currentFeature.name}
+                    {selectedFeatures.section?.id || selectedFeatures.town?.id || selectedFeatures.department?.id ? (
+                        <small>
+                            (
+                            {selectedFeatures.section?.id || selectedFeatures.town?.id || selectedFeatures.department?.id}
+                            )
+                        </small>
+                    ) : ''}
                 </h1>
 
                 <div className="breadcrumbs mb2">
-                    <a href="/bretagne">Bretagne</a>
-                    <a href="/finistere">Finistère</a>
+                    {selectedFeatures.department ? <a href={selectedFeatures.region?.name}>{selectedFeatures.region?.name}</a> : ''}
+                    {selectedFeatures.town ? <a href={selectedFeatures.department?.name}>{selectedFeatures.department?.name}</a> : ''}
                 </div>
 
                 <div className="row mb2">
-                    <div className="sm-col6 value">
-                        <span className="material-icons mb">house</span>
-                        <div>
-                            1 928 € m
-                            <sup>2</sup>
-                        </div>
-                    </div>
-                    <div className="sm-col6 value">
-                        <span className="material-icons mb">apartment</span>
-                        <div>
-                            2 774 € m
-                            <sup>2</sup>
-                        </div>
-                    </div>
+                    {currentAverageValues && currentAverageValues['1']
+                        ? (
+                            <div className="sm-col6 value">
+                                <span className="material-icons mb">house</span>
+                                <div>
+                                    {(this.numberFormat.format(Math.round(currentAverageValues['1'])))}
+                                    € m
+                                    <sup>2</sup>
+                                </div>
+                            </div>
+                        )
+                        : ''}
+                    {currentAverageValues && currentAverageValues['2']
+                        ? (
+                            <div className="sm-col6 value">
+                                <span className="material-icons mb">apartment</span>
+                                <div>
+                                    {(this.numberFormat.format(Math.round(currentAverageValues['2'])))}
+                                    € m
+                                    <sup>2</sup>
+                                </div>
+                            </div>
+                        )
+                        : ''}
                 </div>
 
                 <div className="scale mb" />
                 <span className="left">
-                    1200 € m
+                    {(currentMinValues && currentMinValues['1'] ? this.numberFormat.format(Math.round(currentMinValues['1'])) : 0)}
+                    € m
                     <sup>2</sup>
                 </span>
                 <span className="right">
-                    3800 € m
+                    {(currentMaxValues && currentMaxValues['1'] ? this.numberFormat.format(Math.round(currentMaxValues['1'])) : 0)}
+                    € m
                     <sup>2</sup>
                 </span>
             </div>

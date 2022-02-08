@@ -1,7 +1,31 @@
+export interface SelectedFeature {
+    country: CountryProperties | null;
+    region: RegionProperties | null;
+    department: DepartmentProperties | null;
+    town: TownProperties | null;
+    section: SectionProperties | null;
+}
+
+export interface MapBoxProperties {
+    id: string;
+    name: string;
+    averageValues: string;
+}
+
 export interface AverageValueProperties {
     averageValues: {
         [id: string]: number;
-    };
+    } | null;
+    minValues: {
+        [id: string]: number;
+    } | null;
+    maxValues: {
+        [id: string]: number;
+    } | null;
+}
+
+export interface CountryProperties extends AverageValueProperties {
+    name: string;
 }
 
 export interface RegionProperties extends AverageValueProperties {
@@ -11,7 +35,6 @@ export interface RegionProperties extends AverageValueProperties {
 
 export interface DepartmentProperties extends AverageValueProperties {
     id: string;
-    regionId: string;
     name: string;
 }
 

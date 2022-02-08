@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { SelectedFeature } from '../data/featureProperties';
 import AboutModal from './AboutModal';
 import Header from './Header';
 import InfoBox from './InfoBox';
@@ -13,6 +14,7 @@ interface AppProps {
 
 interface AppState {
     isAboutModalOpen: boolean;
+    selectedFeatures: SelectedFeature;
 }
 
 export default class App extends React.Component<AppProps, AppState> {
@@ -20,17 +22,24 @@ export default class App extends React.Component<AppProps, AppState> {
         super(props);
         this.state = {
             isAboutModalOpen: false,
+            selectedFeatures: {
+                country: null,
+                region: null,
+                department: null,
+                town: null,
+                section: null,
+            },
         };
     }
 
     public render(): React.ReactElement {
-        const { isAboutModalOpen } = this.state;
+        const { isAboutModalOpen, selectedFeatures } = this.state;
 
         return (
             <main>
                 <Header onEstimateClick={(): void => { }} onAboutClick={(): void => { this.openAboutModal(); }} onContactClick={(): void => { }} />
-                <Map />
-                <InfoBox />
+                <Map handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
+                <InfoBox selectedFeatures={selectedFeatures} />
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.closeAboutModal(); }} />}
             </main>
         );
@@ -45,6 +54,12 @@ export default class App extends React.Component<AppProps, AppState> {
     private closeAboutModal(): void {
         this.setState({
             isAboutModalOpen: false,
+        });
+    }
+
+    private parentHandleSelectedFeatureChange(selectedFeatures: SelectedFeature): void {
+        this.setState({
+            selectedFeatures,
         });
     }
 }
