@@ -186,6 +186,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher"
                                 value={address}
                                 className={addressSuggestions.length > 0 ? 'has-suggestions' : ''}
+                                disabled={currentlyGeolocating}
                                 onChange={async (event): Promise<void> => this.onAddressChanged(event)}
                             />
                             <div className="suggestions">
