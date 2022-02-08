@@ -17,6 +17,7 @@ interface EstimateModalState {
     addressSuggestions: Feature<Point, AddressProperties>[];
 
     type: PropertyType;
+    address: string;
     coordinates: Point | null;
     buildingSurface: number | null;
     landSurface: number | null;
@@ -32,6 +33,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         this.state = {
             addressSuggestions: [],
             type: PropertyType.HOUSE,
+            address: '',
             coordinates: null,
             buildingSurface: null,
             landSurface: null,
@@ -39,8 +41,8 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         };
     }
 
-    private updateAddressSuggestions = debounce(async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
-        const address = event.target.value;
+    private updateAddressSuggestions = debounce(async (): Promise<void> => {
+        const { address } = this.state;
 
         if (address === '') {
             return;
@@ -67,16 +69,24 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         });
     }
 
-    private onAddressSuggestionClick(feature: Feature<Point>): void {
+    private async onAddressChanged(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+        this.setState({
+            address: event.target.value,
+        });
+        await this.updateAddressSuggestions();
+    }
+
+    private onAddressSuggestionClick(feature: Feature<Point, AddressProperties>): void {
         this.setState({
             coordinates: feature.geometry,
+            address: feature.properties.label,
         });
     }
 
     public render(): React.ReactElement {
         const { onClose } = this.props;
         const {
-            type, addressSuggestions, buildingSurface, landSurface, roomCount,
+            type, address, addressSuggestions, buildingSurface, landSurface, roomCount,
         } = this.state;
 
         const suggestionItems = addressSuggestions.map(
@@ -145,7 +155,8 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 id="estimate-address"
                                 type="text"
                                 placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher"
-                                onChange={async (event): Promise<void> => this.updateAddressSuggestions(event)}
+                                value={address}
+                                onChange={async (event): Promise<void> => this.onAddressChanged(event)}
                             />
                             <div className="suggestions">
                                 {suggestionItems}
