@@ -30,7 +30,7 @@
 .address-autocomplete {
     position: relative;
 
-    input:focus {
+    input.has-suggestions:focus {
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
     }
