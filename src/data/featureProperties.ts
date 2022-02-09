@@ -10,6 +10,7 @@ export interface MapBoxProperties {
     id: string;
     name: string;
     averageValues: string;
+    postCode?: string;
 }
 
 export interface AverageValueProperties {
@@ -41,6 +42,7 @@ export interface DepartmentProperties extends AverageValueProperties {
 export interface TownProperties extends AverageValueProperties {
     id: string;
     name: string;
+    postCode: string;
 }
 
 export interface SectionProperties extends AverageValueProperties {

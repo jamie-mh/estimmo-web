@@ -587,6 +587,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                         averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
                         minValues: town?.minValues || null,
                         maxValues: town?.maxValues || null,
+                        postCode: properties.postCode || '',
                     },
                 });
 

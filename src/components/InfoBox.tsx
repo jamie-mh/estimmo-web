@@ -46,7 +46,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                     {selectedFeatures.section?.id || selectedFeatures.town?.id || selectedFeatures.department?.id ? (
                         <small>
                             (
-                            {selectedFeatures.section?.id || selectedFeatures.town?.id || selectedFeatures.department?.id}
+                            {selectedFeatures.section?.id || selectedFeatures.town?.postCode || selectedFeatures.department?.id}
                             )
                         </small>
                     ) : ''}
