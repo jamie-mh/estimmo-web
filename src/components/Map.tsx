@@ -686,6 +686,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         }
 
         const { region, department } = this.state;
+        const { handleSelectedFeatureChange } = this.props;
 
         if (level === 1 && region?.id) {
             this.setState({
@@ -695,13 +696,21 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
 
             this.map.setZoom(7.5);
+
+            setTimeout(() => {
+                handleSelectedFeatureChange(this.state);
+            });
         } else if (level === 2 && department?.id) {
             this.setState({
                 town: null,
                 section: null,
             });
 
-            this.map.setZoom(4);
+            this.map.setZoom(9);
+
+            setTimeout(() => {
+                handleSelectedFeatureChange(this.state);
+            });
         }
     }
 }
