@@ -44,8 +44,14 @@ a {
     text-decoration: none;
 }
 
-a:hover {
+a:hover,button.link:hover {
     text-decoration: underline;
+}
+
+button.link {
+    border: none;
+    background: none;
+    color: $accent_600
 }
 
 .material-icons {

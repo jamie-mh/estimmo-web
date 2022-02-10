@@ -206,6 +206,7 @@
             "unusedExports": true
         }],
         "react/jsx-indent": [2, 4],
+        "react/jsx-indent-props": ["error", 4],
         "react/jsx-filename-extension": [1, { "extensions": [".jsx", ".tsx"] }],
         "react/sort-comp": [0],
         "react/prefer-stateless-function": "off"

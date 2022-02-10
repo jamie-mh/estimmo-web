@@ -19,6 +19,7 @@ interface MapProps {
 }
 
 export default class Map extends React.Component<MapProps, SelectedFeature> {
+    private map: mapbox.Map | null = null;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
 
@@ -41,31 +42,35 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             return;
         }
 
-        const map = new mapbox.Map({
+        this.map = new mapbox.Map({
             container: this.mapElement.current,
             style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh',
             center: [1.7191036, 46.71109],
             zoom: 5,
         });
 
-        map.on('load', (event: mapbox.MapboxEvent) => {
+        this.map.on('load', (event: mapbox.MapboxEvent) => {
             event.target.resize();
 
             (async (): Promise<void> => {
-                await this.loadRegions(event.target);
+                await this.loadRegions();
             })().catch((err) => {
                 // eslint-disable-next-line no-console
                 console.log(err);
             });
         });
 
-        map.on('zoomend', (event) => {
-            this.onMapZoom(event.target);
+        this.map.on('zoomend', () => {
+            this.onMapZoom();
         });
     }
 
-    public onMapZoom(map: mapbox.Map): void {
-        const zoom = map.getZoom();
+    public onMapZoom(): void {
+        if (!this.map) {
+            return;
+        }
+
+        const zoom = this.map.getZoom();
 
         const {
             region,
@@ -102,22 +107,22 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         const showTowns = maybeShowTowns || (!maybeShowRegions && !maybeShowDepartments && !town?.id);
         const showSections = maybeShowSections || (!maybeShowRegions && !maybeShowDepartments && !maybeShowTowns);
 
-        this.setLayerVisibility(map, 'regions', showRegions);
-        this.setLayerVisibility(map, 'regions-outline', showRegions);
+        this.setLayerVisibility('regions', showRegions);
+        this.setLayerVisibility('regions-outline', showRegions);
 
         if (region?.id) {
-            this.setLayerVisibility(map, 'departments', showDepartments);
-            this.setLayerVisibility(map, 'departments-outline', showDepartments);
+            this.setLayerVisibility('departments', showDepartments);
+            this.setLayerVisibility('departments-outline', showDepartments);
         }
 
         if (department?.id) {
-            this.setLayerVisibility(map, 'towns', showTowns);
-            this.setLayerVisibility(map, 'towns-outline', showTowns);
+            this.setLayerVisibility('towns', showTowns);
+            this.setLayerVisibility('towns-outline', showTowns);
         }
 
         if (town?.id) {
-            this.setLayerVisibility(map, 'sections', showSections);
-            this.setLayerVisibility(map, 'sections-outline', showSections);
+            this.setLayerVisibility('sections', showSections);
+            this.setLayerVisibility('sections-outline', showSections);
         }
 
         let newState = {};
@@ -165,8 +170,12 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         );
     }
 
-    private addOutlineLayer(map: mapbox.Map, id: string): void {
-        map.addLayer({
+    private addOutlineLayer(id: string): void {
+        if (!this.map) {
+            return;
+        }
+
+        this.map.addLayer({
             id: `${id}-outline`,
             type: 'line',
             source: id,
@@ -179,8 +188,12 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         });
     }
 
-    private addPropertyValuesLayer(map: mapbox.Map, id: string, min: number, max: number, avg: number): void {
-        map.addLayer({
+    private addPropertyValuesLayer(id: string, min: number, max: number, avg: number): void {
+        if (!this.map) {
+            return;
+        }
+
+        this.map.addLayer({
             id,
             type: 'fill',
             source: id,
@@ -246,38 +259,50 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         return [min, max, average];
     }
 
-    private clearLayerAndSource(map: mapbox.Map, id: string): void {
+    private clearLayerAndSource(id: string): void {
+        if (!this.map) {
+            return;
+        }
+
         const outlineId = `${id}-outline`;
 
-        if (map.getLayer(outlineId) as mapbox.AnyLayer | undefined) {
-            map.removeLayer(outlineId);
+        if (this.map.getLayer(outlineId) as mapbox.AnyLayer | undefined) {
+            this.map.removeLayer(outlineId);
         }
 
-        if (map.getLayer(id) as mapbox.AnyLayer | undefined) {
-            map.removeLayer(id);
+        if (this.map.getLayer(id) as mapbox.AnyLayer | undefined) {
+            this.map.removeLayer(id);
         }
 
-        const source = map.getSource(id) as AnySourceImpl | undefined;
+        const source = this.map.getSource(id) as AnySourceImpl | undefined;
 
         if (source) {
-            map.removeSource(id);
+            this.map.removeSource(id);
         }
     }
 
-    private enablePointerOnLayerHover(map: mapbox.Map, layerId: string): void {
-        map.on('mouseenter', layerId, (e) => {
+    private enablePointerOnLayerHover(layerId: string): void {
+        if (!this.map) {
+            return;
+        }
+
+        this.map.on('mouseenter', layerId, (e) => {
             e.target.getCanvas().style.cursor = 'pointer';
         });
 
-        map.on('mouseleave', layerId, (e) => {
+        this.map.on('mouseleave', layerId, (e) => {
             e.target.getCanvas().style.cursor = '';
         });
     }
 
-    private fitToBoundingBox(map: mapbox.Map, bbox: BBox): void {
+    private fitToBoundingBox(bbox: BBox): void {
+        if (!this.map) {
+            return;
+        }
+
         const [lat1, lon1, lat2, lon2] = bbox;
 
-        map.fitBounds([
+        this.map.fitBounds([
             [lat1, lon1],
             [lat2, lon2],
         ]);
@@ -291,15 +316,19 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         return features[0]?.properties as MapBoxProperties;
     }
 
-    private async loadDepartments(map: mapbox.Map, regionId: string): Promise<void> {
-        const departments = await this.cadastreService.getDepartments(regionId);
-        const existingSource = map.getSource('departments') as GeoJSONSource | undefined;
-
-        if (existingSource) {
-            this.clearLayerAndSource(map, 'departments');
+    private async loadDepartments(regionId: string): Promise<void> {
+        if (!this.map) {
+            return;
         }
 
-        map.addSource('departments', {
+        const departments = await this.cadastreService.getDepartments(regionId);
+        const existingSource = this.map.getSource('departments') as GeoJSONSource | undefined;
+
+        if (existingSource) {
+            this.clearLayerAndSource('departments');
+        }
+
+        this.map.addSource('departments', {
             type: 'geojson',
             data: departments,
         });
@@ -329,10 +358,14 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         }
 
-        this.addPropertyValuesLayer(map, 'departments', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
-        this.addOutlineLayer(map, 'departments');
+        this.addPropertyValuesLayer('departments', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addOutlineLayer('departments');
 
-        map.on('click', 'departments', (e) => {
+        this.map.on('click', 'departments', (e) => {
+            if (!this.map) {
+                return;
+            }
+
             const properties = this.getPropertiesFromFeatures(e.features);
 
             if (!properties) {
@@ -348,10 +381,14 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             const departmentFeature = departments.features.find((f) => f.properties.id === properties.id);
 
             if (departmentFeature?.bbox) {
-                this.fitToBoundingBox(map, departmentFeature.bbox);
+                this.fitToBoundingBox(departmentFeature.bbox);
             }
 
             (async (): Promise<void> => {
+                if (!this.map) {
+                    return;
+                }
+
                 this.setState({
                     department: {
                         ...department,
@@ -362,7 +399,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                     },
                 });
 
-                await this.loadTowns(map, properties.id);
+                await this.loadTowns(properties.id);
 
                 const { handleSelectedFeatureChange } = this.props;
                 handleSelectedFeatureChange(this.state);
@@ -372,13 +409,17 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         });
 
-        this.enablePointerOnLayerHover(map, 'departments');
+        this.enablePointerOnLayerHover('departments');
     }
 
-    private async loadRegions(map: mapbox.Map): Promise<void> {
+    private async loadRegions(): Promise<void> {
+        if (!this.map) {
+            return;
+        }
+
         const regions = await this.cadastreService.getRegions();
 
-        map.addSource('regions', {
+        this.map.addSource('regions', {
             type: 'geojson',
             data: regions,
         });
@@ -406,27 +447,31 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             },
         });
 
-        this.addPropertyValuesLayer(map, 'regions', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
-        this.addOutlineLayer(map, 'regions');
+        this.addPropertyValuesLayer('regions', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addOutlineLayer('regions');
 
         const { handleSelectedFeatureChange } = this.props;
         handleSelectedFeatureChange(this.state);
 
-        map.on('click', 'regions', (e) => {
+        this.map.on('click', 'regions', (e) => {
+            if (!this.map) {
+                return;
+            }
+
             const properties = this.getPropertiesFromFeatures(e.features);
 
             if (!properties) {
                 return;
             }
 
-            this.clearLayerAndSource(map, 'departments');
-            this.clearLayerAndSource(map, 'towns');
+            this.clearLayerAndSource('departments');
+            this.clearLayerAndSource('towns');
 
             // The event feature doesn't have the bbox property, so find it in the source
             const regionFeature = regions.features.find((f) => f.properties.id === properties.id);
 
             if (regionFeature?.bbox) {
-                this.fitToBoundingBox(map, regionFeature.bbox);
+                this.fitToBoundingBox(regionFeature.bbox);
             }
 
             (async (): Promise<void> => {
@@ -442,7 +487,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                     },
                 });
 
-                await this.loadDepartments(map, properties.id);
+                await this.loadDepartments(properties.id);
 
                 handleSelectedFeatureChange(this.state);
             })().catch((err) => {
@@ -451,18 +496,22 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         });
 
-        this.enablePointerOnLayerHover(map, 'regions');
+        this.enablePointerOnLayerHover('regions');
     }
 
-    private async loadSections(map: mapbox.Map, townId: string): Promise<void> {
-        const sections = await this.cadastreService.getSections(townId);
-        const existingSource = map.getSource('sections') as GeoJSONSource | undefined;
-
-        if (existingSource) {
-            this.clearLayerAndSource(map, 'sections');
+    private async loadSections(townId: string): Promise<void> {
+        if (!this.map) {
+            return;
         }
 
-        map.addSource('sections', {
+        const sections = await this.cadastreService.getSections(townId);
+        const existingSource = this.map.getSource('sections') as GeoJSONSource | undefined;
+
+        if (existingSource) {
+            this.clearLayerAndSource('sections');
+        }
+
+        this.map.addSource('sections', {
             type: 'geojson',
             data: sections,
         });
@@ -492,10 +541,14 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         }
 
-        this.addPropertyValuesLayer(map, 'sections', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
-        this.addOutlineLayer(map, 'sections');
+        this.addPropertyValuesLayer('sections', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addOutlineLayer('sections');
 
-        map.on('click', 'sections', (e) => {
+        this.map.on('click', 'sections', (e) => {
+            if (!this.map) {
+                return;
+            }
+
             const properties = this.getPropertiesFromFeatures(e.features);
 
             if (!properties) {
@@ -505,7 +558,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             const sectionFeature = sections.features.find((f) => f.properties.id === properties.id);
 
             if (sectionFeature?.bbox) {
-                this.fitToBoundingBox(map, sectionFeature.bbox);
+                this.fitToBoundingBox(sectionFeature.bbox);
             }
 
             this.setState({
@@ -521,18 +574,22 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             handleSelectedFeatureChange(this.state);
         });
 
-        this.enablePointerOnLayerHover(map, 'sections');
+        this.enablePointerOnLayerHover('sections');
     }
 
-    private async loadTowns(map: mapbox.Map, departmentId: string): Promise<void> {
-        const towns = await this.cadastreService.getTowns(departmentId);
-        const existingSource = map.getSource('towns') as GeoJSONSource | undefined;
-
-        if (existingSource) {
-            this.clearLayerAndSource(map, 'towns');
+    private async loadTowns(departmentId: string): Promise<void> {
+        if (!this.map) {
+            return;
         }
 
-        map.addSource('towns', {
+        const towns = await this.cadastreService.getTowns(departmentId);
+        const existingSource = this.map.getSource('towns') as GeoJSONSource | undefined;
+
+        if (existingSource) {
+            this.clearLayerAndSource('towns');
+        }
+
+        this.map.addSource('towns', {
             type: 'geojson',
             data: towns,
         });
@@ -561,10 +618,14 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         }
 
-        this.addPropertyValuesLayer(map, 'towns', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
-        this.addOutlineLayer(map, 'towns');
+        this.addPropertyValuesLayer('towns', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addOutlineLayer('towns');
 
-        map.on('click', 'towns', (e) => {
+        this.map.on('click', 'towns', (e) => {
+            if (!this.map) {
+                return;
+            }
+
             const properties = this.getPropertiesFromFeatures(e.features);
 
             if (!properties) {
@@ -574,10 +635,14 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             const townFeature = towns.features.find((f) => f.properties.id === properties.id);
 
             if (townFeature?.bbox) {
-                this.fitToBoundingBox(map, townFeature.bbox);
+                this.fitToBoundingBox(townFeature.bbox);
             }
 
             (async (): Promise<void> => {
+                if (!this.map) {
+                    return;
+                }
+
                 const { town } = this.state;
 
                 this.setState({
@@ -591,7 +656,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                     },
                 });
 
-                await this.loadSections(map, properties.id);
+                await this.loadSections(properties.id);
 
                 const { handleSelectedFeatureChange } = this.props;
                 handleSelectedFeatureChange(this.state);
@@ -601,12 +666,42 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         });
 
-        this.enablePointerOnLayerHover(map, 'towns');
+        this.enablePointerOnLayerHover('towns');
     }
 
-    private setLayerVisibility(map: mapbox.Map, id: string, isVisible: boolean): void {
-        if (map.getLayer(id) as mapbox.AnyLayer | undefined) {
-            map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none');
+    private setLayerVisibility(id: string, isVisible: boolean): void {
+        if (!this.map) {
+            return;
+        }
+
+        if (this.map.getLayer(id) as mapbox.AnyLayer | undefined) {
+            this.map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none');
+        }
+    }
+
+    // eslint-disable-next-line react/no-unused-class-component-methods
+    public zoomToParentCollection(level: number): void {
+        if (!this.map) {
+            return;
+        }
+
+        const { region, department } = this.state;
+
+        if (level === 1 && region?.id) {
+            this.setState({
+                department: null,
+                town: null,
+                section: null,
+            });
+
+            this.map.setZoom(7.5);
+        } else if (level === 2 && department?.id) {
+            this.setState({
+                town: null,
+                section: null,
+            });
+
+            this.map.setZoom(4);
         }
     }
 }

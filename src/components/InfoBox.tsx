@@ -5,6 +5,7 @@ import './InfoBox.scss';
 
 interface InfoBoxProps {
     selectedFeatures: SelectedFeature;
+    zoomToParentCollection: (level: number) => void;
 }
 
 interface InfoBoxState {
@@ -16,6 +17,11 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
 
     public constructor(props: InfoBoxProps) {
         super(props);
+    }
+
+    private handleZoomToParentCollectionClick(level: number): void {
+        const { zoomToParentCollection } = this.props;
+        zoomToParentCollection(level);
     }
 
     public render(): React.ReactElement | null {
@@ -53,8 +59,27 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 </h1>
 
                 <div className="breadcrumbs mb2">
-                    {selectedFeatures.department ? <a href={selectedFeatures.region?.name}>{selectedFeatures.region?.name}</a> : ''}
-                    {selectedFeatures.town ? <a href={selectedFeatures.department?.name}>{selectedFeatures.department?.name}</a> : ''}
+                    {selectedFeatures.department
+                        ? (
+                            <button
+                                type="button"
+                                className="link"
+                                onClick={(): void => { this.handleZoomToParentCollectionClick(1); }}
+                            >
+                                {selectedFeatures.region?.name}
+                            </button>
+                        ) : ''}
+                    {selectedFeatures.town ? '/' : ''}
+                    {selectedFeatures.town
+                        ? (
+                            <button
+                                type="button"
+                                className="link"
+                                onClick={(): void => { this.handleZoomToParentCollectionClick(2); }}
+                            >
+                                {selectedFeatures.department?.name}
+                            </button>
+                        ) : ''}
                 </div>
 
                 <div className="row mb2">

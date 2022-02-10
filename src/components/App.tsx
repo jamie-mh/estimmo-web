@@ -18,6 +18,8 @@ interface AppState {
 }
 
 export default class App extends React.Component<AppProps, AppState> {
+    private mapRef: React.RefObject<Map>;
+
     public constructor(props: AppProps) {
         super(props);
         this.state = {
@@ -30,6 +32,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 section: null,
             },
         };
+        this.mapRef = React.createRef();
     }
 
     public render(): React.ReactElement {
@@ -38,8 +41,11 @@ export default class App extends React.Component<AppProps, AppState> {
         return (
             <main>
                 <Header onEstimateClick={(): void => { }} onAboutClick={(): void => { this.openAboutModal(); }} onContactClick={(): void => { }} />
-                <Map handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
-                <InfoBox selectedFeatures={selectedFeatures} />
+                <Map ref={this.mapRef} handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
+                <InfoBox
+                    zoomToParentCollection={(level: number): void => { this.parentZoomToParentCollection(level); }}
+                    selectedFeatures={selectedFeatures}
+                />
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.closeAboutModal(); }} />}
             </main>
         );
@@ -61,5 +67,9 @@ export default class App extends React.Component<AppProps, AppState> {
         this.setState({
             selectedFeatures,
         });
+    }
+
+    private parentZoomToParentCollection(level: number): void {
+        this.mapRef.current?.zoomToParentCollection(level);
     }
 }
