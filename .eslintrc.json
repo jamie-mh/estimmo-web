@@ -209,6 +209,7 @@
         "react/jsx-indent-props": ["error", 4],
         "react/jsx-filename-extension": [1, { "extensions": [".jsx", ".tsx"] }],
         "react/sort-comp": [0],
-        "react/prefer-stateless-function": "off"
+        "react/prefer-stateless-function": "off",
+        "jsx-a11y/label-has-associated-control": "off"
     }
 }

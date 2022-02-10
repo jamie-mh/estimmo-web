@@ -1,0 +1,260 @@
+import { Feature, Point } from 'geojson';
+import React, { ChangeEvent } from 'react';
+import { debounce } from 'ts-debounce';
+
+import { AddressProperties } from '../data/addressProperties';
+import { PropertyType } from '../data/propertyType';
+import { AddressService } from '../services/addressService';
+import Modal from './Modal';
+
+import './EstimateModal.scss';
+
+interface EstimateModalProps {
+    onClose: () => void;
+}
+
+interface EstimateModalState {
+    addressSuggestions: Feature<Point, AddressProperties>[];
+    currentlyGeolocating: boolean;
+
+    type: PropertyType;
+    address: string;
+    coordinates: Point | null;
+    buildingSurface: number | null;
+    landSurface: number | null;
+    roomCount: number | null;
+}
+
+export default class EstimateModal extends React.Component<EstimateModalProps, EstimateModalState> {
+    private addressService: AddressService;
+
+    public constructor(props: EstimateModalProps) {
+        super(props);
+        this.addressService = new AddressService();
+        this.state = {
+            addressSuggestions: [],
+            currentlyGeolocating: false,
+            type: PropertyType.HOUSE,
+            address: '',
+            coordinates: null,
+            buildingSurface: null,
+            landSurface: null,
+            roomCount: null,
+        };
+    }
+
+    private updateAddressSuggestions = debounce(async (): Promise<void> => {
+        const { address } = this.state;
+
+        if (address === '') {
+            return;
+        }
+
+        const suggestions = await this.addressService.searchAddress(address);
+
+        this.setState({
+            addressSuggestions: suggestions.features,
+        });
+    }, 500);
+
+    private async submit(): Promise<void> {
+        return new Promise<void>(() => {
+            const {
+                type, coordinates, buildingSurface, landSurface, roomCount,
+            } = this.state;
+
+            console.log('type:', type);
+            console.log('coordinates:', coordinates);
+            console.log('building surface:', buildingSurface);
+            console.log('land surface:', landSurface);
+            console.log('room count:', roomCount);
+        });
+    }
+
+    private async geolocate(): Promise<void> {
+        return new Promise<void>((resolve, reject) => {
+            this.setState({ currentlyGeolocating: true });
+
+            navigator.geolocation.getCurrentPosition((position) => {
+                this.addressService.searchPosition(position.coords.latitude, position.coords.longitude).then((suggestions) => {
+                    const suggestion = suggestions.features[0];
+                    this.setState({
+                        currentlyGeolocating: false,
+                        address: suggestion.properties.label,
+                        coordinates: suggestion.geometry,
+                    });
+                    resolve();
+                }).catch((err) => {
+                    reject(err);
+                });
+            }, (error) => {
+                this.setState({ currentlyGeolocating: false });
+                reject(error);
+            }, {
+                enableHighAccuracy: true,
+                timeout: 6000,
+            });
+        });
+    }
+
+    private async onAddressChanged(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+        this.setState({
+            address: event.target.value,
+        });
+        await this.updateAddressSuggestions();
+    }
+
+    private onAddressSuggestionClick(feature: Feature<Point, AddressProperties>): void {
+        this.setState({
+            coordinates: feature.geometry,
+            address: feature.properties.label,
+        });
+    }
+
+    public render(): React.ReactElement {
+        const { onClose } = this.props;
+        const {
+            type, address, currentlyGeolocating, addressSuggestions, buildingSurface, landSurface, roomCount,
+        } = this.state;
+
+        const suggestionItems = addressSuggestions.map(
+            (feature): React.ReactElement => (
+                <div
+                    className="item"
+                    role="button"
+                    tabIndex={0}
+                    key={feature.properties.id}
+                    onClick={(): void => { this.onAddressSuggestionClick(feature); }}
+                    onKeyDown={(event): void => { if (event.key === 'Enter') { this.onAddressSuggestionClick(feature); } }}
+                >
+                    {feature.properties.label}
+                </div>
+            ),
+        );
+
+        return (
+            <Modal title="Estimer mon bien" onClose={onClose}>
+                <p className="mt0 mb2">
+                    Grâce à notre base de données de transactions foncières, nous vous proposons un outil qui vous
+                    permet d&apos;estimer la valeur de votre bien selon certains critères.
+                </p>
+
+                <label className="mb">Type de bien</label>
+                <div className="row gaps mb2">
+                    <div className="sm-col6">
+                        <div className="estimate-type-radio">
+                            <input
+                                type="radio"
+                                name="estimate-type"
+                                id="estimate-house"
+                                value="house"
+                                onChange={(): void => { this.setState({ type: PropertyType.HOUSE }); }}
+                                checked={type === PropertyType.HOUSE}
+                            />
+                            <label htmlFor="estimate-house">
+                                <span className="material-icons">house</span>
+                                Maison
+                            </label>
+                        </div>
+                    </div>
+                    <div className="sm-col6">
+                        <div className="estimate-type-radio">
+                            <input
+                                type="radio"
+                                name="estimate-type"
+                                id="estimate-apartment"
+                                value="apartment"
+                                onChange={(): void => { this.setState({ type: PropertyType.APARTMENT }); }}
+                                checked={type === PropertyType.APARTMENT}
+                            />
+                            <label htmlFor="estimate-apartment">
+                                <span className="material-icons"> apartment</span>
+                                Appartment
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <label htmlFor="estimate-address">Adresse</label>
+                <div className="row mb2">
+                    <div className="sm-col12 sm-mb md-col9">
+                        <div className="address-autocomplete">
+                            <input
+                                id="estimate-address"
+                                type="text"
+                                placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher"
+                                value={address}
+                                className={addressSuggestions.length > 0 ? 'has-suggestions' : ''}
+                                disabled={currentlyGeolocating}
+                                onChange={async (event): Promise<void> => this.onAddressChanged(event)}
+                            />
+                            <div className="suggestions">
+                                {suggestionItems}
+                            </div>
+                        </div>
+                    </div>
+                    <div className="sm-col12 md-col3 md-pl">
+                        <button
+                            type="button"
+                            className="button w100"
+                            disabled={currentlyGeolocating}
+                            onClick={async (): Promise<void> => { await this.geolocate(); }}
+                        >
+                            <span className="material-icons">my_location</span>
+                            Me localiser
+                        </button>
+                    </div>
+                </div>
+
+                <div className="row gaps mb2">
+                    <div className="sm-col12 sm-mb2 md-col4">
+                        <label htmlFor="estimate-building-surface">
+                            Surface bâtiment (m
+                            <sup>2</sup>
+                            )
+                        </label>
+                        <input
+                            id="estimate-building-surface"
+                            type="number"
+                            placeholder="ex: 110"
+                            value={buildingSurface?.toString()}
+                            onChange={(event): void => { this.setState({ buildingSurface: +event.target.value }); }}
+                        />
+                    </div>
+                    <div className="sm-col12 sm-mb2 md-col4">
+                        <label htmlFor="estimate-land-surface">
+                            Surface terrain (m
+                            <sup>2</sup>
+                            )
+                        </label>
+                        <input
+                            id="estimate-land-surface"
+                            type="number"
+                            placeholder="ex: 1000"
+                            value={landSurface?.toString()}
+                            onChange={(event): void => { this.setState({ landSurface: +event.target.value }); }}
+                        />
+                    </div>
+                    <div className="sm-col12 md-col4">
+                        <label htmlFor="estimate-room-count">Nombre de pièces</label>
+                        <input
+                            id="estimate-room-count"
+                            type="number"
+                            placeholder="ex: 5"
+                            value={roomCount?.toString()}
+                            onChange={(event): void => { this.setState({ roomCount: +event.target.value }); }}
+                        />
+                    </div>
+                </div>
+
+                <button
+                    className="button primary right"
+                    type="submit"
+                    onClick={async (): Promise<void> => { await this.submit(); }}
+                >
+                    Estimer mon bien
+                </button>
+            </Modal>
+        );
+    }
+}

@@ -6,7 +6,7 @@
 
     .overlay {
         position: absolute;
-        background: rgba(0, 0, 0, .2);
+        background: rgba(0, 0, 0, .6);
     }
 
     &, .overlay {
@@ -27,8 +27,8 @@
         flex-direction: column;
 
         width: 90%;
-        max-width: 600px;
-        max-height: 600px;
+        max-width: 760px;
+        max-height: 760px;
 
         left: 50%;
         top: 50%;
@@ -40,10 +40,11 @@
         display: flex;
         flex-direction: row;
         align-items: center;
+        background: $neutral_400;
 
         .title {
-            font-size: 36px;
-            line-height: 44px;
+            font-size: 28px;
+            line-height: 34px;
             font-weight: 400;
             flex-grow: 1;
         }
@@ -65,5 +66,17 @@
         padding: 20px;
         flex-grow: 1;
         overflow-y: auto;
+    }
+}
+
+@media (min-width: $break_md) {
+    .modal-wrap {
+        .modal > .header {
+            padding: 20px 30px;
+        }
+
+        .modal > .content {
+            padding: 30px;
+        }
     }
 }

@@ -2,7 +2,10 @@ import React from 'react';
 
 import { SelectedFeature } from '../data/featureProperties';
 import AboutModal from './AboutModal';
+import ContactModal from './ContactModal';
+import EstimateModal from './EstimateModal';
 import Header from './Header';
+import HelpBox from './HelpBox';
 import InfoBox from './InfoBox';
 import Map from './Map';
 
@@ -13,7 +16,9 @@ interface AppProps {
 }
 
 interface AppState {
+    isEstimateModalOpen: boolean;
     isAboutModalOpen: boolean;
+    isContactModalOpen: boolean;
     selectedFeatures: SelectedFeature;
 }
 
@@ -23,7 +28,9 @@ export default class App extends React.Component<AppProps, AppState> {
     public constructor(props: AppProps) {
         super(props);
         this.state = {
+            isEstimateModalOpen: false,
             isAboutModalOpen: false,
+            isContactModalOpen: false,
             selectedFeatures: {
                 country: null,
                 region: null,
@@ -36,30 +43,45 @@ export default class App extends React.Component<AppProps, AppState> {
     }
 
     public render(): React.ReactElement {
-        const { isAboutModalOpen, selectedFeatures } = this.state;
+        const { 
+            isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures,
+        } = this.state;
 
         return (
             <main>
-                <Header onEstimateClick={(): void => { }} onAboutClick={(): void => { this.openAboutModal(); }} onContactClick={(): void => { }} />
+                <Header
+                    onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
+                    onAboutClick={(): void => { this.setAboutModalOpen(true); }}
+                    onContactClick={(): void => { this.setContactModalOpen(true); }}
+                />
                 <Map ref={this.mapRef} handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
                 <InfoBox
                     zoomToParentCollection={(level: number): void => { this.parentZoomToParentCollection(level); }}
                     selectedFeatures={selectedFeatures}
                 />
-                { isAboutModalOpen && <AboutModal onClose={(): void => { this.closeAboutModal(); }} />}
+                <HelpBox />
+                { isEstimateModalOpen && <EstimateModal onClose={(): void => { this.setEstimateModalOpen(false); }} />}
+                { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
+                { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
             </main>
         );
     }
 
-    private openAboutModal(): void {
+    private setEstimateModalOpen(isOpen: boolean): void {
         this.setState({
-            isAboutModalOpen: true,
+            isEstimateModalOpen: isOpen,
         });
     }
 
-    private closeAboutModal(): void {
+    private setAboutModalOpen(isOpen: boolean): void {
         this.setState({
-            isAboutModalOpen: false,
+            isAboutModalOpen: isOpen,
+        });
+    }
+
+    private setContactModalOpen(isOpen: boolean): void {
+        this.setState({
+            isContactModalOpen: isOpen,
         });
     }
 
