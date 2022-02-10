@@ -237,11 +237,11 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             }
         }
 
-        const average = sum / count;
-
-        if (min === max) {
-            return [0, max, average];
+        if (count === 0) {
+            return [0, 0, 0];
         }
+
+        const average = sum / count;
 
         return [min, max, average];
     }
