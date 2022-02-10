@@ -43,7 +43,7 @@ export default class App extends React.Component<AppProps, AppState> {
     }
 
     public render(): React.ReactElement {
-        const { 
+        const {
             isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures,
         } = this.state;
 

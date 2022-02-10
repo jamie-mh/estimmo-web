@@ -128,7 +128,7 @@ export default class ContactModal extends React.Component<ContactModalProps, Con
 
                             <div className="mb2">
                                 <label htmlFor="contact-content">Message</label>
-                                <textarea 
+                                <textarea
                                     id="contact-content"
                                     maxLength={5000}
                                     onChange={(e): void => { this.setState({ content: e.target.value }); }}
