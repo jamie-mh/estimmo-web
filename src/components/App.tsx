@@ -56,7 +56,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 />
                 <Map ref={this.mapRef} handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
                 <InfoBox
-                    zoomToParentCollection={(level: number): void => { this.parentZoomToParentCollection(level); }}
+                    zoomToParentCollection={async (level: number): Promise<void> => { await this.parentZoomToParentCollection(level); }}
                     selectedFeatures={selectedFeatures}
                 />
                 <HelpBox />
@@ -91,7 +91,7 @@ export default class App extends React.Component<AppProps, AppState> {
         });
     }
 
-    private parentZoomToParentCollection(level: number): void {
-        this.mapRef.current?.zoomToParentCollection(level);
+    private async parentZoomToParentCollection(level: number): Promise<void> {
+        await this.mapRef.current?.zoomToParentCollection(level);
     }
 }

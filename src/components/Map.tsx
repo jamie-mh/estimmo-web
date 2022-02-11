@@ -1,5 +1,8 @@
-import { BBox, FeatureCollection, Geometry } from 'geojson';
-import mapbox, { AnySourceImpl, GeoJSONSource } from 'mapbox-gl';
+import bbox from '@turf/bbox';
+import {
+    BBox, FeatureCollection, Geometry,
+} from 'geojson';
+import mapbox, { AnySourceImpl, GeoJSONSource, LngLatBoundsLike } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.scss';
@@ -18,7 +21,13 @@ interface MapProps {
     handleSelectedFeatureChange: (selectedFeatures: SelectedFeature) => void;
 }
 
-export default class Map extends React.Component<MapProps, SelectedFeature> {
+interface MapState extends SelectedFeature {
+    regionsBounds: LngLatBoundsLike;
+    departmentsBounds: LngLatBoundsLike | null;
+    townsBounds: LngLatBoundsLike | null;
+}
+
+export default class Map extends React.Component<MapProps, MapState> {
     private map: mapbox.Map | null = null;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
@@ -31,6 +40,10 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             department: null,
             town: null,
             section: null,
+
+            regionsBounds: [[-5.92, 40.88], [10.91, 52.0]],
+            departmentsBounds: null,
+            townsBounds: null,
         };
 
         this.mapElement = React.createRef();
@@ -42,11 +55,12 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             return;
         }
 
+        const { regionsBounds } = this.state;
+
         this.map = new mapbox.Map({
             container: this.mapElement.current,
             style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh',
-            center: [1.7191036, 46.71109],
-            zoom: 5,
+            bounds: regionsBounds,
         });
 
         this.map.on('load', (event: mapbox.MapboxEvent) => {
@@ -209,17 +223,21 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         }
     }
 
-    private fitToBoundingBox(bbox: BBox): void {
+    private boundingBoxToLatLngBounds(boundingBox: BBox): mapbox.LngLatBoundsLike {
+        const [lat1, lon1, lat2, lon2] = boundingBox;
+
+        return [
+            [lat1, lon1],
+            [lat2, lon2],
+        ];
+    }
+
+    private fitToBoundingBox(boundingBox: BBox): void {
         if (!this.map) {
             return;
         }
 
-        const [lat1, lon1, lat2, lon2] = bbox;
-
-        this.map.fitBounds([
-            [lat1, lon1],
-            [lat2, lon2],
-        ]);
+        this.map.fitBounds(this.boundingBoxToLatLngBounds(boundingBox));
     }
 
     private getPropertiesFromFeatures(features: mapbox.MapboxGeoJSONFeature[] | undefined): MapBoxProperties | null {
@@ -343,6 +361,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
 
         const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '1');
         const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '2');
+        const departmentsBbox = bbox(departments);
 
         const { region } = this.state;
 
@@ -363,6 +382,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                         2: appartmentMinMaxAverage[1],
                     },
                 },
+                departmentsBounds: this.boundingBoxToLatLngBounds(departmentsBbox),
             });
         }
 
@@ -443,6 +463,8 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
 
         const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
         const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
+        const townsBbox = bbox(towns);
+
         const { department } = this.state;
 
         if (department?.id) {
@@ -462,6 +484,7 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                         2: appartmentMinMaxAverage[1],
                     },
                 },
+                townsBounds: this.boundingBoxToLatLngBounds(townsBbox),
             });
         }
 
@@ -594,48 +617,90 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         });
     }
 
-    private setLayerVisibility(id: string, isVisible: boolean): void {
+    private setLayerVisibility(id: string, isVisible: boolean): boolean {
         if (!this.map) {
-            return;
+            return false;
         }
 
         if (this.map.getLayer(id) as mapbox.AnyLayer | undefined) {
             this.map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none');
+            return true;
         }
+
+        return false;
     }
 
     // eslint-disable-next-line react/no-unused-class-component-methods
-    public zoomToParentCollection(level: number): void {
+    public async zoomToParentCollection(level: number): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const { region, department } = this.state;
+        const { 
+            region, department, regionsBounds, departmentsBounds, townsBounds,
+         } = this.state;
         const { handleSelectedFeatureChange } = this.props;
 
-        if (level === 1 && region?.id) {
+        if (level <= 2) {
+            this.clearLayerAndSource('sections');
+        }
+
+        if (level <= 1) {
+            this.clearLayerAndSource('towns');
+        }
+
+        if (level === 0) {
+            this.setState({
+                region: null,
+                department: null,
+                town: null,
+                section: null,
+            });
+
+            this.clearLayerAndSource('departments');
+
+            if (this.setLayerVisibility('regions', true)) {
+                this.map.setFilter('regions-clickable', null);
+            } else {
+                await this.loadRegions();
+            }
+
+            this.map.fitBounds(regionsBounds);
+        } else if (level === 1 && region?.id) {
             this.setState({
                 department: null,
                 town: null,
                 section: null,
             });
 
-            this.map.setZoom(7.5);
+            if (this.setLayerVisibility('departments', true)) {
+                this.map.setFilter('departments-clickable', null);
+            } else {
+                await this.loadDepartments(region.id);
+            }
 
-            setTimeout(() => {
-                handleSelectedFeatureChange(this.state);
-            });
+            if (departmentsBounds) {
+                this.map.fitBounds(departmentsBounds);
+            }
         } else if (level === 2 && department?.id) {
             this.setState({
                 town: null,
                 section: null,
             });
 
-            this.map.setZoom(9);
+            if (this.setLayerVisibility('towns', true)) {
+                this.map.setFilter('towns-clickable', null);
+            } else {
+                await this.loadTowns(department.id);
+            }
 
-            setTimeout(() => {
-                handleSelectedFeatureChange(this.state);
-            });
+            if (townsBounds) {
+                this.map.fitBounds(townsBounds);
+            }
         }
+
+        setTimeout(() => {
+            handleSelectedFeatureChange(this.state);
+        });
     }
 }
