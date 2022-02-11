@@ -59,109 +59,6 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                 console.log(err);
             });
         });
-
-        this.map.on('zoomend', () => {
-            this.onMapZoom();
-        });
-    }
-
-    public onMapZoom(): void {
-        if (!this.map) {
-            return;
-        }
-
-        const zoom = this.map.getZoom();
-
-        const {
-            region,
-            department,
-            town,
-            section,
-        } = this.state;
-
-        // Determine which layers can be shown based on zoom level
-        let maybeShowRegions = false;
-        let maybeShowDepartments = false;
-        let maybeShowTowns = false;
-        let maybeShowSections = false;
-
-        if (zoom > 12 && zoom <= 22) {
-            maybeShowSections = true;
-        }
-
-        if (zoom > 8.5 && zoom <= 12) {
-            maybeShowTowns = true;
-        }
-
-        if (zoom > 6 && zoom <= 8.5) {
-            maybeShowDepartments = true;
-        }
-
-        if (zoom >= 0 && zoom <= 6) {
-            maybeShowRegions = true;
-        }
-
-        // Figure out which layers will actually be shown
-        const showRegions = maybeShowRegions || !region?.id;
-        const showDepartments = maybeShowDepartments || (!maybeShowRegions && !department?.id);
-        const showTowns = maybeShowTowns || (!maybeShowRegions && !maybeShowDepartments && !town?.id);
-        const showSections = maybeShowSections || (!maybeShowRegions && !maybeShowDepartments && !maybeShowTowns);
-
-        this.setLayerVisibility('regions', showRegions);
-        this.setLayerVisibility('regions-outline', showRegions);
-
-        if (region?.id) {
-            this.setLayerVisibility('departments', showDepartments);
-            this.setLayerVisibility('departments-outline', showDepartments);
-        }
-
-        if (department?.id) {
-            this.setLayerVisibility('towns', showTowns);
-            this.setLayerVisibility('towns-outline', showTowns);
-        }
-
-        if (town?.id) {
-            this.setLayerVisibility('sections', showSections);
-            this.setLayerVisibility('sections-outline', showSections);
-        }
-
-        let newState = {};
-
-        if (showRegions && region?.id) {
-            newState = {
-                region: null,
-                department: null,
-                town: null,
-                section: null,
-            };
-        }
-
-        if (showDepartments && department?.id) {
-            newState = {
-                department: null,
-                town: null,
-                section: null,
-            };
-        }
-
-        if (showTowns && town?.id) {
-            newState = {
-                town: null,
-                section: null,
-            };
-        }
-
-        if (showSections && section?.id && zoom <= 14) {
-            newState = {
-                section: null,
-            };
-        }
-
-        if (Object.keys(newState).length) {
-            this.setState(newState);
-            const { handleSelectedFeatureChange } = this.props;
-            handleSelectedFeatureChange(this.state);
-        }
     }
 
     public render(): React.ReactElement {
@@ -185,6 +82,32 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                 'line-opacity': 0.6,
                 'line-width': 2,
             },
+        });
+    }
+
+    private addClickableLayer(id: string): void {
+        if (!this.map) {
+            return;
+        }
+
+        const clickableId = `${id}-clickable`;
+
+        this.map.addLayer({
+            id: clickableId,
+            type: 'fill',
+            source: id,
+            layout: {},
+            paint: {
+                'fill-opacity': 0,
+            },
+        });
+
+        this.map.on('mouseenter', clickableId, (e) => {
+            e.target.getCanvas().style.cursor = 'pointer';
+        });
+
+        this.map.on('mouseleave', clickableId, (e) => {
+            e.target.getCanvas().style.cursor = '';
         });
     }
 
@@ -264,7 +187,12 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             return;
         }
 
+        const clickableId = `${id}-clickable`;
         const outlineId = `${id}-outline`;
+
+        if (this.map.getLayer(clickableId) as mapbox.AnyLayer | undefined) {
+            this.map.removeLayer(clickableId);
+        }
 
         if (this.map.getLayer(outlineId) as mapbox.AnyLayer | undefined) {
             this.map.removeLayer(outlineId);
@@ -279,20 +207,6 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         if (source) {
             this.map.removeSource(id);
         }
-    }
-
-    private enablePointerOnLayerHover(layerId: string): void {
-        if (!this.map) {
-            return;
-        }
-
-        this.map.on('mouseenter', layerId, (e) => {
-            e.target.getCanvas().style.cursor = 'pointer';
-        });
-
-        this.map.on('mouseleave', layerId, (e) => {
-            e.target.getCanvas().style.cursor = '';
-        });
     }
 
     private fitToBoundingBox(bbox: BBox): void {
@@ -314,6 +228,100 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
         }
 
         return features[0]?.properties as MapBoxProperties;
+    }
+
+    private async loadRegions(): Promise<void> {
+        if (!this.map) {
+            return;
+        }
+
+        const regions = await this.cadastreService.getRegions();
+
+        this.map.addSource('regions', {
+            type: 'geojson',
+            data: regions,
+        });
+
+        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(regions, '1');
+        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(regions, '2');
+        const { country } = this.state;
+
+        this.setState({
+            country: {
+                ...country,
+                averageValues: {
+                    1: houseMinMaxAverage[2],
+                    2: appartmentMinMaxAverage[2],
+                },
+                minValues: {
+                    1: houseMinMaxAverage[0],
+                    2: appartmentMinMaxAverage[0],
+                },
+                maxValues: {
+                    1: houseMinMaxAverage[1],
+                    2: appartmentMinMaxAverage[1],
+                },
+                name: 'France',
+            },
+        });
+
+        this.addOutlineLayer('regions');
+        this.addClickableLayer('regions');
+        this.addPropertyValuesLayer('regions', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+
+        const { handleSelectedFeatureChange } = this.props;
+        handleSelectedFeatureChange(this.state);
+
+        this.map.on('click', 'regions-clickable', (e) => {
+            if (!this.map) {
+                return;
+            }
+
+            const properties = this.getPropertiesFromFeatures(e.features);
+
+            if (!properties) {
+                return;
+            }
+
+            this.clearLayerAndSource('departments');
+            this.clearLayerAndSource('towns');
+
+            // The event feature doesn't have the bbox property, so find it in the source
+            const regionFeature = regions.features.find((f) => f.properties.id === properties.id);
+
+            if (regionFeature?.bbox) {
+                this.fitToBoundingBox(regionFeature.bbox);
+            }
+
+            (async (): Promise<void> => {
+                const { region } = this.state;
+
+                this.setState({
+                    region: {
+                        ...region,
+                        ...properties,
+                        averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                        minValues: region?.minValues || null,
+                        maxValues: region?.maxValues || null,
+                    },
+                    department: null,
+                    town: null,
+                    section: null,
+                });
+
+                await this.loadDepartments(properties.id);
+                this.setLayerVisibility('regions', false);
+                this.clearLayerAndSource('sections');
+                this.clearLayerAndSource('towns');
+
+                this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
+
+                handleSelectedFeatureChange(this.state);
+            })().catch((err) => {
+                // eslint-disable-next-line no-console
+                console.log(err);
+            });
+        });
     }
 
     private async loadDepartments(regionId: string): Promise<void> {
@@ -358,10 +366,11 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             });
         }
 
-        this.addPropertyValuesLayer('departments', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
         this.addOutlineLayer('departments');
+        this.addClickableLayer('departments');
+        this.addPropertyValuesLayer('departments', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
 
-        this.map.on('click', 'departments', (e) => {
+        this.map.on('click', 'departments-clickable', (e) => {
             if (!this.map) {
                 return;
             }
@@ -397,9 +406,14 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                         minValues: region?.minValues || null,
                         maxValues: region?.maxValues || null,
                     },
+                    town: null,
+                    section: null,
                 });
 
                 await this.loadTowns(properties.id);
+                this.setLayerVisibility('departments', false);
+                this.clearLayerAndSource('sections');
+                this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
 
                 const { handleSelectedFeatureChange } = this.props;
                 handleSelectedFeatureChange(this.state);
@@ -408,52 +422,54 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                 console.log(err);
             });
         });
-
-        this.enablePointerOnLayerHover('departments');
     }
 
-    private async loadRegions(): Promise<void> {
+    private async loadTowns(departmentId: string): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const regions = await this.cadastreService.getRegions();
+        const towns = await this.cadastreService.getTowns(departmentId);
+        const existingSource = this.map.getSource('towns') as GeoJSONSource | undefined;
 
-        this.map.addSource('regions', {
+        if (existingSource) {
+            this.clearLayerAndSource('towns');
+        }
+
+        this.map.addSource('towns', {
             type: 'geojson',
-            data: regions,
+            data: towns,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(regions, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(regions, '2');
-        const { country } = this.state;
+        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
+        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
+        const { department } = this.state;
 
-        this.setState({
-            country: {
-                ...country,
-                averageValues: {
-                    1: houseMinMaxAverage[2],
-                    2: appartmentMinMaxAverage[2],
+        if (department?.id) {
+            this.setState({
+                department: {
+                    ...department,
+                    averageValues: {
+                        1: houseMinMaxAverage[2],
+                        2: appartmentMinMaxAverage[2],
+                    },
+                    minValues: {
+                        1: houseMinMaxAverage[0],
+                        2: appartmentMinMaxAverage[0],
+                    },
+                    maxValues: {
+                        1: houseMinMaxAverage[1],
+                        2: appartmentMinMaxAverage[1],
+                    },
                 },
-                minValues: {
-                    1: houseMinMaxAverage[0],
-                    2: appartmentMinMaxAverage[0],
-                },
-                maxValues: {
-                    1: houseMinMaxAverage[1],
-                    2: appartmentMinMaxAverage[1],
-                },
-                name: 'France',
-            },
-        });
+            });
+        }
 
-        this.addPropertyValuesLayer('regions', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
-        this.addOutlineLayer('regions');
+        this.addOutlineLayer('towns');
+        this.addClickableLayer('towns');
+        this.addPropertyValuesLayer('towns', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
 
-        const { handleSelectedFeatureChange } = this.props;
-        handleSelectedFeatureChange(this.state);
-
-        this.map.on('click', 'regions', (e) => {
+        this.map.on('click', 'towns-clickable', (e) => {
             if (!this.map) {
                 return;
             }
@@ -464,39 +480,42 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
                 return;
             }
 
-            this.clearLayerAndSource('departments');
-            this.clearLayerAndSource('towns');
+            const townFeature = towns.features.find((f) => f.properties.id === properties.id);
 
-            // The event feature doesn't have the bbox property, so find it in the source
-            const regionFeature = regions.features.find((f) => f.properties.id === properties.id);
-
-            if (regionFeature?.bbox) {
-                this.fitToBoundingBox(regionFeature.bbox);
+            if (townFeature?.bbox) {
+                this.fitToBoundingBox(townFeature.bbox);
             }
 
             (async (): Promise<void> => {
-                const { region } = this.state;
+                if (!this.map) {
+                    return;
+                }
+
+                const { town } = this.state;
 
                 this.setState({
-                    region: {
-                        ...region,
+                    town: {
+                        ...town,
                         ...properties,
                         averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                        minValues: region?.minValues || null,
-                        maxValues: region?.maxValues || null,
+                        minValues: town?.minValues || null,
+                        maxValues: town?.maxValues || null,
+                        postCode: properties.postCode || '',
                     },
+                    section: null,
                 });
 
-                await this.loadDepartments(properties.id);
+                await this.loadSections(properties.id);
+                this.setLayerVisibility('towns', false);
+                this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
 
+                const { handleSelectedFeatureChange } = this.props;
                 handleSelectedFeatureChange(this.state);
             })().catch((err) => {
                 // eslint-disable-next-line no-console
                 console.log(err);
             });
         });
-
-        this.enablePointerOnLayerHover('regions');
     }
 
     private async loadSections(townId: string): Promise<void> {
@@ -573,100 +592,6 @@ export default class Map extends React.Component<MapProps, SelectedFeature> {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
-
-        this.enablePointerOnLayerHover('sections');
-    }
-
-    private async loadTowns(departmentId: string): Promise<void> {
-        if (!this.map) {
-            return;
-        }
-
-        const towns = await this.cadastreService.getTowns(departmentId);
-        const existingSource = this.map.getSource('towns') as GeoJSONSource | undefined;
-
-        if (existingSource) {
-            this.clearLayerAndSource('towns');
-        }
-
-        this.map.addSource('towns', {
-            type: 'geojson',
-            data: towns,
-        });
-
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
-        const { department } = this.state;
-
-        if (department?.id) {
-            this.setState({
-                department: {
-                    ...department,
-                    averageValues: {
-                        1: houseMinMaxAverage[2],
-                        2: appartmentMinMaxAverage[2],
-                    },
-                    minValues: {
-                        1: houseMinMaxAverage[0],
-                        2: appartmentMinMaxAverage[0],
-                    },
-                    maxValues: {
-                        1: houseMinMaxAverage[1],
-                        2: appartmentMinMaxAverage[1],
-                    },
-                },
-            });
-        }
-
-        this.addPropertyValuesLayer('towns', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
-        this.addOutlineLayer('towns');
-
-        this.map.on('click', 'towns', (e) => {
-            if (!this.map) {
-                return;
-            }
-
-            const properties = this.getPropertiesFromFeatures(e.features);
-
-            if (!properties) {
-                return;
-            }
-
-            const townFeature = towns.features.find((f) => f.properties.id === properties.id);
-
-            if (townFeature?.bbox) {
-                this.fitToBoundingBox(townFeature.bbox);
-            }
-
-            (async (): Promise<void> => {
-                if (!this.map) {
-                    return;
-                }
-
-                const { town } = this.state;
-
-                this.setState({
-                    town: {
-                        ...town,
-                        ...properties,
-                        averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                        minValues: town?.minValues || null,
-                        maxValues: town?.maxValues || null,
-                        postCode: properties.postCode || '',
-                    },
-                });
-
-                await this.loadSections(properties.id);
-
-                const { handleSelectedFeatureChange } = this.props;
-                handleSelectedFeatureChange(this.state);
-            })().catch((err) => {
-                // eslint-disable-next-line no-console
-                console.log(err);
-            });
-        });
-
-        this.enablePointerOnLayerHover('towns');
     }
 
     private setLayerVisibility(id: string, isVisible: boolean): void {
