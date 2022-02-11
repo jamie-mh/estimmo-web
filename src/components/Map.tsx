@@ -636,9 +636,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { 
+        const {
             region, department, regionsBounds, departmentsBounds, townsBounds,
-         } = this.state;
+        } = this.state;
         const { handleSelectedFeatureChange } = this.props;
 
         if (level <= 2) {
