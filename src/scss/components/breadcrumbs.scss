@@ -2,7 +2,8 @@
 
 .breadcrumbs {
 
-    a:not(:last-of-type)::after {
+    a:not(:last-of-type)::after,
+    button.link:not(:last-of-type)::after {
         display: inline-block;
         content: '/';
         color: $text_200;

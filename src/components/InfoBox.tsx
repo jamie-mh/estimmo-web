@@ -69,7 +69,6 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                                 France
                             </button>
                         ) : ''}
-                    {selectedFeatures.department ? '/' : ''}
                     {selectedFeatures.department
                         ? (
                             <button
@@ -80,7 +79,6 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                                 {selectedFeatures.region?.name}
                             </button>
                         ) : ''}
-                    {selectedFeatures.town ? '/' : ''}
                     {selectedFeatures.town
                         ? (
                             <button
