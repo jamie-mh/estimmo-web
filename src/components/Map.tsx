@@ -296,14 +296,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.fitBounds(this.boundingBoxToLatLngBounds(boundingBox));
     }
 
-    private getPropertiesFromFeatures(features: mapbox.MapboxGeoJSONFeature[] | undefined): MapBoxProperties | null {
-        if (!features || features.length === 0) {
-            return null;
-        }
-
-        return features[0]?.properties as MapBoxProperties;
-    }
-
     private async loadRegions(): Promise<void> {
         if (!this.map) {
             return;
@@ -351,21 +343,17 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const properties = this.getPropertiesFromFeatures(e.features);
+            const feature = e.features?.[0];
 
-            if (!properties) {
+            if (!feature) {
                 return;
             }
 
             this.clearLayerAndSource('departments');
             this.clearLayerAndSource('towns');
+            this.fitToBoundingBox(bbox(feature.geometry));
 
-            // The event feature doesn't have the bbox property, so find it in the source
-            const regionFeature = regions.features.find((f) => f.properties.id === properties.id);
-
-            if (regionFeature?.bbox) {
-                this.fitToBoundingBox(regionFeature.bbox);
-            }
+            const properties = feature.properties as MapBoxProperties;
 
             (async (): Promise<void> => {
                 const { region } = this.state;
@@ -451,23 +439,20 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const properties = this.getPropertiesFromFeatures(e.features);
+            const feature = e.features?.[0];
 
-            if (!properties) {
+            if (!feature) {
                 return;
             }
 
             const { department } = this.state;
+            const properties = feature.properties as MapBoxProperties;
 
             if (department?.id === properties.id) {
                 return;
             }
 
-            const departmentFeature = departments.features.find((f) => f.properties.id === properties.id);
-
-            if (departmentFeature?.bbox) {
-                this.fitToBoundingBox(departmentFeature.bbox);
-            }
+            this.fitToBoundingBox(bbox(feature));
 
             (async (): Promise<void> => {
                 if (!this.map) {
@@ -553,17 +538,14 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const properties = this.getPropertiesFromFeatures(e.features);
+            const feature = e.features?.[0];
 
-            if (!properties) {
+            if (!feature) {
                 return;
             }
 
-            const townFeature = towns.features.find((f) => f.properties.id === properties.id);
-
-            if (townFeature?.bbox) {
-                this.fitToBoundingBox(townFeature.bbox);
-            }
+            this.fitToBoundingBox(bbox(feature.geometry));
+            const properties = feature.properties as MapBoxProperties;
 
             (async (): Promise<void> => {
                 if (!this.map) {
@@ -648,17 +630,14 @@ export default class Map extends React.Component<MapProps, MapState> {
                 return;
             }
 
-            const properties = this.getPropertiesFromFeatures(e.features);
+            const feature = e.features?.[0];
 
-            if (!properties) {
+            if (!feature) {
                 return;
             }
 
-            const sectionFeature = sections.features.find((f) => f.properties.id === properties.id);
-
-            if (sectionFeature?.bbox) {
-                this.fitToBoundingBox(sectionFeature.bbox);
-            }
+            this.fitToBoundingBox(bbox(feature.geometry));
+            const properties = feature.properties as MapBoxProperties;
 
             this.setState({
                 section: {
