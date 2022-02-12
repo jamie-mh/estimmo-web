@@ -648,6 +648,10 @@ export default class Map extends React.Component<MapProps, MapState> {
                 },
             });
 
+            const filter = ['!=', 'id', properties.id];
+            this.map.setFilter('sections', filter);
+            this.map.setFilter('sections-clickable', filter);
+
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
