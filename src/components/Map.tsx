@@ -25,6 +25,10 @@ interface MapState extends SelectedFeature {
     regionsBounds: LngLatBoundsLike;
     departmentsBounds: LngLatBoundsLike | null;
     townsBounds: LngLatBoundsLike | null;
+
+    hoveredFeatureIds: {
+        [sourceId: string]: number | null;
+    };
 }
 
 export default class Map extends React.Component<MapProps, MapState> {
@@ -44,6 +48,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             regionsBounds: [[-5.92, 40.88], [10.91, 52.0]],
             departmentsBounds: null,
             townsBounds: null,
+
+            hoveredFeatureIds: {},
         };
 
         this.mapElement = React.createRef();
@@ -112,16 +118,66 @@ export default class Map extends React.Component<MapProps, MapState> {
             source: id,
             layout: {},
             paint: {
-                'fill-opacity': 0,
+                'fill-color': '#171717',
+                'fill-opacity': [
+                    'case',
+                    ['boolean', ['feature-state', 'hover'], false],
+                    0.2,
+                    0.0,
+                ],
             },
         });
 
-        this.map.on('mouseenter', clickableId, (e) => {
+        this.map.on('mousemove', clickableId, (e) => {
             e.target.getCanvas().style.cursor = 'pointer';
+            const hoveredFeatureId = e.features?.[0].id;
+
+            if (!hoveredFeatureId) {
+                return;
+            }
+
+            const { hoveredFeatureIds } = this.state;
+            const currentHoveredFeatureId = hoveredFeatureIds[id];
+
+            if (currentHoveredFeatureId) {
+                e.target.setFeatureState({
+                    source: id,
+                    id: currentHoveredFeatureId,
+                }, {
+                    hover: false,
+                });
+            }
+
+            e.target.setFeatureState({
+                source: id,
+                id: hoveredFeatureId,
+            }, {
+                hover: true,
+            });
+
+            hoveredFeatureIds[id] = hoveredFeatureId as number | null;
+            this.setState({ hoveredFeatureIds });
         });
 
         this.map.on('mouseleave', clickableId, (e) => {
             e.target.getCanvas().style.cursor = '';
+
+            const { hoveredFeatureIds } = this.state;
+            const currentHoveredFeatureId = hoveredFeatureIds[id];
+
+            if (!currentHoveredFeatureId) {
+                return;
+            }
+
+            e.target.setFeatureState({
+                source: id,
+                id: currentHoveredFeatureId,
+            }, {
+                hover: false,
+            });
+
+            hoveredFeatureIds[id] = null;
+            this.setState({ hoveredFeatureIds });
         });
     }
 
@@ -583,10 +639,11 @@ export default class Map extends React.Component<MapProps, MapState> {
             });
         }
 
-        this.addPropertyValuesLayer('sections', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
         this.addOutlineLayer('sections');
+        this.addClickableLayer('sections');
+        this.addPropertyValuesLayer('sections', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
 
-        this.map.on('click', 'sections', (e) => {
+        this.map.on('click', 'sections-clickable', (e) => {
             if (!this.map) {
                 return;
             }
