@@ -405,7 +405,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '1');
         const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '2');
-        const departmentsBbox = bbox(departments);
 
         const { region } = this.state;
 
@@ -426,7 +425,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         2: appartmentMinMaxAverage[1],
                     },
                 },
-                departmentsBounds: this.boundingBoxToLatLngBounds(departmentsBbox),
+                departmentsBounds: departments.bbox ? this.boundingBoxToLatLngBounds(departments.bbox) : null,
             });
         }
 
@@ -504,7 +503,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
         const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
-        const townsBbox = bbox(towns);
 
         const { department } = this.state;
 
@@ -525,7 +523,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         2: appartmentMinMaxAverage[1],
                     },
                 },
-                townsBounds: this.boundingBoxToLatLngBounds(townsBbox),
+                townsBounds: towns.bbox ? this.boundingBoxToLatLngBounds(towns.bbox) : null,
             });
         }
 
