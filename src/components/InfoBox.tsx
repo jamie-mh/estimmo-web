@@ -5,7 +5,7 @@ import './InfoBox.scss';
 
 interface InfoBoxProps {
     selectedFeatures: SelectedFeature;
-    zoomToParentCollection: (level: number) => void;
+    zoomToParentCollection: (level: number) => Promise<void>;
 }
 
 interface InfoBoxState {
@@ -19,9 +19,9 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
         super(props);
     }
 
-    private handleZoomToParentCollectionClick(level: number): void {
+    private async handleZoomToParentCollectionClick(level: number): Promise<void> {
         const { zoomToParentCollection } = this.props;
-        zoomToParentCollection(level);
+        await zoomToParentCollection(level);
     }
 
     public render(): React.ReactElement | null {
@@ -59,23 +59,32 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 </h1>
 
                 <div className="breadcrumbs mb2">
+                    {selectedFeatures.region
+                        ? (
+                            <button
+                                type="button"
+                                className="link"
+                                onClick={async (): Promise<void> => { await this.handleZoomToParentCollectionClick(0); }}
+                            >
+                                France
+                            </button>
+                        ) : ''}
                     {selectedFeatures.department
                         ? (
                             <button
                                 type="button"
                                 className="link"
-                                onClick={(): void => { this.handleZoomToParentCollectionClick(1); }}
+                                onClick={async (): Promise<void> => { await this.handleZoomToParentCollectionClick(1); }}
                             >
                                 {selectedFeatures.region?.name}
                             </button>
                         ) : ''}
-                    {selectedFeatures.town ? '/' : ''}
                     {selectedFeatures.town
                         ? (
                             <button
                                 type="button"
                                 className="link"
-                                onClick={(): void => { this.handleZoomToParentCollectionClick(2); }}
+                                onClick={async (): Promise<void> => { await this.handleZoomToParentCollectionClick(2); }}
                             >
                                 {selectedFeatures.department?.name}
                             </button>
