@@ -1,0 +1,51 @@
+@import "../scss/values";
+
+.autocomplete {
+    position: relative;
+
+    input.has-suggestions:focus {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .suggestions {
+        display: none;
+        position: absolute;
+        top: 50px;
+        right: 0;
+        left: 0;
+        background: #fff;
+        box-shadow: 0 8px 8px 0 rgba(0, 0, 0, .1);
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+        overflow: hidden;
+        z-index: 98;
+
+        .item {
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: background .2s ease;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+
+            .sub-label {
+                color: $text_200;
+            }
+        }
+
+        .item:hover {
+            background: $neutral_400;
+        }
+
+        .item:not(:last-of-type) {
+            border-bottom: solid 1px $neutral_600;
+        }
+    }
+
+    input:not(:disabled):focus + .suggestions,
+    input:not(:disabled):active + .suggestions,
+    .suggestions:active {
+        display: block;
+    }
+}

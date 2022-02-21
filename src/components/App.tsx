@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { SelectedFeature } from '../data/featureProperties';
+import { PlaceProperties } from '../data/placeProperties';
 import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
@@ -53,6 +54,7 @@ export default class App extends React.Component<AppProps, AppState> {
                     onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
                     onAboutClick={(): void => { this.setAboutModalOpen(true); }}
                     onContactClick={(): void => { this.setContactModalOpen(true); }}
+                    onSearchClick={async (event): Promise<void> => this.searchClick(event)}
                 />
                 <Map ref={this.mapRef} handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
                 <InfoBox
@@ -93,5 +95,9 @@ export default class App extends React.Component<AppProps, AppState> {
 
     private async parentZoomToParentCollection(level: number): Promise<void> {
         await this.mapRef.current?.zoomToParentCollection(level);
+    }
+
+    private async searchClick(place: PlaceProperties): Promise<void> {
+        await this.mapRef.current?.moveToPlace(place);
     }
 }

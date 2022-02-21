@@ -10,10 +10,16 @@ import './Map.scss';
 import { constants } from '../constants';
 import {
     AverageValueProperties,
+    DepartmentProperties,
     MapBoxProperties,
+    SectionProperties,
     SelectedFeature,
+    TownProperties,
 } from '../data/featureProperties';
+import { PlaceProperties } from '../data/placeProperties';
+import { PlaceType } from '../data/placeType';
 import { CadastreService } from '../services/cadastreService';
+import { PlaceService } from '../services/placeService';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
@@ -35,6 +41,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     private map: mapbox.Map | null = null;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
+    private readonly placeService: PlaceService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -54,6 +61,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.mapElement = React.createRef();
         this.cadastreService = new CadastreService();
+        this.placeService = new PlaceService();
     }
 
     public componentDidMount(): void {
@@ -386,12 +394,19 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadDepartments(regionId: string): Promise<void> {
+    private async loadDepartments(regionId: string, departments: FeatureCollection<Geometry, DepartmentProperties> | null = null): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const departments = await this.cadastreService.getDepartments(regionId);
+        let loadedDepartments;
+
+        if (!departments) {
+            loadedDepartments = await this.cadastreService.getDepartments(regionId);
+        } else {
+            loadedDepartments = departments;
+        }
+
         const existingSource = this.map.getSource('departments') as GeoJSONSource | undefined;
 
         if (existingSource) {
@@ -400,11 +415,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.addSource('departments', {
             type: 'geojson',
-            data: departments,
+            data: loadedDepartments,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '2');
+        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedDepartments, '1');
+        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedDepartments, '2');
 
         const { region } = this.state;
 
@@ -425,7 +440,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         2: appartmentMinMaxAverage[1],
                     },
                 },
-                departmentsBounds: departments.bbox ? this.boundingBoxToLatLngBounds(departments.bbox) : null,
+                departmentsBounds: loadedDepartments.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.bbox) : null,
             });
         }
 
@@ -484,12 +499,19 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadTowns(departmentId: string): Promise<void> {
+    private async loadTowns(departmentId: string, towns: FeatureCollection<Geometry, TownProperties> | null = null): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const towns = await this.cadastreService.getTowns(departmentId);
+        let loadedTowns;
+
+        if (!towns) {
+            loadedTowns = await this.cadastreService.getTowns(departmentId);
+        } else {
+            loadedTowns = towns;
+        }
+
         const existingSource = this.map.getSource('towns') as GeoJSONSource | undefined;
 
         if (existingSource) {
@@ -498,11 +520,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.addSource('towns', {
             type: 'geojson',
-            data: towns,
+            data: loadedTowns,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
+        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedTowns, '1');
+        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedTowns, '2');
 
         const { department } = this.state;
 
@@ -523,7 +545,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         2: appartmentMinMaxAverage[1],
                     },
                 },
-                townsBounds: towns.bbox ? this.boundingBoxToLatLngBounds(towns.bbox) : null,
+                townsBounds: loadedTowns.bbox ? this.boundingBoxToLatLngBounds(loadedTowns.bbox) : null,
             });
         }
 
@@ -577,12 +599,19 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadSections(townId: string): Promise<void> {
+    private async loadSections(townId: string, sections: FeatureCollection<Geometry, SectionProperties> | null = null): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const sections = await this.cadastreService.getSections(townId);
+        let loadedSections;
+
+        if (!sections) {
+            loadedSections = await this.cadastreService.getSections(townId);
+        } else {
+            loadedSections = sections;
+        }
+
         const existingSource = this.map.getSource('sections') as GeoJSONSource | undefined;
 
         if (existingSource) {
@@ -591,11 +620,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.addSource('sections', {
             type: 'geojson',
-            data: sections,
+            data: loadedSections,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(sections, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(sections, '2');
+        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedSections, '1');
+        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedSections, '2');
 
         const { town } = this.state;
 
@@ -738,6 +767,208 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         setTimeout(() => {
+            handleSelectedFeatureChange(this.state);
+        });
+    }
+
+    // eslint-disable-next-line react/no-unused-class-component-methods
+    public async moveToPlace(place: PlaceProperties): Promise<void> {
+        if (!this.map) {
+            return;
+        }
+
+        switch (place.type) {
+        case PlaceType.REGION: {
+            const departments = await this.cadastreService.getDepartments(place.id);
+
+            if (departments.bbox) {
+                this.setLayerVisibility('regions', false);
+                this.clearLayerAndSource('sections');
+                this.clearLayerAndSource('towns');
+
+                this.fitToBoundingBox(departments.bbox);
+                await this.loadDepartments(place.id, departments);
+
+                this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
+
+                const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '1');
+                const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '2');
+
+                this.setState({
+                    region: {
+                        id: place.id,
+                        name: place.name,
+                        averageValues: {
+                            1: houseMinMaxAverage[2],
+                            2: appartmentMinMaxAverage[2],
+                        },
+                        minValues: {
+                            1: houseMinMaxAverage[0],
+                            2: appartmentMinMaxAverage[0],
+                        },
+                        maxValues: {
+                            1: houseMinMaxAverage[1],
+                            2: appartmentMinMaxAverage[1],
+                        },
+                    },
+                    department: null,
+                    town: null,
+                    section: null,
+                    departmentsBounds: this.boundingBoxToLatLngBounds(departments.bbox),
+                });
+            }
+            break;
+        }
+        case PlaceType.DEPARTMENT: {
+            const towns = await this.cadastreService.getTowns(place.id);
+
+            if (towns.bbox) {
+                const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
+                if (hierarchy.parent?.id) {
+                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.id);
+
+                    this.setState({
+                        region: {
+                            id: hierarchy.parent.id,
+                            name: hierarchy.parent.name,
+                            averageValues: null,
+                            minValues: null,
+                            maxValues: null,
+                        },
+                        department: null,
+                        town: null,
+                        section: null,
+                        departmentsBounds: departments.bbox ? this.boundingBoxToLatLngBounds(departments.bbox) : null,
+                    });
+
+                    await this.loadDepartments(hierarchy.parent.id, departments);
+                }
+
+                this.clearLayerAndSource('regions');
+                this.setLayerVisibility('departments', false);
+                this.clearLayerAndSource('sections');
+                this.clearLayerAndSource('towns');
+
+                this.fitToBoundingBox(towns.bbox);
+
+                await this.loadTowns(place.id, towns);
+
+                this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
+
+                const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
+                const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
+
+                this.setState({
+                    department: {
+                        id: place.id,
+                        name: place.name,
+                        averageValues: {
+                            1: houseMinMaxAverage[2],
+                            2: appartmentMinMaxAverage[2],
+                        },
+                        minValues: {
+                            1: houseMinMaxAverage[0],
+                            2: appartmentMinMaxAverage[0],
+                        },
+                        maxValues: {
+                            1: houseMinMaxAverage[1],
+                            2: appartmentMinMaxAverage[1],
+                        },
+                    },
+                    town: null,
+                    section: null,
+                    townsBounds: this.boundingBoxToLatLngBounds(towns.bbox),
+                });
+            }
+            break;
+        }
+        case PlaceType.TOWN: {
+            const sections = await this.cadastreService.getSections(place.id);
+
+            if (sections.bbox) {
+                const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
+                if (hierarchy.parent?.parent?.id) {
+                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id);
+
+                    this.setState({
+                        region: {
+                            id: hierarchy.parent.parent.id,
+                            name: hierarchy.parent.parent.name,
+                            averageValues: null,
+                            minValues: null,
+                            maxValues: null,
+                        },
+                        department: null,
+                        town: null,
+                        section: null,
+                        departmentsBounds: departments.bbox ? this.boundingBoxToLatLngBounds(departments.bbox) : null,
+                    });
+                }
+
+                if (hierarchy.parent?.id) {
+                    const towns = await this.cadastreService.getTowns(hierarchy.parent.id);
+
+                    this.setState({
+                        department: {
+                            id: hierarchy.parent.id,
+                            name: hierarchy.parent.name,
+                            averageValues: null,
+                            minValues: null,
+                            maxValues: null,
+                        },
+                        town: null,
+                        section: null,
+                        townsBounds: towns.bbox ? this.boundingBoxToLatLngBounds(towns.bbox) : null,
+                    });
+
+                    await this.loadTowns(hierarchy.parent.id, towns);
+                }
+
+                this.clearLayerAndSource('regions');
+                this.clearLayerAndSource('departments');
+                this.clearLayerAndSource('sections');
+                this.setLayerVisibility('towns', false);
+
+                this.fitToBoundingBox(sections.bbox);
+
+                await this.loadSections(place.id, sections);
+
+                this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
+
+                const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(sections, '1');
+                const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(sections, '2');
+
+                this.setState({
+                    town: {
+                        id: place.id,
+                        name: place.name,
+                        postCode: place.postCode || '',
+                        averageValues: {
+                            1: houseMinMaxAverage[2],
+                            2: appartmentMinMaxAverage[2],
+                        },
+                        minValues: {
+                            1: houseMinMaxAverage[0],
+                            2: appartmentMinMaxAverage[0],
+                        },
+                        maxValues: {
+                            1: houseMinMaxAverage[1],
+                            2: appartmentMinMaxAverage[1],
+                        },
+                    },
+                    section: null,
+                });
+            }
+            break;
+        }
+        default:
+            break;
+        }
+
+        setTimeout(() => {
+            const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
     }

@@ -1,22 +1,36 @@
 import React from 'react';
 
+import { AutocompleteSuggestion } from '../data/autocompleteSuggestion';
+import { PlaceProperties } from '../data/placeProperties';
+import { PlaceType } from '../data/placeType';
+import { PlaceService } from '../services/placeService';
+import Autocomplete from './Autocomplete';
+
 import './Header.scss';
 
 interface HeaderProps {
     onEstimateClick: () => void;
     onAboutClick: () => void;
     onContactClick: () => void;
+    onSearchClick: (place: PlaceProperties) => void;
 }
 
 interface HeaderState {
     isNavOpen: boolean;
+    searchSuggestions: AutocompleteSuggestion[];
+    places: PlaceProperties[];
 }
 
 export default class Header extends React.Component<HeaderProps, HeaderState> {
+    private placeService: PlaceService;
+
     public constructor(props: HeaderProps) {
         super(props);
+        this.placeService = new PlaceService();
         this.state = {
             isNavOpen: false,
+            searchSuggestions: [],
+            places: [],
         };
     }
 
@@ -27,7 +41,10 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
     }
 
     public render(): React.ReactElement {
-        const { isNavOpen } = this.state;
+        const {
+            searchSuggestions,
+            isNavOpen,
+        } = this.state;
         const {
             onEstimateClick,
             onAboutClick,
@@ -45,7 +62,12 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                 </div>
 
                 <div id="search" className="md-mr2">
-                    <input type="text" placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par adresse, départment ou commune..." />
+                    <Autocomplete
+                        placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par région, départment ou commune..."
+                        suggestions={searchSuggestions}
+                        onSearchUpdate={async (event): Promise<void> => this.onAutocompleteSearch(event)}
+                        onSuggestionClick={(suggestion): void => { this.onSearchClick(suggestion as string); }}
+                    />
                 </div>
 
                 <nav id="nav" className={isNavOpen ? 'visible' : ''}>
@@ -62,5 +84,41 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                 </nav>
             </header>
         );
+    }
+
+    private async onAutocompleteSearch(search: string): Promise<void> {
+        const places = await this.placeService.getPlaces(search);
+
+        this.setState({
+            places,
+            searchSuggestions: places.map((place) => {
+                let subLabel;
+
+                if (place.type === PlaceType.REGION) {
+                    subLabel = 'Région';
+                } else if (place.type === PlaceType.DEPARTMENT) {
+                    subLabel = 'Département';
+                } else {
+                    subLabel = 'Commune';
+                }
+
+                return {
+                    label: place.name,
+                    value: place.id,
+                    subLabel,
+                };
+            }),
+        });
+    }
+
+    private onSearchClick(suggestion: string): void {
+        const { places } = this.state;
+
+        const place = places.find((p) => p.id === suggestion);
+
+        if (place) {
+            const { onSearchClick } = this.props;
+            onSearchClick(place);
+        }
     }
 }
