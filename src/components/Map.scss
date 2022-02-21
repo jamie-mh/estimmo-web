@@ -1,6 +1,18 @@
+@import "../scss/values";
+
 #map {
     position: absolute;
     top: 0;
     bottom: 0;
     width: 100%;
+
+    .estimate-popup {
+        text-align: center;
+        font-size: 18px;
+
+        strong {
+            color: $primary_800;
+            font-size: 22px;
+        }
+    }
 }
