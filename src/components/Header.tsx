@@ -87,7 +87,7 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
     }
 
     private async onAutocompleteSearch(search: string): Promise<void> {
-        const places = await this.placeService.getPlaces(search);
+        const places = await this.placeService.getPlacesByName(search);
 
         this.setState({
             places,

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { EstimateRequest } from '../data/estimate';
 import { SelectedFeature } from '../data/featureProperties';
 import { PlaceProperties } from '../data/placeProperties';
 import AboutModal from './AboutModal';
@@ -62,7 +63,12 @@ export default class App extends React.Component<AppProps, AppState> {
                     selectedFeatures={selectedFeatures}
                 />
                 <HelpBox />
-                { isEstimateModalOpen && <EstimateModal onClose={(): void => { this.setEstimateModalOpen(false); }} />}
+                { isEstimateModalOpen && (
+                    <EstimateModal
+                        onClose={(): void => { this.setEstimateModalOpen(false); }}
+                        onSubmit={async (request): Promise<void> => { await this.onEstimateSubmit(request); }}
+                    />
+                )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
                 { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
             </main>
@@ -99,5 +105,10 @@ export default class App extends React.Component<AppProps, AppState> {
 
     private async searchClick(place: PlaceProperties): Promise<void> {
         await this.mapRef.current?.moveToPlace(place);
+    }
+
+    private async onEstimateSubmit(request: EstimateRequest): Promise<void> {
+        await this.mapRef.current?.getEstimate(request);
+        this.setEstimateModalOpen(false);
     }
 }

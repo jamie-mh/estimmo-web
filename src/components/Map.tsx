@@ -8,6 +8,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.scss';
 
 import { constants } from '../constants';
+import { EstimateRequest } from '../data/estimate';
 import {
     AverageValueProperties,
     DepartmentProperties,
@@ -19,6 +20,7 @@ import {
 import { PlaceProperties } from '../data/placeProperties';
 import { PlaceType } from '../data/placeType';
 import { CadastreService } from '../services/cadastreService';
+import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
 
 mapbox.accessToken = constants.MapboxPublicToken;
@@ -42,6 +44,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
     private readonly placeService: PlaceService;
+    private readonly estimateService: EstimateService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -62,6 +65,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.mapElement = React.createRef();
         this.cadastreService = new CadastreService();
         this.placeService = new PlaceService();
+        this.estimateService = new EstimateService();
     }
 
     public componentDidMount(): void {
@@ -971,5 +975,42 @@ export default class Map extends React.Component<MapProps, MapState> {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
+    }
+
+    // eslint-disable-next-line react/no-unused-class-component-methods
+    public async getEstimate(request: EstimateRequest): Promise<void> {
+        if (!this.map) {
+            return;
+        }
+
+        const places = await this.placeService.getPlacesAtCoordinates(request.coordinates);
+
+        if (places.length === 0) {
+            return;
+        }
+
+        places.sort((a, b) => ((a.type < b.type) ? 1 : -1));
+        await this.moveToPlace(places[0]);
+
+        const result = await this.estimateService.getEstimate(request);
+
+        const numberFormat = new Intl.NumberFormat('fr-FR', {
+            maximumFractionDigits: 0,
+        });
+
+        const popup = new mapbox.Popup({
+            offset: 30,
+        }).setHTML(`
+            <div class="estimate-popup">
+                <div class="mb">Estimation de votre bien :</div>
+                <strong>${numberFormat.format(result.value)} €</strong>
+            </div>
+        `);
+
+        new mapbox.Marker({ color: '#32a0ff' })
+            .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
+            .setPopup(popup)
+            .addTo(this.map)
+            .togglePopup();
     }
 }
