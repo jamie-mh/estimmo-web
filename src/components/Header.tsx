@@ -102,8 +102,14 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                     subLabel = 'Commune';
                 }
 
+                let label = place.name;
+
+                if (place.postCode) {
+                    label += ` (${place.postCode})`;
+                }
+
                 return {
-                    label: place.name,
+                    label,
                     value: place.id,
                     subLabel,
                 };
