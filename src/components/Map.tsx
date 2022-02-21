@@ -37,7 +37,14 @@ interface MapState extends SelectedFeature {
     hoveredFeatureIds: {
         [sourceId: string]: number | null;
     };
+    onLayerClickHandlers: {
+        [layerId: string]: ((event: MapClickEvent) => void) | null;
+    };
 }
+
+type MapClickEvent = mapbox.MapMouseEvent & {
+    features?: mapbox.MapboxGeoJSONFeature[] | undefined;
+} & mapbox.EventData;
 
 export default class Map extends React.Component<MapProps, MapState> {
     private map: mapbox.Map | null = null;
@@ -60,6 +67,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             townsBounds: null,
 
             hoveredFeatureIds: {},
+            onLayerClickHandlers: {},
         };
 
         this.mapElement = React.createRef();
@@ -117,7 +125,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private addClickableLayer(id: string): void {
+    private addClickableLayer(id: string, handler: (event: MapClickEvent) => void): void {
         if (!this.map) {
             return;
         }
@@ -139,6 +147,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 ],
             },
         });
+
+        this.map.on('click', clickableId, handler);
+        const { onLayerClickHandlers } = this.state;
+        onLayerClickHandlers[clickableId] = handler;
+        this.setState({ onLayerClickHandlers });
 
         this.map.on('mousemove', clickableId, (e) => {
             e.target.getCanvas().style.cursor = 'pointer';
@@ -273,6 +286,13 @@ export default class Map extends React.Component<MapProps, MapState> {
         const outlineId = `${id}-outline`;
 
         if (this.map.getLayer(clickableId) as mapbox.AnyLayer | undefined) {
+            const { onLayerClickHandlers } = this.state;
+            const handler = onLayerClickHandlers[clickableId];
+
+            if (handler) {
+                this.map.off('click', clickableId, handler);
+            }
+
             this.map.removeLayer(clickableId);
         }
 
@@ -344,57 +364,58 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         this.addOutlineLayer('regions');
-        this.addClickableLayer('regions');
+        this.addClickableLayer('regions', this.onRegionClick.bind(this));
         this.addPropertyValuesLayer('regions', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
 
         const { handleSelectedFeatureChange } = this.props;
         handleSelectedFeatureChange(this.state);
+    }
 
-        this.map.on('click', 'regions-clickable', (e) => {
-            if (!this.map) {
-                return;
-            }
+    private onRegionClick(event: MapClickEvent): void {
+        if (!this.map) {
+            return;
+        }
 
-            const feature = e.features?.[0];
+        const feature = event.features?.[0];
 
-            if (!feature) {
-                return;
-            }
+        if (!feature) {
+            return;
+        }
 
-            this.clearLayerAndSource('departments');
-            this.clearLayerAndSource('towns');
-            this.fitToBoundingBox(bbox(feature.geometry));
+        this.clearLayerAndSource('departments');
+        this.clearLayerAndSource('towns');
+        this.fitToBoundingBox(bbox(feature.geometry));
 
-            const properties = feature.properties as MapBoxProperties;
+        const properties = feature.properties as MapBoxProperties;
 
-            (async (): Promise<void> => {
-                const { region } = this.state;
+        (async (): Promise<void> => {
+            const { region } = this.state;
 
-                this.setState({
-                    region: {
-                        ...region,
-                        ...properties,
-                        averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                        minValues: region?.minValues || null,
-                        maxValues: region?.maxValues || null,
-                    },
-                    department: null,
-                    town: null,
-                    section: null,
-                });
-
-                await this.loadDepartments(properties.id);
-                this.setLayerVisibility('regions', false);
-                this.clearLayerAndSource('sections');
-                this.clearLayerAndSource('towns');
-
-                this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
-
-                handleSelectedFeatureChange(this.state);
-            })().catch((err) => {
-                // eslint-disable-next-line no-console
-                console.log(err);
+            this.setState({
+                region: {
+                    ...region,
+                    ...properties,
+                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                    minValues: region?.minValues || null,
+                    maxValues: region?.maxValues || null,
+                },
+                department: null,
+                town: null,
+                section: null,
             });
+
+            await this.loadDepartments(properties.id);
+            this.setLayerVisibility('regions', false);
+            this.clearLayerAndSource('sections');
+            this.clearLayerAndSource('towns');
+
+            this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
+
+            const { handleSelectedFeatureChange } = this.props;
+            handleSelectedFeatureChange(this.state);
+        })().catch((err) => {
+            // eslint-disable-next-line no-console
+            console.log(err);
         });
     }
 
@@ -449,57 +470,59 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         this.addOutlineLayer('departments');
-        this.addClickableLayer('departments');
+        this.addClickableLayer('departments', this.onDepartmentClick.bind(this));
         this.addPropertyValuesLayer('departments', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+    }
 
-        this.map.on('click', 'departments-clickable', (e) => {
+    private onDepartmentClick(event: MapClickEvent): void {
+        if (!this.map) {
+            return;
+        }
+
+        const feature = event.features?.[0];
+
+        if (!feature) {
+            return;
+        }
+
+        const { department } = this.state;
+        const properties = feature.properties as MapBoxProperties;
+
+        if (department?.id === properties.id) {
+            return;
+        }
+
+        this.fitToBoundingBox(bbox(feature));
+
+        (async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
 
-            const feature = e.features?.[0];
+            const { region } = this.state;
 
-            if (!feature) {
-                return;
-            }
-
-            const { department } = this.state;
-            const properties = feature.properties as MapBoxProperties;
-
-            if (department?.id === properties.id) {
-                return;
-            }
-
-            this.fitToBoundingBox(bbox(feature));
-
-            (async (): Promise<void> => {
-                if (!this.map) {
-                    return;
-                }
-
-                this.setState({
-                    department: {
-                        ...department,
-                        ...properties,
-                        averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                        minValues: region?.minValues || null,
-                        maxValues: region?.maxValues || null,
-                    },
-                    town: null,
-                    section: null,
-                });
-
-                await this.loadTowns(properties.id);
-                this.setLayerVisibility('departments', false);
-                this.clearLayerAndSource('sections');
-                this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
-
-                const { handleSelectedFeatureChange } = this.props;
-                handleSelectedFeatureChange(this.state);
-            })().catch((err) => {
-                // eslint-disable-next-line no-console
-                console.log(err);
+            this.setState({
+                department: {
+                    ...department,
+                    ...properties,
+                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                    minValues: region?.minValues || null,
+                    maxValues: region?.maxValues || null,
+                },
+                town: null,
+                section: null,
             });
+
+            await this.loadTowns(properties.id);
+            this.setLayerVisibility('departments', false);
+            this.clearLayerAndSource('sections');
+            this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
+
+            const { handleSelectedFeatureChange } = this.props;
+            handleSelectedFeatureChange(this.state);
+        })().catch((err) => {
+            // eslint-disable-next-line no-console
+            console.log(err);
         });
     }
 
@@ -554,52 +577,52 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         this.addOutlineLayer('towns');
-        this.addClickableLayer('towns');
+        this.addClickableLayer('towns', this.onTownClick.bind(this));
         this.addPropertyValuesLayer('towns', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+    }
 
-        this.map.on('click', 'towns-clickable', (e) => {
+    private onTownClick(event: MapClickEvent): void {
+        if (!this.map) {
+            return;
+        }
+
+        const feature = event.features?.[0];
+
+        if (!feature) {
+            return;
+        }
+
+        this.fitToBoundingBox(bbox(feature.geometry));
+        const properties = feature.properties as MapBoxProperties;
+
+        (async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
 
-            const feature = e.features?.[0];
+            const { town } = this.state;
 
-            if (!feature) {
-                return;
-            }
-
-            this.fitToBoundingBox(bbox(feature.geometry));
-            const properties = feature.properties as MapBoxProperties;
-
-            (async (): Promise<void> => {
-                if (!this.map) {
-                    return;
-                }
-
-                const { town } = this.state;
-
-                this.setState({
-                    town: {
-                        ...town,
-                        ...properties,
-                        averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                        minValues: town?.minValues || null,
-                        maxValues: town?.maxValues || null,
-                        postCode: properties.postCode || '',
-                    },
-                    section: null,
-                });
-
-                await this.loadSections(properties.id);
-                this.setLayerVisibility('towns', false);
-                this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
-
-                const { handleSelectedFeatureChange } = this.props;
-                handleSelectedFeatureChange(this.state);
-            })().catch((err) => {
-                // eslint-disable-next-line no-console
-                console.log(err);
+            this.setState({
+                town: {
+                    ...town,
+                    ...properties,
+                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                    minValues: town?.minValues || null,
+                    maxValues: town?.maxValues || null,
+                    postCode: properties.postCode || '',
+                },
+                section: null,
             });
+
+            await this.loadSections(properties.id);
+            this.setLayerVisibility('towns', false);
+            this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
+
+            const { handleSelectedFeatureChange } = this.props;
+            handleSelectedFeatureChange(this.state);
+        })().catch((err) => {
+            // eslint-disable-next-line no-console
+            console.log(err);
         });
     }
 
@@ -653,39 +676,39 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         this.addOutlineLayer('sections');
-        this.addClickableLayer('sections');
+        this.addClickableLayer('sections', this.onSectionClick.bind(this));
         this.addPropertyValuesLayer('sections', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+    }
 
-        this.map.on('click', 'sections-clickable', (e) => {
-            if (!this.map) {
-                return;
-            }
+    private onSectionClick(event: MapClickEvent): void {
+        if (!this.map) {
+            return;
+        }
 
-            const feature = e.features?.[0];
+        const feature = event.features?.[0];
 
-            if (!feature) {
-                return;
-            }
+        if (!feature) {
+            return;
+        }
 
-            this.fitToBoundingBox(bbox(feature.geometry));
-            const properties = feature.properties as MapBoxProperties;
+        this.fitToBoundingBox(bbox(feature.geometry));
+        const properties = feature.properties as MapBoxProperties;
 
-            this.setState({
-                section: {
-                    ...properties,
-                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                    minValues: null,
-                    maxValues: null,
-                },
-            });
-
-            const filter = ['!=', 'id', properties.id];
-            this.map.setFilter('sections', filter);
-            this.map.setFilter('sections-clickable', filter);
-
-            const { handleSelectedFeatureChange } = this.props;
-            handleSelectedFeatureChange(this.state);
+        this.setState({
+            section: {
+                ...properties,
+                averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                minValues: null,
+                maxValues: null,
+            },
         });
+
+        const filter = ['!=', 'id', properties.id];
+        this.map.setFilter('sections', filter);
+        this.map.setFilter('sections-clickable', filter);
+
+        const { handleSelectedFeatureChange } = this.props;
+        handleSelectedFeatureChange(this.state);
     }
 
     private setLayerVisibility(id: string, isVisible: boolean): boolean {
