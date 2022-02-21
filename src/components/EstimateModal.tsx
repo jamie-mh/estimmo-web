@@ -19,6 +19,7 @@ interface EstimateModalProps {
 interface EstimateModalState {
     addressSuggestions: Feature<Point, AddressProperties>[];
     currentlyGeolocating: boolean;
+    currentlyEstimating: boolean;
 
     address: string;
     type: PropertyType;
@@ -37,6 +38,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         this.state = {
             addressSuggestions: [],
             currentlyGeolocating: false,
+            currentlyEstimating: false,
             address: '',
 
             type: PropertyType.HOUSE,
@@ -77,7 +79,10 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         };
 
         const { onSubmit } = this.props;
+
+        this.setState({ currentlyEstimating: true });
         await onSubmit(request);
+        this.setState({ currentlyEstimating: false });
     }
 
     private async geolocate(): Promise<void> {
@@ -129,7 +134,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     public render(): React.ReactElement {
         const { onClose } = this.props;
         const {
-            type, address, currentlyGeolocating, addressSuggestions, buildingSurfaceArea, landSurfaceArea, rooms,
+            type, address, currentlyGeolocating, currentlyEstimating, addressSuggestions, buildingSurfaceArea, landSurfaceArea, rooms,
         } = this.state;
 
         const suggestionItems = addressSuggestions.map(
@@ -269,7 +274,13 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                         </div>
                     </div>
 
-                    <button className="button primary right" type="submit">Estimer mon bien</button>
+                    <button
+                        className="button primary right"
+                        type="submit"
+                        disabled={currentlyEstimating}
+                    >
+                        Estimer mon bien
+                    </button>
                 </form>
             </Modal>
         );
