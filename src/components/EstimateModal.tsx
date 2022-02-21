@@ -67,11 +67,30 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         event.preventDefault();
 
         const {
-            type, coordinates, buildingSurfaceArea, landSurfaceArea, rooms,
+            type, buildingSurfaceArea, landSurfaceArea, rooms,
         } = this.state;
 
-        if (!coordinates || !buildingSurfaceArea || !rooms) {
+        let { coordinates } = this.state;
+
+        if (!buildingSurfaceArea || !rooms) {
             return;
+        }
+
+        if (!coordinates) {
+            const { address } = this.state;
+            const addressSearch = await this.addressService.searchAddress(address, 1);
+
+            if (!addressSearch.features[0]) {
+                // TODO: show error
+                return;
+            }
+
+            const feature = addressSearch.features[0];
+
+            coordinates = {
+                longitude: feature.geometry.coordinates[0],
+                latitude: feature.geometry.coordinates[1],
+            };
         }
 
         const request: EstimateRequest = {

@@ -5,10 +5,11 @@ import { constants } from '../constants';
 import { AddressProperties } from '../data/addressProperties';
 
 export class AddressService {
-    public async searchAddress(address: string): Promise<FeatureCollection<Point, AddressProperties>> {
+    public async searchAddress(address: string, limit: number = 5): Promise<FeatureCollection<Point, AddressProperties>> {
         const response = await axios.get<FeatureCollection<Point, AddressProperties>>(`${constants.AddressApiUrl}/search`, {
             params: {
                 q: address,
+                limit,
                 type: 'housenumber',
             },
         });
