@@ -169,7 +169,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                             />
                             <label htmlFor="estimate-apartment">
                                 <span className="material-icons"> apartment</span>
-                                Appartment
+                                Appartement
                             </label>
                         </div>
                     </div>
