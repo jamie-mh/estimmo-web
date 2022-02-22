@@ -325,7 +325,17 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.map.fitBounds(this.boundingBoxToLatLngBounds(boundingBox));
+        const latLngBbox = this.boundingBoxToLatLngBounds(boundingBox);
+        const windowWidth = window.innerWidth;
+
+        this.map.fitBounds(latLngBbox, {
+            padding: {
+                top: 20,
+                right: (windowWidth >= 1000 ? 400 : 20),
+                bottom: (windowWidth < 1000 ? 250 : 20),
+                left: 20,
+            },
+        });
     }
 
     private async loadRegions(): Promise<void> {
@@ -404,12 +414,12 @@ export default class Map extends React.Component<MapProps, MapState> {
                 section: null,
             });
 
+            this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
+
             await this.loadDepartments(properties.id);
             this.setLayerVisibility('regions', false);
             this.clearLayerAndSource('sections');
             this.clearLayerAndSource('towns');
-
-            this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -513,10 +523,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 section: null,
             });
 
+            this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
+
             await this.loadTowns(properties.id);
             this.setLayerVisibility('departments', false);
             this.clearLayerAndSource('sections');
-            this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -614,9 +625,10 @@ export default class Map extends React.Component<MapProps, MapState> {
                 section: null,
             });
 
+            this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
+
             await this.loadSections(properties.id);
             this.setLayerVisibility('towns', false);
-            this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
