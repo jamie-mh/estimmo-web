@@ -47,7 +47,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
 
         return (
             <div id="info-box">
-                <h1>
+                <div className="name">
                     {selectedFeatures.section ? selectedFeatures.town?.name : currentFeature.name}
                     {selectedFeatures.section?.id || selectedFeatures.town?.id || selectedFeatures.department?.id ? (
                         <small>
@@ -56,9 +56,9 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                             )
                         </small>
                     ) : ''}
-                </h1>
+                </div>
 
-                <div className="breadcrumbs mb2">
+                <div className="breadcrumbs">
                     {selectedFeatures.region
                         ? (
                             <button
@@ -91,7 +91,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                         ) : ''}
                 </div>
 
-                <div className="row mb2">
+                <div className="row mt2 mb2">
                     {currentAverageValues && currentAverageValues['1']
                         ? (
                             <div className="sm-col6 value">
