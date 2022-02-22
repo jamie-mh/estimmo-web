@@ -343,24 +343,21 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const regions = await this.cadastreService.getRegions();
+        const regionsData = await this.cadastreService.getRegions();
 
         this.map.addSource('regions', {
             type: 'geojson',
-            data: regions,
+            data: regionsData.geojson,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(regions, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(regions, '2');
+        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(regionsData.geojson, '1');
+        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(regionsData.geojson, '2');
         const { country } = this.state;
 
         this.setState({
             country: {
                 ...country,
-                averageValues: {
-                    1: houseMinMaxAverage[2],
-                    2: appartmentMinMaxAverage[2],
-                },
+                averageValues: regionsData.averageValues,
                 minValues: {
                     1: houseMinMaxAverage[0],
                     2: appartmentMinMaxAverage[0],
