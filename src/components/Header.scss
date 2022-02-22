@@ -48,11 +48,21 @@
         width: 100%;
         height: $search_height_sm;
     }
+
+    .autocomplete .suggestions {
+        top: $search_height_sm;
+    }
 }
 
 @media(min-width: $break_md) {
-    #search input {
-        height: $search_height_md;
+    #search {
+        input {
+            height: $search_height_md;
+        }
+
+        .autocomplete .suggestions {
+            top: $search_height_md;
+        }
     }
 }
 
