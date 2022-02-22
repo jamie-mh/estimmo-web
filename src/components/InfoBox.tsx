@@ -91,7 +91,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                         ) : ''}
                 </div>
 
-                <div className="row mt2 mb2">
+                <div className="row mt mb md-mt2 md-mb2">
                     {currentAverageValues && currentAverageValues['1']
                         ? (
                             <div className="sm-col6 value">
