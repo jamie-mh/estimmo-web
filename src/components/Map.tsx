@@ -325,7 +325,17 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.map.fitBounds(this.boundingBoxToLatLngBounds(boundingBox));
+        const latLngBbox = this.boundingBoxToLatLngBounds(boundingBox);
+        const windowWidth = window.innerWidth;
+
+        this.map.fitBounds(latLngBbox, {
+            padding: {
+                top: 20,
+                right: (windowWidth >= 1000 ? 400 : 20),
+                bottom: (windowWidth < 1000 ? 250 : 20),
+                left: 20,
+            },
+        });
     }
 
     private async loadRegions(): Promise<void> {
