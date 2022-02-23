@@ -42,11 +42,11 @@ interface MapState extends SelectedFeature {
         [sourceId: string]: number | null;
     };
     onLayerClickHandlers: {
-        [layerId: string]: ((event: MapClickEvent) => void) | null;
+        [layerId: string]: ((event: MapMouseEvent) => void) | null;
     };
 }
 
-type MapClickEvent = mapbox.MapMouseEvent & {
+type MapMouseEvent = mapbox.MapMouseEvent & {
     features?: mapbox.MapboxGeoJSONFeature[] | undefined;
 } & mapbox.EventData;
 
@@ -152,7 +152,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private addClickableLayer(id: string, handler: (event: MapClickEvent) => void): void {
+    private addClickableLayer(id: string, handler: (event: MapMouseEvent) => void): void {
         if (!this.map) {
             return;
         }
@@ -401,7 +401,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         handleSelectedFeatureChange(this.state);
     }
 
-    private onRegionClick(event: MapClickEvent): void {
+    private onRegionClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -501,7 +501,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addPropertyValuesLayer('departments', houseMinMax[0], houseMinMax[1], loadedDepartments.averageValues[1]);
     }
 
-    private onDepartmentClick(event: MapClickEvent): void {
+    private onDepartmentClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -606,7 +606,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addPropertyValuesLayer('towns', houseMinMax[0], houseMinMax[1], loadedTowns.averageValues[1]);
     }
 
-    private onTownClick(event: MapClickEvent): void {
+    private onTownClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -703,7 +703,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addPropertyValuesLayer('sections', houseMinMax[0], houseMinMax[1], loadedSections.averageValues[1]);
     }
 
-    private onSectionClick(event: MapClickEvent): void {
+    private onSectionClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -742,9 +742,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private displaySalePopup(e: mapbox.MapMouseEvent & {
-        features?: mapbox.MapboxGeoJSONFeature[] | undefined;
-    } & mapbox.EventData, popup: Popup): void {
+    private displaySalePopup(e: MapMouseEvent, popup: Popup): void {
         if (!this.map || !e.features?.length || !e.features[0].properties) {
             return;
         }
