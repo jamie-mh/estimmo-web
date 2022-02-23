@@ -38,12 +38,9 @@ interface MapState extends SelectedFeature {
     regionsBounds: LngLatBoundsLike;
     departmentsBounds: LngLatBoundsLike | null;
     townsBounds: LngLatBoundsLike | null;
-
+    propertySalePopup: Popup | null;
     hoveredFeatureIds: {
         [sourceId: string]: number | null;
-    };
-    onLayerClickHandlers: {
-        [layerId: string]: ((event: MapMouseEvent) => void) | null;
     };
 }
 
@@ -74,9 +71,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             regionsBounds: [[-5.92, 40.88], [10.91, 52.0]],
             departmentsBounds: null,
             townsBounds: null,
-
+            propertySalePopup: null,
             hoveredFeatureIds: {},
-            onLayerClickHandlers: {},
         };
 
         this.mapElement = React.createRef();
@@ -99,6 +95,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         this.map.on('load', (event: mapbox.MapboxEvent) => {
+            this.registerLayerEvents();
+
             this.map?.loadImage(
                 'img/marker-house.png',
                 (error, image) => {
@@ -135,6 +133,49 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
+    private registerLayerEvents(): void {
+        if (!this.map) {
+            return;
+        }
+
+        this.map.on('click', 'regions-clickable', this.onRegionClick.bind(this));
+        this.map.on('click', 'departments-clickable', this.onDepartmentClick.bind(this));
+        this.map.on('click', 'towns-clickable', this.onTownClick.bind(this));
+        this.map.on('click', 'sections-clickable', this.onSectionClick.bind(this));
+
+        this.map.on('mousemove', 'regions-clickable', (e) => { this.onClickableLayerHover(e, 'regions'); });
+        this.map.on('mouseleave', 'regions-clickable', (e) => { this.onClickableLayerHoverOff(e, 'regions'); });
+
+        this.map.on('mousemove', 'departments-clickable', (e) => { this.onClickableLayerHover(e, 'departments'); });
+        this.map.on('mouseleave', 'departments-clickable', (e) => { this.onClickableLayerHoverOff(e, 'departments'); });
+
+        this.map.on('mousemove', 'towns-clickable', (e) => { this.onClickableLayerHover(e, 'towns'); });
+        this.map.on('mouseleave', 'towns-clickable', (e) => { this.onClickableLayerHoverOff(e, 'towns'); });
+
+        this.map.on('mousemove', 'sections-clickable', (e) => { this.onClickableLayerHover(e, 'sections'); });
+        this.map.on('mouseleave', 'sections-clickable', (e) => { this.onClickableLayerHoverOff(e, 'sections'); });
+
+        this.map.on('click', 'property-sales', (e) => {
+            this.displaySalePopup(e);
+        });
+
+        this.map.on('mouseenter', 'property-sales', (e) => {
+            this.displaySalePopup(e);
+        });
+
+        this.map.on('mouseleave', 'property-sales', () => {
+            if (!this.map) {
+                return;
+            }
+
+            const { propertySalePopup } = this.state;
+            propertySalePopup?.remove();
+            this.setState({ propertySalePopup: null });
+
+            this.map.getCanvas().style.cursor = '';
+        });
+    }
+
     public render(): React.ReactElement {
         return (
             <div ref={this.mapElement} id="map" />
@@ -159,7 +200,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private addClickableLayer(id: string, handler: (event: MapMouseEvent) => void): void {
+    private addClickableLayer(id: string): void {
         if (!this.map) {
             return;
         }
@@ -181,63 +222,61 @@ export default class Map extends React.Component<MapProps, MapState> {
                 ],
             },
         });
+    }
 
-        this.map.on('click', clickableId, handler);
-        const { onLayerClickHandlers } = this.state;
-        onLayerClickHandlers[clickableId] = handler;
-        this.setState({ onLayerClickHandlers });
+    private onClickableLayerHover(event: MapMouseEvent, sourceId: string): void {
+        const canvas = event.target.getCanvas();
+        canvas.style.cursor = 'pointer';
 
-        this.map.on('mousemove', clickableId, (e) => {
-            e.target.getCanvas().style.cursor = 'pointer';
-            const hoveredFeatureId = e.features?.[0].id;
+        const hoveredFeatureId = event.features?.[0].id;
 
-            if (!hoveredFeatureId) {
-                return;
-            }
+        if (!hoveredFeatureId) {
+            return;
+        }
 
-            const { hoveredFeatureIds } = this.state;
-            const currentHoveredFeatureId = hoveredFeatureIds[id];
+        const { hoveredFeatureIds } = this.state;
+        const currentHoveredFeatureId = hoveredFeatureIds[sourceId];
 
-            if (currentHoveredFeatureId) {
-                e.target.setFeatureState({
-                    source: id,
-                    id: currentHoveredFeatureId,
-                }, {
-                    hover: false,
-                });
-            }
-
-            e.target.setFeatureState({
-                source: id,
-                id: hoveredFeatureId,
-            }, {
-                hover: true,
-            });
-
-            hoveredFeatureIds[id] = hoveredFeatureId as number | null;
-            this.setState({ hoveredFeatureIds });
-        });
-
-        this.map.on('mouseleave', clickableId, (e) => {
-            e.target.getCanvas().style.cursor = '';
-
-            const { hoveredFeatureIds } = this.state;
-            const currentHoveredFeatureId = hoveredFeatureIds[id];
-
-            if (!currentHoveredFeatureId) {
-                return;
-            }
-
-            e.target.setFeatureState({
-                source: id,
+        if (currentHoveredFeatureId) {
+            event.target.setFeatureState({
+                source: sourceId,
                 id: currentHoveredFeatureId,
             }, {
                 hover: false,
             });
+        }
 
-            hoveredFeatureIds[id] = null;
-            this.setState({ hoveredFeatureIds });
+        event.target.setFeatureState({
+            source: sourceId,
+            id: hoveredFeatureId,
+        }, {
+            hover: true,
         });
+
+        hoveredFeatureIds[sourceId] = hoveredFeatureId as number | null;
+        this.setState({ hoveredFeatureIds });
+    }
+
+    private onClickableLayerHoverOff(event: MapMouseEvent, sourceId: string): void {
+        const canvas = event.target.getCanvas();
+        canvas.style.cursor = '';
+
+        const { hoveredFeatureIds } = this.state;
+        const currentHoveredFeatureId = hoveredFeatureIds[sourceId];
+
+        if (!currentHoveredFeatureId) {
+            return;
+        }
+
+        event.target.setFeatureState({
+            source: sourceId,
+            id: currentHoveredFeatureId,
+        }, {
+            hover: false,
+        });
+
+        hoveredFeatureIds[sourceId] = null;
+        this.setState({ hoveredFeatureIds });
     }
 
     private addPropertyValuesLayer(id: string, min: number, max: number, avg: number): void {
@@ -316,13 +355,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         const outlineId = `${id}-outline`;
 
         if (this.map.getLayer(clickableId) as mapbox.AnyLayer | undefined) {
-            const { onLayerClickHandlers } = this.state;
-            const handler = onLayerClickHandlers[clickableId];
-
-            if (handler) {
-                this.map.off('click', clickableId, handler);
-            }
-
             this.map.removeLayer(clickableId);
         }
 
@@ -401,7 +433,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         this.addOutlineLayer('regions');
-        this.addClickableLayer('regions', this.onRegionClick.bind(this));
+        this.addClickableLayer('regions');
         this.addPropertyValuesLayer('regions', houseMinMax[0], houseMinMax[1], regionsData.averageValues[1]);
 
         const { handleSelectedFeatureChange } = this.props;
@@ -419,8 +451,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.clearLayerAndSource('departments');
-        this.clearLayerAndSource('towns');
         this.fitToBoundingBox(bbox(feature.geometry));
 
         const properties = feature.properties as MapBoxProperties;
@@ -449,6 +479,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('regions', false);
+            this.clearLayerAndSource('property-sales');
             this.clearLayerAndSource('sections');
             this.clearLayerAndSource('towns');
 
@@ -508,7 +539,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         this.addOutlineLayer('departments');
-        this.addClickableLayer('departments', this.onDepartmentClick.bind(this));
+        this.addClickableLayer('departments');
         this.addPropertyValuesLayer('departments', houseMinMax[0], houseMinMax[1], loadedDepartments.averageValues[1]);
     }
 
@@ -559,6 +590,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('departments', false);
+            this.clearLayerAndSource('property-sales');
             this.clearLayerAndSource('sections');
 
             const { handleSelectedFeatureChange } = this.props;
@@ -617,7 +649,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         this.addOutlineLayer('towns');
-        this.addClickableLayer('towns', this.onTownClick.bind(this));
+        this.addClickableLayer('towns');
         this.addPropertyValuesLayer('towns', houseMinMax[0], houseMinMax[1], loadedTowns.averageValues[1]);
     }
 
@@ -662,6 +694,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('towns', false);
+            this.clearLayerAndSource('property-sales');
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -718,7 +751,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         this.addOutlineLayer('sections');
-        this.addClickableLayer('sections', this.onSectionClick.bind(this));
+        this.addClickableLayer('sections');
         this.addPropertyValuesLayer('sections', houseMinMax[0], houseMinMax[1], loadedSections.averageValues[1]);
     }
 
@@ -748,6 +781,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         const filter = ['!=', 'id', properties.id];
         this.map.setFilter('sections', filter);
         this.map.setFilter('sections-clickable', filter);
+
         this.clearLayerAndSource('property-sales');
 
         (async (): Promise<void> => {
@@ -764,12 +798,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private displaySalePopup(e: MapMouseEvent, popup: Popup): void {
+    private displaySalePopup(e: MapMouseEvent): void {
         if (!this.map || !e.features?.length || !e.features[0].properties) {
             return;
         }
-
-        popup.remove();
 
         const { coordinates } = e.features[0].geometry as Point;
         const { properties } = e.features[0];
@@ -809,7 +841,19 @@ export default class Map extends React.Component<MapProps, MapState> {
             </div>
         `;
 
-        popup.setLngLat(coordinates as LngLatLike).setHTML(HTML).addTo(this.map);
+        const { propertySalePopup } = this.state;
+        propertySalePopup?.remove();
+
+        const popup = new Popup({
+            closeButton: false,
+            closeOnClick: false,
+            maxWidth: 'none',
+            offset: 30,
+        }).setLngLat(coordinates as LngLatLike)
+            .setHTML(HTML)
+            .addTo(this.map);
+
+        this.setState({ propertySalePopup: popup });
     }
 
     private async loadSales(sectionId: string): Promise<void> {
@@ -837,30 +881,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                     'marker-apartment',
                 ],
             },
-        });
-
-        const popup = new Popup({
-            closeButton: false,
-            closeOnClick: false,
-            maxWidth: 'none',
-            offset: 30,
-        });
-
-        this.map.on('click', 'property-sales', (e) => {
-            this.displaySalePopup(e, popup);
-        });
-
-        this.map.on('mouseenter', 'property-sales', (e) => {
-            this.displaySalePopup(e, popup);
-        });
-
-        this.map.on('mouseleave', 'property-sales', () => {
-            if (!this.map) {
-                return;
-            }
-
-            this.map.getCanvas().style.cursor = '';
-            popup.remove();
         });
     }
 
