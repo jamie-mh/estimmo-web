@@ -10,14 +10,9 @@
         z-index: 102;
     }
 
-    .estimate-popup {
-        text-align: center;
-        font-size: 18px;
-
-        strong {
-            color: $primary_800;
-            font-size: 22px;
-        }
+    .mapboxgl-popup-content {
+        box-shadow: 0 8px 8px 4px rgba(0, 0, 0, .1);
+        border-radius: 8px;
     }
 
     .sale-popup {

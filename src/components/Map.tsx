@@ -31,6 +31,7 @@ mapbox.accessToken = constants.MapboxPublicToken;
 
 interface MapProps {
     handleSelectedFeatureChange: (selectedFeatures: SelectedFeature) => void;
+    setLoading: (isLoading: boolean) => void;
 }
 
 interface MapState extends SelectedFeature {
@@ -42,16 +43,19 @@ interface MapState extends SelectedFeature {
         [sourceId: string]: number | null;
     };
     onLayerClickHandlers: {
-        [layerId: string]: ((event: MapClickEvent) => void) | null;
+        [layerId: string]: ((event: MapMouseEvent) => void) | null;
     };
 }
 
-type MapClickEvent = mapbox.MapMouseEvent & {
+type MapMouseEvent = mapbox.MapMouseEvent & {
     features?: mapbox.MapboxGeoJSONFeature[] | undefined;
 } & mapbox.EventData;
 
 export default class Map extends React.Component<MapProps, MapState> {
-    private numberFormat = new Intl.NumberFormat('fr-FR');
+    private numberFormat = new Intl.NumberFormat('fr-FR', {
+        maximumFractionDigits: 0,
+    });
+
     private map: mapbox.Map | null = null;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
@@ -96,7 +100,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.on('load', (event: mapbox.MapboxEvent) => {
             this.map?.loadImage(
-                'marker-house.png',
+                'img/marker-house.png',
                 (error, image) => {
                     if (!image) {
                         return;
@@ -107,7 +111,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             );
 
             this.map?.loadImage(
-                'marker-apartment.png',
+                'img/marker-apartment.png',
                 (error, image) => {
                     if (!image) {
                         return;
@@ -120,7 +124,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             event.target.resize();
 
             (async (): Promise<void> => {
+                const { setLoading } = this.props;
+                setLoading(true);
                 await this.loadRegions();
+                setLoading(false);
             })().catch((err) => {
                 // eslint-disable-next-line no-console
                 console.log(err);
@@ -152,7 +159,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private addClickableLayer(id: string, handler: (event: MapClickEvent) => void): void {
+    private addClickableLayer(id: string, handler: (event: MapMouseEvent) => void): void {
         if (!this.map) {
             return;
         }
@@ -401,7 +408,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         handleSelectedFeatureChange(this.state);
     }
 
-    private onRegionClick(event: MapClickEvent): void {
+    private onRegionClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -436,7 +443,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
 
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadDepartments(properties.id);
+            setLoading(false);
+
             this.setLayerVisibility('regions', false);
             this.clearLayerAndSource('sections');
             this.clearLayerAndSource('towns');
@@ -501,7 +512,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addPropertyValuesLayer('departments', houseMinMax[0], houseMinMax[1], loadedDepartments.averageValues[1]);
     }
 
-    private onDepartmentClick(event: MapClickEvent): void {
+    private onDepartmentClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -542,7 +553,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
 
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadTowns(properties.id);
+            setLoading(false);
+
             this.setLayerVisibility('departments', false);
             this.clearLayerAndSource('sections');
 
@@ -606,7 +621,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addPropertyValuesLayer('towns', houseMinMax[0], houseMinMax[1], loadedTowns.averageValues[1]);
     }
 
-    private onTownClick(event: MapClickEvent): void {
+    private onTownClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -641,7 +656,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
 
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadSections(properties.id);
+            setLoading(false);
+
             this.setLayerVisibility('towns', false);
 
             const { handleSelectedFeatureChange } = this.props;
@@ -703,7 +722,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addPropertyValuesLayer('sections', houseMinMax[0], houseMinMax[1], loadedSections.averageValues[1]);
     }
 
-    private onSectionClick(event: MapClickEvent): void {
+    private onSectionClick(event: MapMouseEvent): void {
         if (!this.map) {
             return;
         }
@@ -732,7 +751,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.clearLayerAndSource('property-sales');
 
         (async (): Promise<void> => {
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadSales(properties.id);
+            setLoading(false);
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -742,9 +764,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private displaySalePopup(e: mapbox.MapMouseEvent & {
-        features?: mapbox.MapboxGeoJSONFeature[] | undefined;
-    } & mapbox.EventData, popup: Popup): void {
+    private displaySalePopup(e: MapMouseEvent, popup: Popup): void {
         if (!this.map || !e.features?.length || !e.features[0].properties) {
             return;
         }
@@ -755,10 +775,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         const { properties } = e.features[0];
 
         this.map.getCanvas().style.cursor = 'pointer';
-
-        while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-            coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
-        }
 
         const HTML = `
             <div class="sale-popup">
@@ -786,7 +802,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     </div>
 
                     <div class="sale-values">
-                        ${this.numberFormat.format(Math.round(properties.value))} €
+                        ${this.numberFormat.format(properties.value)} €
                         <small>${formatDate(new Date(properties.date))}</small>
                     </div>
                 </div>
@@ -941,6 +957,9 @@ export default class Map extends React.Component<MapProps, MapState> {
         if (!this.map) {
             return;
         }
+
+        const { setLoading } = this.props;
+        setLoading(true);
 
         switch (place.type) {
         case PlaceType.REGION: {
@@ -1123,6 +1142,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             break;
         }
 
+        setLoading(false);
+
         setTimeout(() => {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -1135,6 +1156,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        const { setLoading } = this.props;
+        setLoading(true);
+
         const places = await this.placeService.getPlacesAtCoordinates(request.coordinates);
 
         if (places.length === 0) {
@@ -1146,16 +1170,36 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const result = await this.estimateService.getEstimate(request);
 
-        const numberFormat = new Intl.NumberFormat('fr-FR', {
-            maximumFractionDigits: 0,
-        });
-
         const popup = new mapbox.Popup({
             offset: 30,
+            closeButton: false,
+            maxWidth: 'none',
         }).setHTML(`
-            <div class="estimate-popup">
-                <div class="mb">Estimation de votre bien :</div>
-                <strong>${numberFormat.format(result.value)} €</strong>
+            <div class="sale-popup">
+                <div class="heading">Votre estimation</div>
+
+                <div class="content">
+                    <div class="property-values">
+                        <div class="item">
+                            <span class="material-icons">chair</span>
+                            ${request.rooms} pièce(s)
+                        </div>
+
+                        <div class="item">
+                            <span class="material-icons">square_foot</span>
+                            <div>${request.buildingSurfaceArea} m<sup>2</sup></div>
+                        </div>
+
+                        <div class="item">
+                            <span class="material-icons">park</span>
+                            <div>${request.landSurfaceArea} m<sup>2</sup></div>
+                        </div>
+                    </div>
+
+                    <div class="sale-values">
+                        ${this.numberFormat.format(result.value)} €
+                    </div>
+                </div>
             </div>
         `);
 
@@ -1164,5 +1208,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             .setPopup(popup)
             .addTo(this.map)
             .togglePopup();
+
+        setLoading(false);
     }
 }
