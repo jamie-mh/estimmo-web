@@ -10,6 +10,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.scss';
 
 import { constants } from '../constants';
+import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import {
     AverageValueProperties,
@@ -723,6 +724,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.clearLayerAndSource('sections');
         }
 
+        this.clearLayerAndSource('property-sales');
+
         this.map.addSource('sections', {
             type: 'geojson',
             data: loadedSections.geojson,
@@ -972,6 +975,18 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
+    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<PlaceProperties | null> {
+        const places = await this.placeService.getPlacesAtCoordinates(coordinates);
+
+        if (places.length === 0) {
+            return null;
+        }
+
+        places.sort((a, b) => ((a.type < b.type) ? 1 : -1));
+
+        return places[0];
+    }
+
     // eslint-disable-next-line react/no-unused-class-component-methods
     public async moveToPlace(place: PlaceProperties): Promise<void> {
         if (!this.map) {
@@ -1179,14 +1194,13 @@ export default class Map extends React.Component<MapProps, MapState> {
         const { setLoading } = this.props;
         setLoading(true);
 
-        const places = await this.placeService.getPlacesAtCoordinates(request.coordinates);
+        const place = await this.getPlaceFromCoordinates(request.coordinates);
 
-        if (places.length === 0) {
+        if (!place) {
             return;
         }
 
-        places.sort((a, b) => ((a.type < b.type) ? 1 : -1));
-        await this.moveToPlace(places[0]);
+        await this.moveToPlace(place);
 
         const result = await this.estimateService.getEstimate(request);
 
@@ -1228,6 +1242,30 @@ export default class Map extends React.Component<MapProps, MapState> {
             .setPopup(popup)
             .addTo(this.map)
             .togglePopup();
+
+        setLoading(false);
+    }
+
+    // eslint-disable-next-line react/no-unused-class-component-methods
+    public async onGeolocate(coords: Coordinates): Promise<void> {
+        if (!this.map) {
+            return;
+        }
+
+        const { setLoading } = this.props;
+        setLoading(true);
+
+        const place = await this.getPlaceFromCoordinates(coords);
+
+        if (!place) {
+            return;
+        }
+
+        await this.moveToPlace(place);
+
+        new mapbox.Marker({ color: '#32a0ff' })
+            .setLngLat([coords.longitude, coords.latitude])
+            .addTo(this.map);
 
         setLoading(false);
     }

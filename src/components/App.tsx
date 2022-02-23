@@ -1,16 +1,17 @@
 import React from 'react';
 
+import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { SelectedFeature } from '../data/featureProperties';
 import { PlaceProperties } from '../data/placeProperties';
 import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
+import Geolocate from './Geolocate';
 import Header from './Header';
 import HelpBox from './HelpBox';
 import InfoBox from './InfoBox';
 import Map from './Map';
-
 import './App.scss';
 
 interface AppProps {
@@ -78,6 +79,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
                 { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
+                <Geolocate onGeolocate={(coords: Coordinates): Promise<void> => this.parentOnGeolocate(coords)} />
             </main>
         );
     }
@@ -104,6 +106,10 @@ export default class App extends React.Component<AppProps, AppState> {
         this.setState({
             selectedFeatures,
         });
+    }
+
+    private async parentOnGeolocate(coords: Coordinates): Promise<void> {
+        await this.mapRef.current?.onGeolocate(coords);
     }
 
     private async parentZoomToParentCollection(level: number): Promise<void> {

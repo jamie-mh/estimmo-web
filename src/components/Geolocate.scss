@@ -1,0 +1,53 @@
+@import "../scss/values";
+
+#geolocate {
+    position: absolute;
+    top: $header_height_sm + 10px;
+    right: 10px;
+    bottom: auto;
+    left: auto;
+    z-index: 50;
+
+    button {
+        border-radius: 12px;
+        height: 50px;
+        width: 50px;
+        background-color: $primary_500;
+        border: none;
+
+        span {
+            color: $neutral_100;
+            font-size: 24px;
+        }
+    }
+
+    button:hover {
+        cursor: pointer;
+        background-color: $neutral_100;
+        border: solid 1px $primary_500;
+
+        span {
+            color: $primary_500;
+        }
+
+        transition: all ease .3s;
+    }
+}
+
+@media(min-width: $break_md) {
+    #geolocate {
+        top: auto;
+        right: 30px;
+        bottom: 40px;
+        left: auto;
+
+        button {
+            height: 65px;
+            width: 65px;
+
+            span {
+                font-size: 30px;
+            }
+        }
+    }
+}
