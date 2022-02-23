@@ -451,8 +451,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.clearLayerAndSource('departments');
-        this.clearLayerAndSource('towns');
         this.fitToBoundingBox(bbox(feature.geometry));
 
         const properties = feature.properties as MapBoxProperties;
@@ -481,6 +479,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('regions', false);
+            this.clearLayerAndSource('property-sales');
             this.clearLayerAndSource('sections');
             this.clearLayerAndSource('towns');
 
@@ -591,6 +590,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('departments', false);
+            this.clearLayerAndSource('property-sales');
             this.clearLayerAndSource('sections');
 
             const { handleSelectedFeatureChange } = this.props;
@@ -694,6 +694,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('towns', false);
+            this.clearLayerAndSource('property-sales');
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -780,6 +781,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         const filter = ['!=', 'id', properties.id];
         this.map.setFilter('sections', filter);
         this.map.setFilter('sections-clickable', filter);
+
         this.clearLayerAndSource('property-sales');
 
         (async (): Promise<void> => {
