@@ -9,6 +9,7 @@ import Autocomplete from './Autocomplete';
 import './Header.scss';
 
 interface HeaderProps {
+    isLoading: boolean;
     onEstimateClick: () => void;
     onAboutClick: () => void;
     onContactClick: () => void;
@@ -45,43 +46,53 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
             searchSuggestions,
             isNavOpen,
         } = this.state;
+
         const {
+            isLoading,
             onEstimateClick,
             onAboutClick,
             onContactClick,
         } = this.props;
 
         return (
-            <header id="head" className="sm-pr md-pl3 md-pr3">
-                <button type="button" onClick={this.toggleNav.bind(this)} id="open-nav">
-                    <span className="material-icons">menu</span>
-                </button>
-
-                <div id="logo" className="sm-mr2 md-mr3">
-                    <img src="img/logo.svg" alt="Estimmo" />
-                </div>
-
-                <div id="search" className="md-mr2">
-                    <Autocomplete
-                        placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par région, départment ou commune..."
-                        suggestions={searchSuggestions}
-                        onSearchUpdate={async (event): Promise<void> => this.onAutocompleteSearch(event)}
-                        onSuggestionClick={(suggestion): void => { this.onSearchClick(suggestion as string); }}
-                    />
-                </div>
-
-                <nav id="nav" className={isNavOpen ? 'visible' : ''}>
-                    <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">Fermer</button>
-
-                    <ul>
-                        <li><a href="#about" onClick={(): void => { onAboutClick(); }}>À Propos</a></li>
-                        <li><a href="#contact" onClick={(): void => { onContactClick(); }}>Nous Contacter</a></li>
-                    </ul>
-
-                    <button type="button" className="button primary sm-ml sm-mt md-mr2" onClick={(): void => { onEstimateClick(); }}>
-                        Estimer mon bien
+            <header id="head">
+                <div className="wrapper sm-pr md-pl3 md-pr3">
+                    <button type="button" onClick={this.toggleNav.bind(this)} id="open-nav">
+                        <span className="material-icons">menu</span>
                     </button>
-                </nav>
+
+                    <div id="logo" className="sm-mr2 md-mr3">
+                        <img src="img/logo.svg" alt="Estimmo" />
+                    </div>
+
+                    <div id="search" className="md-mr2">
+                        <Autocomplete
+                            placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par région, départment ou commune..."
+                            suggestions={searchSuggestions}
+                            onSearchUpdate={async (event): Promise<void> => this.onAutocompleteSearch(event)}
+                            onSuggestionClick={(suggestion): void => { this.onSearchClick(suggestion as string); }}
+                        />
+                    </div>
+
+                    <nav id="nav" className={isNavOpen ? 'visible' : ''}>
+                        <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">Fermer</button>
+
+                        <ul>
+                            <li><a href="#about" onClick={(): void => { onAboutClick(); }}>À Propos</a></li>
+                            <li><a href="#contact" onClick={(): void => { onContactClick(); }}>Nous Contacter</a></li>
+                        </ul>
+
+                        <button type="button" className="button primary sm-ml sm-mt md-mr2" onClick={(): void => { onEstimateClick(); }}>
+                            Estimer mon bien
+                        </button>
+                    </nav>
+                </div>
+
+                { isLoading && (
+                    <div id="loader">
+                        <div className="value" />
+                    </div>
+                )}
             </header>
         );
     }

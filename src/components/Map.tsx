@@ -31,6 +31,7 @@ mapbox.accessToken = constants.MapboxPublicToken;
 
 interface MapProps {
     handleSelectedFeatureChange: (selectedFeatures: SelectedFeature) => void;
+    setLoading: (isLoading: boolean) => void;
 }
 
 interface MapState extends SelectedFeature {
@@ -120,7 +121,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             event.target.resize();
 
             (async (): Promise<void> => {
+                const { setLoading } = this.props;
+                setLoading(true);
                 await this.loadRegions();
+                setLoading(false);
             })().catch((err) => {
                 // eslint-disable-next-line no-console
                 console.log(err);
@@ -436,7 +440,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
 
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadDepartments(properties.id);
+            setLoading(false);
+
             this.setLayerVisibility('regions', false);
             this.clearLayerAndSource('sections');
             this.clearLayerAndSource('towns');
@@ -542,7 +550,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
 
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadTowns(properties.id);
+            setLoading(false);
+
             this.setLayerVisibility('departments', false);
             this.clearLayerAndSource('sections');
 
@@ -641,7 +653,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
 
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadSections(properties.id);
+            setLoading(false);
+
             this.setLayerVisibility('towns', false);
 
             const { handleSelectedFeatureChange } = this.props;
@@ -732,7 +748,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.clearLayerAndSource('property-sales');
 
         (async (): Promise<void> => {
+            const { setLoading } = this.props;
+            setLoading(true);
             await this.loadSales(properties.id);
+            setLoading(false);
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -940,6 +959,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        const { setLoading } = this.props;
+        setLoading(true);
+
         switch (place.type) {
         case PlaceType.REGION: {
             const departments = await this.cadastreService.getDepartments(place.id);
@@ -1121,6 +1143,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             break;
         }
 
+        setLoading(false);
+
         setTimeout(() => {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -1132,6 +1156,9 @@ export default class Map extends React.Component<MapProps, MapState> {
         if (!this.map) {
             return;
         }
+
+        const { setLoading } = this.props;
+        setLoading(true);
 
         const places = await this.placeService.getPlacesAtCoordinates(request.coordinates);
 
@@ -1162,5 +1189,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             .setPopup(popup)
             .addTo(this.map)
             .togglePopup();
+
+        setLoading(false);
     }
 }

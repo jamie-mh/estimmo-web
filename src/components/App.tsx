@@ -18,6 +18,7 @@ interface AppProps {
 }
 
 interface AppState {
+    isLoading: boolean;
     isEstimateModalOpen: boolean;
     isAboutModalOpen: boolean;
     isContactModalOpen: boolean;
@@ -30,6 +31,7 @@ export default class App extends React.Component<AppProps, AppState> {
     public constructor(props: AppProps) {
         super(props);
         this.state = {
+            isLoading: false,
             isEstimateModalOpen: false,
             isAboutModalOpen: false,
             isContactModalOpen: false,
@@ -46,18 +48,23 @@ export default class App extends React.Component<AppProps, AppState> {
 
     public render(): React.ReactElement {
         const {
-            isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures,
+            isLoading, isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures,
         } = this.state;
 
         return (
             <main>
                 <Header
+                    isLoading={isLoading}
                     onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
                     onAboutClick={(): void => { this.setAboutModalOpen(true); }}
                     onContactClick={(): void => { this.setContactModalOpen(true); }}
                     onSearchClick={async (event): Promise<void> => this.searchClick(event)}
                 />
-                <Map ref={this.mapRef} handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }} />
+                <Map
+                    ref={this.mapRef}
+                    handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }}
+                    setLoading={(l): void => { this.setState({ isLoading: l }); }}
+                />
                 <InfoBox
                     zoomToParentCollection={async (level: number): Promise<void> => { await this.parentZoomToParentCollection(level); }}
                     selectedFeatures={selectedFeatures}

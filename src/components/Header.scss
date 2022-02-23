@@ -1,18 +1,24 @@
 @import "../scss/values";
 
 #head {
-    display: flex;
-    align-items: center;
-    height: $header_height_sm;
     position: fixed;
     top: 0; right: 0; left: 0;
     box-shadow: 0 4px 2px 0 rgba(0, 0, 0, .1);
     background: #fff;
     z-index: 99;
+
+    &, .wrapper {
+        height: $header_height_sm;
+    }
+
+    .wrapper {
+        display: flex;
+        align-items: center;
+    }
 }
 
 @media(min-width: $break_md) {
-    #head {
+    #head, #head .wrapper {
         height: $header_height_md;
     }
 }
@@ -162,5 +168,32 @@
 @media(min-width: $break_md) {
     #close-nav {
         display: none;
+    }
+}
+
+@keyframes loaderAnimation {
+    0% {
+        transform:translateX(0) scaleX(0);
+    }
+
+    40% {
+        transform:  translateX(0) scaleX(0.4);
+    }
+
+    100% {
+        transform:  translateX(100%) scaleX(0.5);
+    }
+}
+
+#loader {
+    height: 4px;
+    background: $primary_100;
+
+    .value {
+        width: 100%;
+        height: 100%;
+        background: $primary_500;
+        animation: loaderAnimation 1s infinite linear;
+        transform-origin: 0% 50%;
     }
 }
