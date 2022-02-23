@@ -2,7 +2,7 @@ import { FeatureCollection, Geometry } from 'geojson';
 
 import
 {
-    DepartmentProperties, SectionProperties, TownProperties,
+    DepartmentProperties, SaleProperties, SectionProperties, TownProperties,
 } from '../data/featureProperties';
 import { RegionsData } from '../data/regionsData';
 import { ApiService } from './apiService';
@@ -22,5 +22,9 @@ export class CadastreService extends ApiService {
 
     public getTowns(departmentId: string): Promise<FeatureCollection<Geometry, TownProperties>> {
         return this.makeGetRequest(`/departments/${departmentId}/towns`);
+    }
+
+    public getSales(sectionId: string): Promise<FeatureCollection<Geometry, SaleProperties>> {
+        return this.makeGetRequest(`/sections/${sectionId}/property-sales`);
     }
 }

@@ -1,8 +1,10 @@
 import bbox from '@turf/bbox';
 import {
-    BBox, FeatureCollection, Geometry,
+    BBox, FeatureCollection, Geometry, Point,
 } from 'geojson';
-import mapbox, { AnySourceImpl, GeoJSONSource, LngLatBoundsLike } from 'mapbox-gl';
+import mapbox, {
+    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, Popup,
+} from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.scss';
@@ -22,6 +24,7 @@ import { PlaceType } from '../data/placeType';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
+import { formatDate } from '../utils/date.utils';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
@@ -47,6 +50,7 @@ type MapClickEvent = mapbox.MapMouseEvent & {
 } & mapbox.EventData;
 
 export default class Map extends React.Component<MapProps, MapState> {
+    private numberFormat = new Intl.NumberFormat('fr-FR');
     private map: mapbox.Map | null = null;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
@@ -90,6 +94,28 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
 
         this.map.on('load', (event: mapbox.MapboxEvent) => {
+            this.map?.loadImage(
+                'marker-house.png',
+                (error, image) => {
+                    if (!image) {
+                        return;
+                    }
+
+                    this.map?.addImage('marker-house', image);
+                },
+            );
+
+            this.map?.loadImage(
+                'marker-apartment.png',
+                (error, image) => {
+                    if (!image) {
+                        return;
+                    }
+
+                    this.map?.addImage('marker-apartment', image);
+                },
+            );
+
             event.target.resize();
 
             (async (): Promise<void> => {
@@ -715,9 +741,123 @@ export default class Map extends React.Component<MapProps, MapState> {
         const filter = ['!=', 'id', properties.id];
         this.map.setFilter('sections', filter);
         this.map.setFilter('sections-clickable', filter);
+        this.clearLayerAndSource('property-sales');
 
-        const { handleSelectedFeatureChange } = this.props;
-        handleSelectedFeatureChange(this.state);
+        (async (): Promise<void> => {
+            await this.loadSales(properties.id);
+
+            const { handleSelectedFeatureChange } = this.props;
+            handleSelectedFeatureChange(this.state);
+        })().catch((err) => {
+            // eslint-disable-next-line no-console
+            console.log(err);
+        });
+    }
+
+    private displaySalePopup(e: mapbox.MapMouseEvent & {
+        features?: mapbox.MapboxGeoJSONFeature[] | undefined;
+    } & mapbox.EventData, popup: Popup): void {
+        if (!this.map || !e.features?.length || !e.features[0].properties) {
+            return;
+        }
+
+        popup.remove();
+
+        const { coordinates } = e.features[0].geometry as Point;
+        const { properties } = e.features[0];
+
+        this.map.getCanvas().style.cursor = 'pointer';
+
+        while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+            coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
+        }
+
+        const HTML = `
+            <div class="sale-popup">
+                <div class="heading">
+                    <span>${properties.streetNumber} ${properties.streetName}</span>
+                    <small>${properties.postCode}</small>
+                </div>
+
+                <div class="content">
+                    <div class="property-values">
+                        <div class="item">
+                            <span class="material-icons">chair</span>
+                            ${properties.roomCount} pièce(s)
+                        </div>
+
+                        <div class="item">
+                            <span class="material-icons">square_foot</span>
+                            <div>${properties.buildingSurfaceArea} m<sup>2</sup></div>
+                        </div>
+
+                        <div class="item">
+                            <span class="material-icons">park</span>
+                            <div>${properties.landSurfaceArea} m<sup>2</sup></div>
+                        </div>
+                    </div>
+
+                    <div class="sale-values">
+                        ${this.numberFormat.format(Math.round(properties.value))} €
+                        <small>${formatDate(new Date(properties.date))}</small>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        popup.setLngLat(coordinates as LngLatLike).setHTML(HTML).addTo(this.map);
+    }
+
+    private async loadSales(sectionId: string): Promise<void> {
+        if (!this.map) {
+            return;
+        }
+
+        const sales = await this.cadastreService.getSales(sectionId);
+
+        this.map.addSource('property-sales', {
+            type: 'geojson',
+            data: sales,
+        });
+
+        this.map.addLayer({
+            id: 'property-sales',
+            type: 'symbol',
+            source: 'property-sales',
+            layout: {
+                'icon-image': [
+                    'match',
+                    ['get', 'type'],
+                    1,
+                    'marker-house',
+                    'marker-apartment',
+                ],
+            },
+        });
+
+        const popup = new Popup({
+            closeButton: false,
+            closeOnClick: false,
+            maxWidth: 'none',
+            offset: 30,
+        });
+
+        this.map.on('click', 'property-sales', (e) => {
+            this.displaySalePopup(e, popup);
+        });
+
+        this.map.on('mouseenter', 'property-sales', (e) => {
+            this.displaySalePopup(e, popup);
+        });
+
+        this.map.on('mouseleave', 'property-sales', () => {
+            if (!this.map) {
+                return;
+            }
+
+            this.map.getCanvas().style.cursor = '';
+            popup.remove();
+        });
     }
 
     private setLayerVisibility(id: string, isVisible: boolean): boolean {
@@ -746,6 +886,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         if (level <= 2) {
             this.clearLayerAndSource('sections');
+            this.clearLayerAndSource('property-sales');
         }
 
         if (level <= 1) {

@@ -1,3 +1,5 @@
+import { PropertyType } from "./propertyType"
+
 export interface SelectedFeature {
     country: CountryProperties | null;
     region: RegionProperties | null;
@@ -47,4 +49,17 @@ export interface TownProperties extends AverageValueProperties {
 
 export interface SectionProperties extends AverageValueProperties {
     id: string;
+}
+
+export interface SaleProperties {
+    date: Date;
+    streetNumber: number;
+    streetNumberSuffix: string;
+    streetName: string;
+    postCode: number;
+    type: PropertyType;
+    buildingSurfaceArea: number;
+    landSurfaceArea: number;
+    roomCount: number;
+    value: number;
 }
