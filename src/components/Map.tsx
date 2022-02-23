@@ -19,6 +19,7 @@ import {
     SelectedFeature,
     TownProperties,
 } from '../data/featureProperties';
+import { FeaturesData } from '../data/featuresData';
 import { PlaceProperties } from '../data/placeProperties';
 import { PlaceType } from '../data/placeType';
 import { CadastreService } from '../services/cadastreService';
@@ -266,13 +267,12 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private getMinMaxAveragePropertyValues(
+    private getMinMaxPropertyValues(
         collection: FeatureCollection<Geometry, AverageValueProperties>,
         type: string = '1',
-    ): [number, number, number] {
+    ): [number, number] {
         let min = -1;
         let max = -1;
-        let sum = 0;
         let count = 0;
 
         for (const feature of collection.features) {
@@ -283,7 +283,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             const value = feature.properties.averageValues[type];
 
             count += 1;
-            sum += value;
 
             if (min === -1 || value < min) {
                 min = value;
@@ -295,12 +294,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         if (count === 0) {
-            return [0, 0, 0];
+            return [0, 0];
         }
 
-        const average = sum / count;
-
-        return [min, max, average];
+        return [min, max];
     }
 
     private clearLayerAndSource(id: string): void {
@@ -376,8 +373,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: regionsData.geojson,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(regionsData.geojson, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(regionsData.geojson, '2');
+        const houseMinMax = this.getMinMaxPropertyValues(regionsData.geojson, '1');
+        const appartmentMinMax = this.getMinMaxPropertyValues(regionsData.geojson, '2');
         const { country } = this.state;
 
         this.setState({
@@ -385,12 +382,12 @@ export default class Map extends React.Component<MapProps, MapState> {
                 ...country,
                 averageValues: regionsData.averageValues,
                 minValues: {
-                    1: houseMinMaxAverage[0],
-                    2: appartmentMinMaxAverage[0],
+                    1: houseMinMax[0],
+                    2: appartmentMinMax[0],
                 },
                 maxValues: {
-                    1: houseMinMaxAverage[1],
-                    2: appartmentMinMaxAverage[1],
+                    1: houseMinMax[1],
+                    2: appartmentMinMax[1],
                 },
                 name: 'France',
             },
@@ -398,7 +395,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.addOutlineLayer('regions');
         this.addClickableLayer('regions', this.onRegionClick.bind(this));
-        this.addPropertyValuesLayer('regions', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addPropertyValuesLayer('regions', houseMinMax[0], houseMinMax[1], regionsData.averageValues[1]);
 
         const { handleSelectedFeatureChange } = this.props;
         handleSelectedFeatureChange(this.state);
@@ -452,7 +449,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadDepartments(regionId: string, departments: FeatureCollection<Geometry, DepartmentProperties> | null = null): Promise<void> {
+    private async loadDepartments(regionId: string, departments: FeaturesData<DepartmentProperties> | null = null): Promise<void> {
         if (!this.map) {
             return;
         }
@@ -473,11 +470,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.addSource('departments', {
             type: 'geojson',
-            data: loadedDepartments,
+            data: loadedDepartments.geojson,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedDepartments, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedDepartments, '2');
+        const houseMinMax = this.getMinMaxPropertyValues(loadedDepartments.geojson, '1');
+        const appartmentMinMax = this.getMinMaxPropertyValues(loadedDepartments.geojson, '2');
 
         const { region } = this.state;
 
@@ -485,26 +482,23 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.setState({
                 region: {
                     ...region,
-                    averageValues: {
-                        1: houseMinMaxAverage[2],
-                        2: appartmentMinMaxAverage[2],
-                    },
+                    averageValues: loadedDepartments.averageValues,
                     minValues: {
-                        1: houseMinMaxAverage[0],
-                        2: appartmentMinMaxAverage[0],
+                        1: houseMinMax[0],
+                        2: appartmentMinMax[0],
                     },
                     maxValues: {
-                        1: houseMinMaxAverage[1],
-                        2: appartmentMinMaxAverage[1],
+                        1: houseMinMax[1],
+                        2: appartmentMinMax[1],
                     },
                 },
-                departmentsBounds: loadedDepartments.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.bbox) : null,
+                departmentsBounds: loadedDepartments.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.geojson.bbox) : null,
             });
         }
 
         this.addOutlineLayer('departments');
         this.addClickableLayer('departments', this.onDepartmentClick.bind(this));
-        this.addPropertyValuesLayer('departments', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addPropertyValuesLayer('departments', houseMinMax[0], houseMinMax[1], loadedDepartments.averageValues[1]);
     }
 
     private onDepartmentClick(event: MapClickEvent): void {
@@ -560,7 +554,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadTowns(departmentId: string, towns: FeatureCollection<Geometry, TownProperties> | null = null): Promise<void> {
+    private async loadTowns(departmentId: string, towns: FeaturesData<TownProperties> | null = null): Promise<void> {
         if (!this.map) {
             return;
         }
@@ -581,11 +575,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.addSource('towns', {
             type: 'geojson',
-            data: loadedTowns,
+            data: loadedTowns.geojson,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedTowns, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedTowns, '2');
+        const houseMinMax = this.getMinMaxPropertyValues(loadedTowns.geojson, '1');
+        const appartmentMinMax = this.getMinMaxPropertyValues(loadedTowns.geojson, '2');
 
         const { department } = this.state;
 
@@ -593,26 +587,23 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.setState({
                 department: {
                     ...department,
-                    averageValues: {
-                        1: houseMinMaxAverage[2],
-                        2: appartmentMinMaxAverage[2],
-                    },
+                    averageValues: loadedTowns.averageValues,
                     minValues: {
-                        1: houseMinMaxAverage[0],
-                        2: appartmentMinMaxAverage[0],
+                        1: houseMinMax[0],
+                        2: appartmentMinMax[0],
                     },
                     maxValues: {
-                        1: houseMinMaxAverage[1],
-                        2: appartmentMinMaxAverage[1],
+                        1: houseMinMax[1],
+                        2: appartmentMinMax[1],
                     },
                 },
-                townsBounds: loadedTowns.bbox ? this.boundingBoxToLatLngBounds(loadedTowns.bbox) : null,
+                townsBounds: loadedTowns.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedTowns.geojson.bbox) : null,
             });
         }
 
         this.addOutlineLayer('towns');
         this.addClickableLayer('towns', this.onTownClick.bind(this));
-        this.addPropertyValuesLayer('towns', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addPropertyValuesLayer('towns', houseMinMax[0], houseMinMax[1], loadedTowns.averageValues[1]);
     }
 
     private onTownClick(event: MapClickEvent): void {
@@ -661,7 +652,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadSections(townId: string, sections: FeatureCollection<Geometry, SectionProperties> | null = null): Promise<void> {
+    private async loadSections(townId: string, sections: FeaturesData<SectionProperties> | null = null): Promise<void> {
         if (!this.map) {
             return;
         }
@@ -682,11 +673,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.addSource('sections', {
             type: 'geojson',
-            data: loadedSections,
+            data: loadedSections.geojson,
         });
 
-        const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedSections, '1');
-        const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(loadedSections, '2');
+        const houseMinMax = this.getMinMaxPropertyValues(loadedSections.geojson, '1');
+        const appartmentMinMax = this.getMinMaxPropertyValues(loadedSections.geojson, '2');
 
         const { town } = this.state;
 
@@ -694,17 +685,14 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.setState({
                 town: {
                     ...town,
-                    averageValues: {
-                        1: houseMinMaxAverage[2],
-                        2: appartmentMinMaxAverage[2],
-                    },
+                    averageValues: loadedSections.averageValues,
                     minValues: {
-                        1: houseMinMaxAverage[0],
-                        2: appartmentMinMaxAverage[0],
+                        1: houseMinMax[0],
+                        2: appartmentMinMax[0],
                     },
                     maxValues: {
-                        1: houseMinMaxAverage[1],
-                        2: appartmentMinMaxAverage[1],
+                        1: houseMinMax[1],
+                        2: appartmentMinMax[1],
                     },
                 },
             });
@@ -712,7 +700,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.addOutlineLayer('sections');
         this.addClickableLayer('sections', this.onSectionClick.bind(this));
-        this.addPropertyValuesLayer('sections', houseMinMaxAverage[0], houseMinMaxAverage[1], houseMinMaxAverage[2]);
+        this.addPropertyValuesLayer('sections', houseMinMax[0], houseMinMax[1], loadedSections.averageValues[1]);
     }
 
     private onSectionClick(event: MapClickEvent): void {
@@ -958,40 +946,37 @@ export default class Map extends React.Component<MapProps, MapState> {
         case PlaceType.REGION: {
             const departments = await this.cadastreService.getDepartments(place.id);
 
-            if (departments.bbox) {
+            if (departments.geojson.bbox) {
                 this.setLayerVisibility('regions', false);
                 this.clearLayerAndSource('sections');
                 this.clearLayerAndSource('towns');
 
-                this.fitToBoundingBox(departments.bbox);
+                this.fitToBoundingBox(departments.geojson.bbox);
                 await this.loadDepartments(place.id, departments);
 
                 this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
 
-                const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '1');
-                const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(departments, '2');
+                const houseMinMax = this.getMinMaxPropertyValues(departments.geojson, '1');
+                const appartmentMinMax = this.getMinMaxPropertyValues(departments.geojson, '2');
 
                 this.setState({
                     region: {
                         id: place.id,
                         name: place.name,
-                        averageValues: {
-                            1: houseMinMaxAverage[2],
-                            2: appartmentMinMaxAverage[2],
-                        },
+                        averageValues: departments.averageValues,
                         minValues: {
-                            1: houseMinMaxAverage[0],
-                            2: appartmentMinMaxAverage[0],
+                            1: houseMinMax[0],
+                            2: appartmentMinMax[0],
                         },
                         maxValues: {
-                            1: houseMinMaxAverage[1],
-                            2: appartmentMinMaxAverage[1],
+                            1: houseMinMax[1],
+                            2: appartmentMinMax[1],
                         },
                     },
                     department: null,
                     town: null,
                     section: null,
-                    departmentsBounds: this.boundingBoxToLatLngBounds(departments.bbox),
+                    departmentsBounds: this.boundingBoxToLatLngBounds(departments.geojson.bbox),
                 });
             }
             break;
@@ -999,7 +984,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         case PlaceType.DEPARTMENT: {
             const towns = await this.cadastreService.getTowns(place.id);
 
-            if (towns.bbox) {
+            if (towns.geojson.bbox) {
                 const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
 
                 if (hierarchy.parent?.id) {
@@ -1016,7 +1001,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         department: null,
                         town: null,
                         section: null,
-                        departmentsBounds: departments.bbox ? this.boundingBoxToLatLngBounds(departments.bbox) : null,
+                        departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
                     });
 
                     await this.loadDepartments(hierarchy.parent.id, departments);
@@ -1027,35 +1012,32 @@ export default class Map extends React.Component<MapProps, MapState> {
                 this.clearLayerAndSource('sections');
                 this.clearLayerAndSource('towns');
 
-                this.fitToBoundingBox(towns.bbox);
+                this.fitToBoundingBox(towns.geojson.bbox);
 
                 await this.loadTowns(place.id, towns);
 
                 this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
 
-                const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '1');
-                const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(towns, '2');
+                const houseMinMax = this.getMinMaxPropertyValues(towns.geojson, '1');
+                const appartmentMinMax = this.getMinMaxPropertyValues(towns.geojson, '2');
 
                 this.setState({
                     department: {
                         id: place.id,
                         name: place.name,
-                        averageValues: {
-                            1: houseMinMaxAverage[2],
-                            2: appartmentMinMaxAverage[2],
-                        },
+                        averageValues: towns.averageValues,
                         minValues: {
-                            1: houseMinMaxAverage[0],
-                            2: appartmentMinMaxAverage[0],
+                            1: houseMinMax[0],
+                            2: appartmentMinMax[0],
                         },
                         maxValues: {
-                            1: houseMinMaxAverage[1],
-                            2: appartmentMinMaxAverage[1],
+                            1: houseMinMax[1],
+                            2: appartmentMinMax[1],
                         },
                     },
                     town: null,
                     section: null,
-                    townsBounds: this.boundingBoxToLatLngBounds(towns.bbox),
+                    townsBounds: this.boundingBoxToLatLngBounds(towns.geojson.bbox),
                 });
             }
             break;
@@ -1063,7 +1045,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         case PlaceType.TOWN: {
             const sections = await this.cadastreService.getSections(place.id);
 
-            if (sections.bbox) {
+            if (sections.geojson.bbox) {
                 const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
 
                 if (hierarchy.parent?.parent?.id) {
@@ -1080,7 +1062,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         department: null,
                         town: null,
                         section: null,
-                        departmentsBounds: departments.bbox ? this.boundingBoxToLatLngBounds(departments.bbox) : null,
+                        departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
                     });
                 }
 
@@ -1097,7 +1079,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         },
                         town: null,
                         section: null,
-                        townsBounds: towns.bbox ? this.boundingBoxToLatLngBounds(towns.bbox) : null,
+                        townsBounds: towns.geojson.bbox ? this.boundingBoxToLatLngBounds(towns.geojson.bbox) : null,
                     });
 
                     await this.loadTowns(hierarchy.parent.id, towns);
@@ -1108,31 +1090,28 @@ export default class Map extends React.Component<MapProps, MapState> {
                 this.clearLayerAndSource('sections');
                 this.setLayerVisibility('towns', false);
 
-                this.fitToBoundingBox(sections.bbox);
+                this.fitToBoundingBox(sections.geojson.bbox);
 
                 await this.loadSections(place.id, sections);
 
                 this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
 
-                const houseMinMaxAverage = this.getMinMaxAveragePropertyValues(sections, '1');
-                const appartmentMinMaxAverage = this.getMinMaxAveragePropertyValues(sections, '2');
+                const houseMinMax = this.getMinMaxPropertyValues(sections.geojson, '1');
+                const appartmentMinMax = this.getMinMaxPropertyValues(sections.geojson, '2');
 
                 this.setState({
                     town: {
                         id: place.id,
                         name: place.name,
                         postCode: place.postCode || '',
-                        averageValues: {
-                            1: houseMinMaxAverage[2],
-                            2: appartmentMinMaxAverage[2],
-                        },
+                        averageValues: sections.averageValues,
                         minValues: {
-                            1: houseMinMaxAverage[0],
-                            2: appartmentMinMaxAverage[0],
+                            1: houseMinMax[0],
+                            2: appartmentMinMax[0],
                         },
                         maxValues: {
-                            1: houseMinMaxAverage[1],
-                            2: appartmentMinMaxAverage[1],
+                            1: houseMinMax[1],
+                            2: appartmentMinMax[1],
                         },
                     },
                     section: null,
