@@ -96,7 +96,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.on('load', (event: mapbox.MapboxEvent) => {
             this.map?.loadImage(
-                'marker-house.png',
+                'img/marker-house.png',
                 (error, image) => {
                     if (!image) {
                         return;
@@ -107,7 +107,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             );
 
             this.map?.loadImage(
-                'marker-apartment.png',
+                'img/marker-apartment.png',
                 (error, image) => {
                     if (!image) {
                         return;
