@@ -52,7 +52,10 @@ type MapMouseEvent = mapbox.MapMouseEvent & {
 } & mapbox.EventData;
 
 export default class Map extends React.Component<MapProps, MapState> {
-    private numberFormat = new Intl.NumberFormat('fr-FR');
+    private numberFormat = new Intl.NumberFormat('fr-FR', {
+        maximumFractionDigits: 0,
+    });
+
     private map: mapbox.Map | null = null;
     private readonly mapElement: React.RefObject<HTMLDivElement>;
     private readonly cadastreService: CadastreService;
@@ -773,10 +776,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.getCanvas().style.cursor = 'pointer';
 
-        while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
-            coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
-        }
-
         const HTML = `
             <div class="sale-popup">
                 <div class="heading">
@@ -803,7 +802,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     </div>
 
                     <div class="sale-values">
-                        ${this.numberFormat.format(Math.round(properties.value))} €
+                        ${this.numberFormat.format(properties.value)} €
                         <small>${formatDate(new Date(properties.date))}</small>
                     </div>
                 </div>
@@ -1171,16 +1170,36 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const result = await this.estimateService.getEstimate(request);
 
-        const numberFormat = new Intl.NumberFormat('fr-FR', {
-            maximumFractionDigits: 0,
-        });
-
         const popup = new mapbox.Popup({
             offset: 30,
+            closeButton: false,
+            maxWidth: 'none',
         }).setHTML(`
-            <div class="estimate-popup">
-                <div class="mb">Estimation de votre bien :</div>
-                <strong>${numberFormat.format(result.value)} €</strong>
+            <div class="sale-popup">
+                <div class="heading">Votre estimation</div>
+
+                <div class="content">
+                    <div class="property-values">
+                        <div class="item">
+                            <span class="material-icons">chair</span>
+                            ${request.rooms} pièce(s)
+                        </div>
+
+                        <div class="item">
+                            <span class="material-icons">square_foot</span>
+                            <div>${request.buildingSurfaceArea} m<sup>2</sup></div>
+                        </div>
+
+                        <div class="item">
+                            <span class="material-icons">park</span>
+                            <div>${request.landSurfaceArea} m<sup>2</sup></div>
+                        </div>
+                    </div>
+
+                    <div class="sale-values">
+                        ${this.numberFormat.format(result.value)} €
+                    </div>
+                </div>
             </div>
         `);
 
