@@ -1,4 +1,4 @@
-import { PropertyType } from "./propertyType"
+import { PropertyType } from './propertyType';
 
 export interface SelectedFeature {
     country: CountryProperties | null;
