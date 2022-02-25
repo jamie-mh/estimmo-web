@@ -473,6 +473,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             });
 
             this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
+            this.map?.setFilter('regions-outline', ['!=', 'id', properties.id]);
 
             const { setLoading } = this.props;
             setLoading(true);
@@ -584,6 +585,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             });
 
             this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
+            this.map.setFilter('departments-outline', ['!=', 'id', properties.id]);
 
             const { setLoading } = this.props;
             setLoading(true);
@@ -688,6 +690,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             });
 
             this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
+            this.map.setFilter('towns-outline', ['!=', 'id', properties.id]);
 
             const { setLoading } = this.props;
             setLoading(true);
@@ -932,6 +935,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             if (this.setLayerVisibility('regions', true)) {
                 this.map.setFilter('regions-clickable', null);
+                this.map.setFilter('regions-outline', null);
             } else {
                 await this.loadRegions();
             }
@@ -946,6 +950,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             if (this.setLayerVisibility('departments', true)) {
                 this.map.setFilter('departments-clickable', null);
+                this.map.setFilter('departments-outline', null);
             } else {
                 await this.loadDepartments(region.id);
             }
@@ -961,6 +966,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             if (this.setLayerVisibility('towns', true)) {
                 this.map.setFilter('towns-clickable', null);
+                this.map.setFilter('towns-outline', null);
             } else {
                 await this.loadTowns(department.id);
             }
