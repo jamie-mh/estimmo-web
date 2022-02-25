@@ -1,4 +1,11 @@
 import React from 'react';
+import {
+    ToastContainer,
+    toast,
+    ToastOptions,
+    Slide,
+} from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
@@ -79,9 +86,44 @@ export default class App extends React.Component<AppProps, AppState> {
                 )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
                 { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
-                <Geolocate onGeolocate={(coords: Coordinates): Promise<void> => this.parentOnGeolocate(coords)} />
+                <Geolocate
+                    onGeolocate={(coords: Coordinates): Promise<void> => this.parentOnGeolocate(coords)}
+                    onFail={(message: string, options: ToastOptions = {}): void => { this.displayToast(message, 'error', options); }}
+                />
+                <ToastContainer
+                    position="bottom-center"
+                    autoClose={5000}
+                    hideProgressBar={false}
+                    newestOnTop={false}
+                    closeOnClick
+                    rtl={false}
+                    pauseOnFocusLoss
+                    draggable
+                    pauseOnHover
+                    transition={Slide}
+                />
             </main>
         );
+    }
+
+    private displayToast(message: string, type: 'info' | 'success' | 'warning' | 'error' | 'default' = 'default', options: ToastOptions = {}): void {
+        switch (type) {
+        case 'info':
+            toast.info(message, options);
+            break;
+        case 'success':
+            toast.success(message, options);
+            break;
+        case 'warning':
+            toast.warning(message, options);
+            break;
+        case 'error':
+            toast.error(message, options);
+            break;
+        default:
+            toast(message, options);
+            break;
+        }
     }
 
     private setEstimateModalOpen(isOpen: boolean): void {

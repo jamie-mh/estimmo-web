@@ -1,4 +1,5 @@
 import React from 'react';
+import { ToastOptions } from 'react-toastify';
 
 import { Coordinates } from '../data/coordinates';
 
@@ -6,6 +7,7 @@ import './Geolocate.scss';
 
 interface GeolocateProps {
     onGeolocate: (coords: Coordinates) => void;
+    onFail: (message: string, options: ToastOptions) => void;
 }
 
 interface GeolocateState {
@@ -17,13 +19,14 @@ export default class Geolocate extends React.Component<GeolocateProps, Geolocate
     }
 
     private async geolocate(): Promise<void> {
+        const { onGeolocate, onFail } = this.props;
+
         return new Promise<void>((resolve, reject) => {
             navigator.geolocation.getCurrentPosition((position) => {
-                const { onGeolocate } = this.props;
                 onGeolocate(position.coords as Coordinates);
                 resolve();
             }, (error) => {
-                // toast
+                onFail('Une erreur est survenue', {});
                 reject(error);
             }, {
                 enableHighAccuracy: true,
