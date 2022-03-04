@@ -291,40 +291,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         const [min, max, median] = valueStats;
         const { filter } = this.props;
 
-        let input;
-
-        if (filter.type != null) {
-            input = [
-                'coalesce',
-                ['get', filter.type.toString(), ['get', 'averageValues']],
-                -1,
-            ];
-        } else {
-            input = [
-                'case',
-                [
-                    'all',
-                    ['has', '1', ['get', 'averageValues']],
-                    ['has', '2', ['get', 'averageValues']],
-                ],
-                [
-                    '/',
-                    [
-                        '+',
-                        ['get', '1', ['get', 'averageValues']],
-                        ['get', '2', ['get', 'averageValues']],
-                    ],
-                    2.0,
-                ],
-                [
-                    'coalesce',
-                    ['get', '1', ['get', 'averageValues']],
-                    ['get', '2', ['get', 'averageValues']],
-                    -1.0,
-                ],
-            ];
-        }
-
         this.map.addLayer({
             id,
             type: 'fill',
@@ -334,7 +300,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 'fill-color': [
                     'interpolate',
                     ['linear'],
-                    input,
+                    [
+                        'coalesce',
+                        ['get', filter.type.toString(), ['get', 'averageValues']],
+                        -1,
+                    ],
                     -1,
                     'rgba(0, 0, 0, .1)',
                     min,
@@ -350,35 +320,14 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private getMinMaxMedianPropertyValues(
         collection: FeatureCollection<Geometry, AverageValueProperties>,
-        type: PropertyType | null,
+        type: PropertyType,
     ): [number, number, number] {
         let min = 0;
         let max = 0;
         const values = [];
 
         for (const feature of collection.features) {
-            const { averageValues } = feature.properties;
-
-            if (!averageValues) {
-                continue;
-            }
-
-            let value;
-
-            if (type === null) {
-                const house = averageValues[PropertyType.HOUSE];
-                const apartment = averageValues[PropertyType.APARTMENT];
-
-                if (house && apartment) {
-                    value = (house + apartment) / 2;
-                } else if (house) {
-                    value = house;
-                } else {
-                    value = apartment;
-                }
-            } else {
-                value = averageValues[type];
-            }
+            const value = feature.properties.averageValues?.[type];
 
             if (!value) {
                 continue;

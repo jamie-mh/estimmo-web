@@ -27,18 +27,23 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                 <form className="row">
                     <div className="sm-col6">
                         <select
-                            value={filter.type ?? ''}
+                            value={filter.type}
                             onChange={(e): void => {
+                                let type;
+
                                 switch (e.target.value) {
-                                case '1': filter.type = PropertyType.HOUSE; break;
-                                case '2': filter.type = PropertyType.APARTMENT; break;
-                                default: filter.type = null; break;
+                                case '1': type = PropertyType.HOUSE; break;
+                                case '2': type = PropertyType.APARTMENT; break;
+                                default: type = PropertyType.ALL; break;
                                 }
 
-                                onChange(filter);
+                                onChange({
+                                    type,
+                                    year: filter.year,
+                                });
                             }}
                         >
-                            <option value="">Tous les types</option>
+                            <option value="0">Tous les types</option>
                             <option value="1">Maisons</option>
                             <option value="2">Appartements</option>
                         </select>
@@ -47,13 +52,18 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                         <select
                             value={filter.year ?? ''}
                             onChange={(e): void => {
+                                let year;
+
                                 if (e.target.value === '') {
-                                    filter.year = null;
+                                    year = null;
                                 } else {
-                                    filter.year = parseInt(e.target.value, 10);
+                                    year = parseInt(e.target.value, 10);
                                 }
 
-                                onChange(filter);
+                                onChange({
+                                    type: filter.type,
+                                    year,
+                                });
                             }}
                         >
                             <option value="">Toutes les années</option>

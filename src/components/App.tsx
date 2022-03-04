@@ -12,6 +12,7 @@ import { EstimateRequest } from '../data/estimate';
 import { SelectedFeature } from '../data/featureProperties';
 import { MapFilter } from '../data/mapFilter';
 import { PlaceProperties } from '../data/placeProperties';
+import { PropertyType } from '../data/propertyType';
 import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
@@ -54,7 +55,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 section: null,
             },
             mapFilter: {
-                type: null,
+                type: PropertyType.ALL,
                 year: null,
             },
         };
