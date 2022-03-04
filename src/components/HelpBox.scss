@@ -2,7 +2,7 @@
 
 #help-box {
     position: absolute;
-    top: $header_height_sm + 20px;
+    top: $header_height_sm + 100px;
     right: 20px;
     bottom: auto;
     left: 20px;
@@ -14,7 +14,7 @@
 
 @media(min-width: $break_md) {
     #help-box {
-        top: $header_height_md + 30px;
+        top: $header_height_md + 100px;
         right: auto;
         bottom: auto;
         left: 30px;

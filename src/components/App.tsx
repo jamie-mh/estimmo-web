@@ -14,6 +14,7 @@ import { PlaceProperties } from '../data/placeProperties';
 import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
+import Filter from './Filter';
 import Geolocate from './Geolocate';
 import Header from './Header';
 import HelpBox from './HelpBox';
@@ -73,6 +74,7 @@ export default class App extends React.Component<AppProps, AppState> {
                     handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }}
                     setLoading={(l): void => { this.setState({ isLoading: l }); }}
                 />
+                <Filter onChange={(filter): void => { console.log(filter); }} />
                 <InfoBox
                     zoomToParentCollection={async (level: number): Promise<void> => { await this.parentZoomToParentCollection(level); }}
                     selectedFeatures={selectedFeatures}
