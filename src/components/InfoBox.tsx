@@ -1,11 +1,13 @@
 import React from 'react';
 
 import { SelectedFeature } from '../data/featureProperties';
+import { MapFilter } from '../data/mapFilter';
 import './InfoBox.scss';
 
 interface InfoBoxProps {
     selectedFeatures: SelectedFeature;
     zoomToParentCollection: (level: number) => Promise<void>;
+    filter: MapFilter;
 }
 
 interface InfoBoxState {

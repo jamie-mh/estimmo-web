@@ -21,6 +21,7 @@ import {
     TownProperties,
 } from '../data/featureProperties';
 import { FeaturesData } from '../data/featuresData';
+import { MapFilter } from '../data/mapFilter';
 import { PlaceProperties } from '../data/placeProperties';
 import { PlaceType } from '../data/placeType';
 import { CadastreService } from '../services/cadastreService';
@@ -33,6 +34,7 @@ mapbox.accessToken = constants.MapboxPublicToken;
 interface MapProps {
     handleSelectedFeatureChange: (selectedFeatures: SelectedFeature) => void;
     setLoading: (isLoading: boolean) => void;
+    filter: MapFilter;
 }
 
 interface MapState extends SelectedFeature {
@@ -409,7 +411,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const regionsData = await this.cadastreService.getRegions();
+        const { filter } = this.props;
+        const regionsData = await this.cadastreService.getRegions(filter.year);
 
         this.map.addSource('regions', {
             type: 'geojson',
@@ -499,7 +502,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         let loadedDepartments;
 
         if (!departments) {
-            loadedDepartments = await this.cadastreService.getDepartments(regionId);
+            const { filter } = this.props;
+            loadedDepartments = await this.cadastreService.getDepartments(regionId, filter.year);
         } else {
             loadedDepartments = departments;
         }
@@ -605,7 +609,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         let loadedTowns;
 
         if (!towns) {
-            loadedTowns = await this.cadastreService.getTowns(departmentId);
+            const { filter } = this.props;
+            loadedTowns = await this.cadastreService.getTowns(departmentId, filter.year);
         } else {
             loadedTowns = towns;
         }
@@ -704,7 +709,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         let loadedSections;
 
         if (!sections) {
-            loadedSections = await this.cadastreService.getSections(townId);
+            const { filter } = this.props;
+            loadedSections = await this.cadastreService.getSections(townId, filter.year);
         } else {
             loadedSections = sections;
         }
@@ -982,12 +988,12 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { setLoading } = this.props;
+        const { setLoading, filter } = this.props;
         setLoading(true);
 
         switch (place.type) {
         case PlaceType.REGION: {
-            const departments = await this.cadastreService.getDepartments(place.id);
+            const departments = await this.cadastreService.getDepartments(place.id, filter.year);
 
             if (departments.geojson.bbox) {
                 this.setLayerVisibility('regions', false);
@@ -1021,13 +1027,13 @@ export default class Map extends React.Component<MapProps, MapState> {
             break;
         }
         case PlaceType.DEPARTMENT: {
-            const towns = await this.cadastreService.getTowns(place.id);
+            const towns = await this.cadastreService.getTowns(place.id, filter.year);
 
             if (towns.geojson.bbox) {
                 const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
 
                 if (hierarchy.parent?.id) {
-                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.id);
+                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.id, filter.year);
 
                     this.setState({
                         region: {
@@ -1077,13 +1083,13 @@ export default class Map extends React.Component<MapProps, MapState> {
             break;
         }
         case PlaceType.TOWN: {
-            const sections = await this.cadastreService.getSections(place.id);
+            const sections = await this.cadastreService.getSections(place.id, filter.year);
 
             if (sections.geojson.bbox) {
                 const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
 
                 if (hierarchy.parent?.parent?.id) {
-                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id);
+                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id, filter.year);
 
                     this.setState({
                         region: {
@@ -1100,7 +1106,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 }
 
                 if (hierarchy.parent?.id) {
-                    const towns = await this.cadastreService.getTowns(hierarchy.parent.id);
+                    const towns = await this.cadastreService.getTowns(hierarchy.parent.id, filter.year);
 
                     this.setState({
                         department: {

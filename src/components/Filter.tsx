@@ -6,28 +6,21 @@ import { PropertyType } from '../data/propertyType';
 import './Filter.scss';
 
 interface FilterProps {
+    filter: MapFilter;
     onChange: (filter: MapFilter) => void;
 }
 
 interface FilterState {
-    filter: MapFilter;
+
 }
 
 export default class Filter extends React.Component<FilterProps, FilterState> {
     public constructor(props: FilterProps) {
         super(props);
-
-        this.state = {
-            filter: {
-                type: null,
-                year: null,
-            },
-        };
     }
 
     public render(): React.ReactElement | null {
-        const { filter } = this.state;
-        const { onChange } = this.props;
+        const { onChange, filter } = this.props;
 
         return (
             <div id="filter">
@@ -42,7 +35,6 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                                 default: filter.type = null; break;
                                 }
 
-                                this.setState({ filter });
                                 onChange(filter);
                             }}
                         >
@@ -61,7 +53,6 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                                     filter.year = parseInt(e.target.value, 10);
                                 }
 
-                                this.setState({ filter });
                                 onChange(filter);
                             }}
                         >
