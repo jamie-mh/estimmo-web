@@ -137,6 +137,48 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
+    private reset(): void {
+        if (!this.map) {
+            return;
+        }
+
+        const { regionsBounds } = this.state;
+        this.map.fitBounds(regionsBounds);
+
+        this.clearLayerAndSource('property-sales');
+        this.clearLayerAndSource('sections');
+        this.clearLayerAndSource('towns');
+        this.clearLayerAndSource('departments');
+        this.clearLayerAndSource('regions');
+
+        this.setState({
+            region: null,
+            department: null,
+            town: null,
+            section: null,
+        });
+    }
+
+    public componentDidUpdate(prevProps: MapProps): void {
+        const { filter, setLoading } = this.props;
+
+        if (filter === prevProps.filter) {
+            return;
+        }
+
+        this.reset();
+
+        (async (): Promise<void> => {
+            setLoading(true);
+            await this.loadRegions();
+            setLoading(false);
+        })().catch((err) => {
+            // eslint-disable-next-line no-console
+            console.log(err);
+            setLoading(false);
+        });
+    }
+
     private registerLayerEvents(): void {
         if (!this.map) {
             return;
