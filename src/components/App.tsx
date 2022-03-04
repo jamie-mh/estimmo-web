@@ -10,10 +10,13 @@ import 'react-toastify/dist/ReactToastify.css';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { SelectedFeature } from '../data/featureProperties';
+import { MapFilter } from '../data/mapFilter';
 import { PlaceProperties } from '../data/placeProperties';
+import { PropertyType } from '../data/propertyType';
 import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
+import Filter from './Filter';
 import Geolocate from './Geolocate';
 import Header from './Header';
 import HelpBox from './HelpBox';
@@ -31,6 +34,7 @@ interface AppState {
     isAboutModalOpen: boolean;
     isContactModalOpen: boolean;
     selectedFeatures: SelectedFeature;
+    mapFilter: MapFilter;
 }
 
 export default class App extends React.Component<AppProps, AppState> {
@@ -50,13 +54,17 @@ export default class App extends React.Component<AppProps, AppState> {
                 town: null,
                 section: null,
             },
+            mapFilter: {
+                type: PropertyType.ALL,
+                year: null,
+            },
         };
         this.mapRef = React.createRef();
     }
 
     public render(): React.ReactElement {
         const {
-            isLoading, isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures,
+            isLoading, isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures, mapFilter,
         } = this.state;
 
         return (
@@ -72,10 +80,16 @@ export default class App extends React.Component<AppProps, AppState> {
                     ref={this.mapRef}
                     handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }}
                     setLoading={(l): void => { this.setState({ isLoading: l }); }}
+                    filter={mapFilter}
+                />
+                <Filter
+                    filter={mapFilter}
+                    onChange={(f): void => { this.setState({ mapFilter: f }); }}
                 />
                 <InfoBox
                     zoomToParentCollection={async (level: number): Promise<void> => { await this.parentZoomToParentCollection(level); }}
                     selectedFeatures={selectedFeatures}
+                    filter={mapFilter}
                 />
                 <HelpBox />
                 { isEstimateModalOpen && (

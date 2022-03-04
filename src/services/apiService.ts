@@ -1,9 +1,10 @@
 import axios from 'axios';
 
 import { constants } from '../constants';
+import { RequestParams } from '../data/requestParams';
 
 export abstract class ApiService {
-    protected async makeGetRequest<T>(path: string, params: { [name: string]: string | number } = {}): Promise<T> {
+    protected async makeGetRequest<T>(path: string, params: RequestParams = {}): Promise<T> {
         const response = await axios.get<T>(constants.ApiUrl + path, { params });
         return response.data;
     }

@@ -1,11 +1,13 @@
 import React from 'react';
 
 import { SelectedFeature } from '../data/featureProperties';
+import { MapFilter } from '../data/mapFilter';
 import './InfoBox.scss';
 
 interface InfoBoxProps {
     selectedFeatures: SelectedFeature;
     zoomToParentCollection: (level: number) => Promise<void>;
+    filter: MapFilter;
 }
 
 interface InfoBoxState {
@@ -118,12 +120,18 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
 
                 <div className="scale mb" />
                 <span className="left">
-                    {(currentValueStats && currentValueStats['1'][0] ? this.numberFormat.format(Math.round(currentValueStats['1'][0])) : 0)}
+                    {
+                        (currentValueStats
+                            ? this.numberFormat.format(Math.round(currentValueStats[0])) : 0)
+                    }
                     € m
                     <sup>2</sup>
                 </span>
                 <span className="right">
-                    {(currentValueStats && currentValueStats['1'][1] ? this.numberFormat.format(Math.round(currentValueStats['1'][1])) : 0)}
+                    {
+                        (currentValueStats
+                            ? this.numberFormat.format(Math.round(currentValueStats[1])) : 0)
+                    }
                     € m
                     <sup>2</sup>
                 </span>

@@ -17,6 +17,16 @@
 }
 
 .row.gaps {
+    margin-left: -6px;
+    margin-right: -6px;
+
+    [class^="sm-col"], [class^="md-col"] {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+}
+
+.row.gaps2 {
     margin-left: -12px;
     margin-right: -12px;
 
@@ -26,7 +36,7 @@
     }
 }
 
-.row.gaps2 {
+.row.gaps3 {
     margin-left: -24px;
     margin-right: -24px;
 
