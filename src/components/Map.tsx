@@ -24,6 +24,7 @@ import { FeaturesData } from '../data/featuresData';
 import { MapFilter } from '../data/mapFilter';
 import { PlaceProperties } from '../data/placeProperties';
 import { PlaceType } from '../data/placeType';
+import { PropertyType } from '../data/propertyType';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
@@ -319,7 +320,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private getMinMaxMedianPropertyValues(
         collection: FeatureCollection<Geometry, AverageValueProperties>,
-        type: string = '1',
+        type: PropertyType,
     ): [number, number, number] {
         let min = 0;
         let max = 0;
@@ -419,8 +420,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: regionsData.geojson,
         });
 
-        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(regionsData.geojson, '1');
-        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(regionsData.geojson, '2');
+        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(regionsData.geojson, PropertyType.HOUSE);
+        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(regionsData.geojson, PropertyType.APARTMENT);
         const { country } = this.state;
 
         this.setState({
@@ -519,8 +520,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedDepartments.geojson,
         });
 
-        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedDepartments.geojson, '1');
-        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedDepartments.geojson, '2');
+        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedDepartments.geojson, PropertyType.HOUSE);
+        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedDepartments.geojson, PropertyType.APARTMENT);
 
         const { region } = this.state;
 
@@ -626,8 +627,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedTowns.geojson,
         });
 
-        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedTowns.geojson, '1');
-        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedTowns.geojson, '2');
+        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedTowns.geojson, PropertyType.HOUSE);
+        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedTowns.geojson, PropertyType.APARTMENT);
 
         const { department } = this.state;
 
@@ -728,8 +729,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedSections.geojson,
         });
 
-        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedSections.geojson, '1');
-        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedSections.geojson, '2');
+        const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedSections.geojson, PropertyType.HOUSE);
+        const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(loadedSections.geojson, PropertyType.APARTMENT);
 
         const { town } = this.state;
 
@@ -1005,8 +1006,8 @@ export default class Map extends React.Component<MapProps, MapState> {
 
                 this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
 
-                const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(departments.geojson, '1');
-                const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(departments.geojson, '2');
+                const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(departments.geojson, PropertyType.HOUSE);
+                const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(departments.geojson, PropertyType.APARTMENT);
 
                 this.setState({
                     region: {
@@ -1062,8 +1063,8 @@ export default class Map extends React.Component<MapProps, MapState> {
 
                 this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
 
-                const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(towns.geojson, '1');
-                const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(towns.geojson, '2');
+                const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(towns.geojson, PropertyType.HOUSE);
+                const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(towns.geojson, PropertyType.APARTMENT);
 
                 this.setState({
                     department: {
@@ -1134,8 +1135,8 @@ export default class Map extends React.Component<MapProps, MapState> {
 
                 this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
 
-                const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(sections.geojson, '1');
-                const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(sections.geojson, '2');
+                const houseMinMaxMedian = this.getMinMaxMedianPropertyValues(sections.geojson, PropertyType.HOUSE);
+                const apartmentMinMaxMedian = this.getMinMaxMedianPropertyValues(sections.geojson, PropertyType.APARTMENT);
 
                 this.setState({
                     town: {
