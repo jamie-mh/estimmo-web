@@ -2,7 +2,6 @@ import React from 'react';
 
 import { SelectedFeature } from '../data/featureProperties';
 import { MapFilter } from '../data/mapFilter';
-import { PropertyType } from '../data/propertyType';
 import './InfoBox.scss';
 
 interface InfoBoxProps {
@@ -123,8 +122,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 <span className="left">
                     {
                         (currentValueStats
-                        && currentValueStats[PropertyType.HOUSE][0]
-                            ? this.numberFormat.format(Math.round(currentValueStats[PropertyType.HOUSE][0])) : 0)
+                            ? this.numberFormat.format(Math.round(currentValueStats[0])) : 0)
                     }
                     € m
                     <sup>2</sup>
@@ -132,8 +130,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 <span className="right">
                     {
                         (currentValueStats
-                        && currentValueStats[PropertyType.HOUSE][1]
-                            ? this.numberFormat.format(Math.round(currentValueStats[PropertyType.HOUSE][1])) : 0)
+                            ? this.numberFormat.format(Math.round(currentValueStats[1])) : 0)
                     }
                     € m
                     <sup>2</sup>

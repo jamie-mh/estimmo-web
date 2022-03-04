@@ -17,7 +17,7 @@ export interface MapBoxProperties {
 
 export interface AverageValueProperties {
     averageValues: Record<PropertyType, number> | null;
-    valueStats: Record<PropertyType, [number, number, number]> | null;
+    valueStats: [number, number, number] | null;
 }
 
 export interface CountryProperties extends AverageValueProperties {
