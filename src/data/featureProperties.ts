@@ -19,11 +19,8 @@ export interface AverageValueProperties {
     averageValues: {
         [id: string]: number;
     } | null;
-    minValues: {
-        [id: string]: number;
-    } | null;
-    maxValues: {
-        [id: string]: number;
+    valueStats: {
+        [id: string]: [number, number, number];
     } | null;
 }
 
