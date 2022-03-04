@@ -36,13 +36,11 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
         }
 
         let currentAverageValues = currentFeature.averageValues || null;
-        let currentMinValues = currentFeature.minValues || null;
-        let currentMaxValues = currentFeature.maxValues || null;
+        let currentValueStats = currentFeature.valueStats || null;
 
         if (selectedFeatures.section) {
             currentAverageValues = selectedFeatures.section.averageValues || null;
-            currentMinValues = selectedFeatures.town?.minValues || null;
-            currentMaxValues = selectedFeatures.town?.maxValues || null;
+            currentValueStats = selectedFeatures.town?.valueStats || null;
         }
 
         return (
@@ -120,12 +118,12 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
 
                 <div className="scale mb" />
                 <span className="left">
-                    {(currentMinValues && currentMinValues['1'] ? this.numberFormat.format(Math.round(currentMinValues['1'])) : 0)}
+                    {(currentValueStats && currentValueStats['1'][0] ? this.numberFormat.format(Math.round(currentValueStats['1'][0])) : 0)}
                     € m
                     <sup>2</sup>
                 </span>
                 <span className="right">
-                    {(currentMaxValues && currentMaxValues['1'] ? this.numberFormat.format(Math.round(currentMaxValues['1'])) : 0)}
+                    {(currentValueStats && currentValueStats['1'][1] ? this.numberFormat.format(Math.round(currentValueStats['1'][1])) : 0)}
                     € m
                     <sup>2</sup>
                 </span>
