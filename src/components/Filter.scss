@@ -9,6 +9,10 @@
     border-radius: 8px;
     padding: 12px;
 
+    label, label .material-icons {
+        font-size: 14px;
+    }
+
     select {
         height: 40px;
     }
@@ -16,8 +20,9 @@
 
 @media (min-width: $break_md) {
     #filter {
-        top: $header_height_md + 20px;
+        top: $header_height_md + 30px;
         left: 30px;
         width: 500px;
+        padding: 12px 16px;
     }
 }

@@ -24,9 +24,14 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
 
         return (
             <div id="filter">
-                <form className="row">
+                <form className="row gaps">
                     <div className="sm-col6">
+                        <label htmlFor="filter-type">
+                            <span className="material-icons">maps_home_work</span>
+                            Type de bien
+                        </label>
                         <select
+                            id="filter-type"
                             value={filter.type}
                             onChange={(e): void => {
                                 let type;
@@ -49,7 +54,12 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                         </select>
                     </div>
                     <div className="sm-col6">
+                        <label htmlFor="filter-year">
+                            <span className="material-icons">calendar_today</span>
+                            Année de vente
+                        </label>
                         <select
+                            id="filter-year"
                             value={filter.year ?? ''}
                             onChange={(e): void => {
                                 let year;
