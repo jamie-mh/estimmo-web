@@ -289,6 +289,41 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         const [min, max, median] = valueStats;
+        const { filter } = this.props;
+
+        let input;
+
+        if (filter.type != null) {
+            input = [
+                'coalesce',
+                ['get', filter.type.toString(), ['get', 'averageValues']],
+                -1,
+            ];
+        } else {
+            input = [
+                'case',
+                [
+                    'all',
+                    ['has', '1', ['get', 'averageValues']],
+                    ['has', '2', ['get', 'averageValues']],
+                ],
+                [
+                    '/',
+                    [
+                        '+',
+                        ['get', '1', ['get', 'averageValues']],
+                        ['get', '2', ['get', 'averageValues']],
+                    ],
+                    2.0,
+                ],
+                [
+                    'coalesce',
+                    ['get', '1', ['get', 'averageValues']],
+                    ['get', '2', ['get', 'averageValues']],
+                    -1.0,
+                ],
+            ];
+        }
 
         this.map.addLayer({
             id,
@@ -299,12 +334,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 'fill-color': [
                     'interpolate',
                     ['linear'],
-                    [
-                        'case',
-                        ['has', '1', ['get', 'averageValues']],
-                        ['get', '1', ['get', 'averageValues']],
-                        -1,
-                    ],
+                    input,
                     -1,
                     'rgba(0, 0, 0, .1)',
                     min,
