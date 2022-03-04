@@ -5,6 +5,7 @@ import
     DepartmentProperties, RegionProperties, SaleProperties, SectionProperties, TownProperties,
 } from '../data/featureProperties';
 import { FeaturesData } from '../data/featuresData';
+import { PropertyType } from '../data/propertyType';
 import { RequestParams } from '../data/requestParams';
 import { ApiService } from './apiService';
 
@@ -49,7 +50,17 @@ export class CadastreService extends ApiService {
         return this.makeGetRequest(`/towns/${townId}/sections`, params);
     }
 
-    public getSales(sectionId: string): Promise<FeatureCollection<Geometry, SaleProperties>> {
-        return this.makeGetRequest(`/sections/${sectionId}/property-sales`);
+    public getSales(sectionId: string, type: PropertyType, year: number | null): Promise<FeatureCollection<Geometry, SaleProperties>> {
+        const params: RequestParams = {};
+
+        if (type !== PropertyType.ALL) {
+            params.type = type;
+        }
+
+        if (year) {
+            params.year = year;
+        }
+
+        return this.makeGetRequest(`/sections/${sectionId}/property-sales`, params);
     }
 }

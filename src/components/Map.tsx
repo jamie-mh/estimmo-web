@@ -882,7 +882,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const sales = await this.cadastreService.getSales(sectionId);
+        const { filter } = this.props;
+        const sales = await this.cadastreService.getSales(sectionId, filter.type, filter.year);
 
         this.map.addSource('property-sales', {
             type: 'geojson',
