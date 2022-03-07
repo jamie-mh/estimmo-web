@@ -16,6 +16,7 @@
     }
 
     .sale-popup {
+        font-size: 16px;
         letter-spacing: 1px;
         padding: 8px;
 
@@ -44,7 +45,6 @@
                 .item {
                     display: flex;
                     flex-direction: column;
-                    font-size: 16px;
 
                     span {
                         color: $accent_500;
@@ -68,6 +68,15 @@
                     margin-top: 8px;
                     font-size: 16px;
                 }
+            }
+        }
+
+        .controls {
+            margin-top: 16px;
+            display: flex;
+
+            span {
+                margin: 0 auto;
             }
         }
     }

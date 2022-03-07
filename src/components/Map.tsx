@@ -3,7 +3,7 @@ import {
     BBox, FeatureCollection, Geometry, Point,
 } from 'geojson';
 import mapbox, {
-    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, Popup,
+    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup,
 } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -202,25 +202,33 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.on('mouseleave', 'sections-clickable', (e) => { this.onClickableLayerHoverOff(e, 'sections'); });
 
         this.map.on('click', 'property-sales', (e) => {
-            this.displaySalePopup(e);
+            this.displaySalePopup(this.map?.queryRenderedFeatures(e.point) || []);
         });
 
-        this.map.on('mouseenter', 'property-sales', (e) => {
-            this.displaySalePopup(e);
-        });
+        this.map.on('mouseenter', 'property-sales', this.mouseToPointer);
+        this.map.on('mouseleave', 'property-sales', this.mouseToGrab);
 
-        this.map.on('mouseleave', 'property-sales', () => {
-            if (!this.map) {
-                return;
-            }
+        this.map.on('mouseenter', 'property-sales-clusters', this.mouseToPointer);
+        this.map.on('mouseleave', 'property-sales-clusters', this.mouseToGrab);
 
-            const { propertySalePopup } = this.state;
-            propertySalePopup?.remove();
-            this.setState({ propertySalePopup: null });
-
-            this.map.getCanvas().style.cursor = '';
+        this.map.on('click', 'property-sales-clusters', (e) => {
+            this.handleSalesClusterClick(e);
         });
     }
+
+    private mouseToPointer = (): void => {
+        if (!this.map) {
+            return;
+        }
+        this.map.getCanvas().style.cursor = 'pointer';
+    };
+
+    private mouseToGrab = (): void => {
+        if (!this.map) {
+            return;
+        }
+        this.map.getCanvas().style.cursor = 'grab';
+    };
 
     public render(): React.ReactElement {
         return (
@@ -521,7 +529,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('regions', false);
-            this.clearLayerAndSource('property-sales');
+            this.clearSalesLayerAndSource();
             this.clearLayerAndSource('sections');
             this.clearLayerAndSource('towns');
 
@@ -625,7 +633,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('departments', false);
-            this.clearLayerAndSource('property-sales');
+            this.clearSalesLayerAndSource();
             this.clearLayerAndSource('sections');
 
             const { handleSelectedFeatureChange } = this.props;
@@ -722,7 +730,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(false);
 
             this.setLayerVisibility('towns', false);
-            this.clearLayerAndSource('property-sales');
+            this.clearSalesLayerAndSource();
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
@@ -752,7 +760,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.clearLayerAndSource('sections');
         }
 
-        this.clearLayerAndSource('property-sales');
+        this.clearSalesLayerAndSource();
 
         this.map.addSource('sections', {
             type: 'geojson',
@@ -803,7 +811,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.setFilter('sections', filter);
         this.map.setFilter('sections-clickable', filter);
 
-        this.clearLayerAndSource('property-sales');
+        this.clearSalesLayerAndSource();
 
         (async (): Promise<void> => {
             const { setLoading } = this.props;
@@ -819,62 +827,168 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private displaySalePopup(e: MapMouseEvent): void {
-        if (!this.map || !e.features?.length || !e.features[0].properties) {
+    private displaySalePopup(features: MapboxGeoJSONFeature[], featureIndex: number = 0): void {
+        if (!this.map || !features.length || features[featureIndex].source !== 'property-sales') {
             return;
         }
 
-        const { coordinates } = e.features[0].geometry as Point;
-        const { properties } = e.features[0];
+        const propertySalesCount = features.reduce((acc: number, curr: MapboxGeoJSONFeature): number => {
+            if (curr.source === 'property-sales') {
+                return acc + 1;
+            }
+
+            return acc;
+        }, 0);
+
+        if (!propertySalesCount) {
+            return;
+        }
+
+        const { coordinates } = features[featureIndex].geometry as Point;
+        const { properties } = features[featureIndex];
+
+        if (!properties) {
+            return;
+        }
 
         this.map.getCanvas().style.cursor = 'pointer';
 
-        const HTML = `
-            <div class="sale-popup">
-                <div class="heading">
-                    <span>${properties.streetNumber} ${properties.streetName}</span>
-                    <small>${properties.postCode}</small>
+        const popupElement = document.createElement('div');
+        popupElement.className = 'sale-popup';
+
+        popupElement.innerHTML = `
+            <div class="heading">
+                <span>${properties.streetNumber} ${properties.streetName}</span>
+                <small>${properties.postCode}</small>
+            </div>
+
+            <div class="content">
+                <div class="property-values">
+                    <div class="item">
+                        <span class="material-icons">chair</span>
+                        ${properties.roomCount} pièce(s)
+                    </div>
+
+                    <div class="item">
+                        <span class="material-icons">square_foot</span>
+                        <div>${properties.buildingSurfaceArea} m<sup>2</sup></div>
+                    </div>
+
+                    <div class="item">
+                        <span class="material-icons">park</span>
+                        <div>${properties.landSurfaceArea} m<sup>2</sup></div>
+                    </div>
                 </div>
 
-                <div class="content">
-                    <div class="property-values">
-                        <div class="item">
-                            <span class="material-icons">chair</span>
-                            ${properties.roomCount} pièce(s)
-                        </div>
-
-                        <div class="item">
-                            <span class="material-icons">square_foot</span>
-                            <div>${properties.buildingSurfaceArea} m<sup>2</sup></div>
-                        </div>
-
-                        <div class="item">
-                            <span class="material-icons">park</span>
-                            <div>${properties.landSurfaceArea} m<sup>2</sup></div>
-                        </div>
-                    </div>
-
-                    <div class="sale-values">
-                        ${this.numberFormat.format(properties.value)} €
-                        <small>${formatDate(new Date(properties.date))}</small>
-                    </div>
+                <div class="sale-values">
+                    ${this.numberFormat.format(properties.value)} €
+                    <small>${formatDate(new Date(properties.date))}</small>
                 </div>
             </div>
         `;
+
+        if (propertySalesCount > 1) {
+            const controls = document.createElement('div');
+            controls.className = 'controls';
+
+            const previousButton = document.createElement('button');
+            previousButton.className = 'link';
+            previousButton.innerHTML = 'Previous';
+
+            if (featureIndex === 0) {
+                previousButton.disabled = true;
+            }
+
+            controls.appendChild(previousButton);
+
+            previousButton.addEventListener('click', () => {
+                this.displaySalePopup(features, featureIndex - 1);
+            });
+
+            const paginator = document.createElement('span');
+            paginator.innerHTML = `${featureIndex + 1} / ${propertySalesCount}`;
+            controls.appendChild(paginator);
+
+            const nextButton = document.createElement('button');
+            nextButton.className = 'link';
+            nextButton.innerHTML = 'Suivant';
+
+            if (featureIndex === propertySalesCount - 1) {
+                nextButton.disabled = true;
+            }
+
+            controls.appendChild(nextButton);
+
+            nextButton.addEventListener('click', () => {
+                console.log('next click', features);
+                this.displaySalePopup(features, featureIndex + 1);
+            });
+
+            popupElement.appendChild(controls);
+        }
 
         const { propertySalePopup } = this.state;
         propertySalePopup?.remove();
 
         const popup = new Popup({
-            closeButton: false,
+            closeButton: true,
             closeOnClick: false,
             maxWidth: 'none',
             offset: 30,
         }).setLngLat(coordinates as LngLatLike)
-            .setHTML(HTML)
+            .setDOMContent(popupElement)
             .addTo(this.map);
 
         this.setState({ propertySalePopup: popup });
+    }
+
+    private handleSalesClusterClick(e: MapMouseEvent): void {
+        if (!this.map) {
+            return;
+        }
+
+        const features = this.map.queryRenderedFeatures(e.point, {
+            layers: ['property-sales-clusters'],
+        });
+
+        if (!features.length) {
+            return;
+        }
+
+        if (!features[0].properties) {
+            return;
+        }
+
+        const clusterId = features[0].properties.cluster_id as number;
+
+        const source: GeoJSONSource = this.map.getSource('property-sales') as GeoJSONSource;
+
+        source.getClusterExpansionZoom(
+            clusterId,
+            (err, zoom) => {
+                if (err) {
+                    return;
+                }
+
+                const { geometry } = features[0];
+
+                if (geometry.type === 'Point') {
+                    this.map?.easeTo({
+                        center: [geometry.coordinates[0], geometry.coordinates[1]],
+                        zoom,
+                    });
+                }
+            },
+        );
+    }
+
+    private clearSalesLayerAndSource(): void {
+        const { propertySalePopup } = this.state;
+        propertySalePopup?.remove();
+
+        this.clearLayerAndSource('property-sales-clusters');
+        this.clearLayerAndSource('property-sales-cluster-count');
+        this.clearLayerAndSource('property-sales');
     }
 
     private async loadSales(sectionId: string): Promise<void> {
@@ -888,12 +1002,39 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.addSource('property-sales', {
             type: 'geojson',
             data: sales,
+            cluster: true,
+        });
+
+        this.map.addLayer({
+            id: 'property-sales-clusters',
+            type: 'circle',
+            source: 'property-sales',
+            filter: ['has', 'point_count'],
+            paint: {
+                'circle-color': '#f1911d',
+                'circle-radius': 20,
+            },
+        });
+
+        this.map.addLayer({
+            id: 'property-sales-cluster-count',
+            type: 'symbol',
+            source: 'property-sales',
+            filter: ['has', 'point_count'],
+            layout: {
+                'text-field': '{point_count_abbreviated}',
+                'text-size': 12,
+            },
+            paint: {
+                'text-color': '#ffffff',
+            },
         });
 
         this.map.addLayer({
             id: 'property-sales',
             type: 'symbol',
             source: 'property-sales',
+            filter: ['!', ['has', 'point_count']],
             layout: {
                 'icon-image': [
                     'match',
@@ -902,6 +1043,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     'marker-house',
                     'marker-apartment',
                 ],
+                'icon-allow-overlap': true,
             },
         });
     }
@@ -932,7 +1074,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         if (level <= 2) {
             this.clearLayerAndSource('sections');
-            this.clearLayerAndSource('property-sales');
+            this.clearSalesLayerAndSource();
         }
 
         if (level <= 1) {
