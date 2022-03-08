@@ -85,36 +85,23 @@
         transform: translateX(0);
     }
 
-    button, ul {
-        float: left;
-    }
-
-    .button {
+    button.estimate {
         height: 40px;
         line-height: 36px;
     }
 
-    ul {
+    button.link {
         display: block;
         width: 100%;
-        list-style: none;
-        padding: 0;
-        margin: 0;
+        text-decoration: none;
+        text-align: left;;
+        color: $text_500;
+        padding: 12px 20px;
+        border-bottom: solid 1px $neutral_500;
+        transition: border-color .2s ease;
+        font-weight: normal;
 
-        a {
-            display: block;
-            width: 100%;
-            text-decoration: none;
-            color: $text_500;
-            padding: 12px 20px;
-        }
-
-        li {
-            border-bottom: solid 1px $neutral_500;
-            transition: border-color .2s ease;
-        }
-
-        li:hover {
+        &:hover {
             border-color: $primary_500;
         }
     }
@@ -122,37 +109,24 @@
 
 @media(min-width: $break_md) {
     #nav {
+        position: static;
+        background: transparent;
         display: flex;
         align-items: center;
         flex-direction: row-reverse;
-        position: static;
-        background: transparent;
 
         &, &.visible {
             transform: translateX(0);
             box-shadow: none;
         }
 
-        ul {
-            display: inline;
+        button.link {
+            padding: 4px 0;
             width: auto;
+            float: left;
 
-            a {
-                display: inline;
-                padding: 0;
-            }
-
-            a:hover {
-                border-bottom: 1px solid $primary_500;
-            }
-
-            li {
-                float: left;
-                border: none;
-            }
-
-            li:not(:last-of-type) {
-                margin-right: 16px;
+            &:hover {
+                border-color: $primary_500;
             }
         }
     }
