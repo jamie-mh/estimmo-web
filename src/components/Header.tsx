@@ -78,11 +78,37 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                         <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">Fermer</button>
 
                         <div className="links">
-                            <button type="button" className="link md-mr2" onClick={(): void => { onAboutClick(); }}>À Propos</button>
-                            <button type="button" className="link" onClick={(): void => { onContactClick(); }}>Nous Contacter</button>
+                            <button
+                                type="button"
+                                className="link md-mr2"
+                                onClick={(): void => {
+                                    this.setState({ isNavOpen: false });
+                                    onAboutClick();
+                                }}
+                            >
+                                À Propos
+                            </button>
+
+                            <button
+                                type="button"
+                                className="link"
+                                onClick={(): void => {
+                                    this.setState({ isNavOpen: false });
+                                    onContactClick();
+                                }}
+                            >
+                                Nous Contacter
+                            </button>
                         </div>
 
-                        <button type="button" className="button primary estimate sm-ml sm-mt md-mr2" onClick={(): void => { onEstimateClick(); }}>
+                        <button
+                            type="button"
+                            className="button primary estimate sm-ml sm-mt md-mr2"
+                            onClick={(): void => {
+                                this.setState({ isNavOpen: false });
+                                onEstimateClick();
+                            }}
+                        >
                             Estimer mon bien
                         </button>
                     </nav>
