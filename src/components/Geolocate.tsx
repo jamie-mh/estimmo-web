@@ -38,7 +38,9 @@ export default class Geolocate extends React.Component<GeolocateProps, Geolocate
     public render(): React.ReactElement | null {
         return (
             <div id="geolocate">
-                <button onClick={(): Promise<void> => this.geolocate()} type="button"><span className="material-icons">gps_fixed</span></button>
+                <button onClick={(): Promise<void> => this.geolocate()} className="button primary" type="button">
+                    <span className="material-icons">gps_fixed</span>
+                </button>
             </div>
         );
     }

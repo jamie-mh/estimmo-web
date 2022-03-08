@@ -8,29 +8,16 @@
     left: auto;
     z-index: 50;
 
-    button {
-        border-radius: 12px;
+    .button {
         height: 50px;
         width: 50px;
-        background-color: $primary_500;
-        border: none;
+        padding: 0;
 
-        span {
-            color: $neutral_100;
+        .material-icons {
             font-size: 24px;
+            line-height: 42px;
+            margin: 0;
         }
-    }
-
-    button:hover {
-        cursor: pointer;
-        background-color: $neutral_100;
-        border: solid 1px $primary_500;
-
-        span {
-            color: $primary_500;
-        }
-
-        transition: all ease .3s;
     }
 }
 
@@ -41,12 +28,13 @@
         bottom: 40px;
         left: auto;
 
-        button {
-            height: 65px;
-            width: 65px;
+        .button {
+            height: 64px;
+            width: 64px;
 
-            span {
-                font-size: 30px;
+            .material-icons {
+                font-size: 28px;
+                line-height: 56px;
             }
         }
     }
