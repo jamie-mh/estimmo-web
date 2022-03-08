@@ -1003,6 +1003,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             type: 'geojson',
             data: sales,
             cluster: true,
+            clusterMinPoints: 4,
         });
 
         this.map.addLayer({
@@ -1011,8 +1012,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             source: 'property-sales',
             filter: ['has', 'point_count'],
             paint: {
-                'circle-color': '#f1911d',
+                'circle-color': '#fff',
                 'circle-radius': 20,
+                'circle-stroke-color': '#171717',
+                'circle-stroke-width': 1,
             },
         });
 
@@ -1023,10 +1026,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             filter: ['has', 'point_count'],
             layout: {
                 'text-field': '{point_count_abbreviated}',
-                'text-size': 12,
+                'text-size': 14,
             },
             paint: {
-                'text-color': '#ffffff',
+                'text-color': '#000',
             },
         });
 
