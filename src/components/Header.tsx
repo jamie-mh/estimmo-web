@@ -77,12 +77,12 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                     <nav id="nav" className={isNavOpen ? 'visible' : ''}>
                         <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">Fermer</button>
 
-                        <ul>
-                            <li><a href="#about" onClick={(): void => { onAboutClick(); }}>À Propos</a></li>
-                            <li><a href="#contact" onClick={(): void => { onContactClick(); }}>Nous Contacter</a></li>
-                        </ul>
+                        <div className="links">
+                            <button type="button" className="link md-mr2" onClick={(): void => { onAboutClick(); }}>À Propos</button>
+                            <button type="button" className="link" onClick={(): void => { onContactClick(); }}>Nous Contacter</button>
+                        </div>
 
-                        <button type="button" className="button primary sm-ml sm-mt md-mr2" onClick={(): void => { onEstimateClick(); }}>
+                        <button type="button" className="button primary estimate sm-ml sm-mt md-mr2" onClick={(): void => { onEstimateClick(); }}>
                             Estimer mon bien
                         </button>
                     </nav>
