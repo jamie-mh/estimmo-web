@@ -8,6 +8,7 @@
 
     .mapboxgl-popup {
         z-index: 102;
+        font-family: $font_primary;
     }
 
     .mapboxgl-popup-content {
