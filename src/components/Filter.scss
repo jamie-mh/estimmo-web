@@ -4,17 +4,32 @@
     position: absolute;
     top: $header_height_sm + 10px;
     left: 10px;
-    background: #fff;
-    box-shadow: 0 8px 8px 4px rgba(0, 0, 0, .1);
-    border-radius: 8px;
-    padding: 12px;
+    
+    .button {
+        height: 50px;
+        width: 50px;
+        padding: 0;
 
-    label, label .material-icons {
-        font-size: 14px;
+        .material-icons {
+            font-size: 24px;
+            line-height: 42px;
+            margin: 0;
+        }
     }
 
-    select {
-        height: 40px;
+    .dropdown {
+        background: #fff;
+        box-shadow: 0 8px 8px 4px rgba(0, 0, 0, .1);
+        border-radius: 8px;
+        padding: 12px;
+
+        label, label .material-icons {
+            font-size: 14px;
+        }
+
+        select {
+            height: 40px;
+        }
     }
 }
 
@@ -22,7 +37,10 @@
     #filter {
         top: $header_height_md + 30px;
         left: 30px;
-        width: 500px;
-        padding: 12px 16px;
+
+        .dropdown {
+            width: 500px;
+            padding: 12px 16px;
+        }
     }
 }
