@@ -477,6 +477,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             country: {
                 ...country,
                 averageValues: regionsData.averageValues,
+                averageValuesByYear: regionsData.averageValuesByYear,
                 valueStats,
                 name: 'France',
             },
@@ -513,6 +514,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ...region,
                     ...properties,
                     averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                    averageValuesByYear: null,
                     valueStats: region?.valueStats || null,
                 },
                 department: null,
@@ -575,6 +577,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 region: {
                     ...region,
                     averageValues: loadedDepartments.averageValues,
+                    averageValuesByYear: loadedDepartments.averageValuesByYear,
                     valueStats,
                 },
                 departmentsBounds: loadedDepartments.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.geojson.bbox) : null,
@@ -618,6 +621,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ...department,
                     ...properties,
                     averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                    averageValuesByYear: null,
                     valueStats: region?.valueStats || null,
                 },
                 town: null,
@@ -678,6 +682,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 department: {
                     ...department,
                     averageValues: loadedTowns.averageValues,
+                    averageValuesByYear: loadedTowns.averageValuesByYear,
                     valueStats,
                 },
                 townsBounds: loadedTowns.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedTowns.geojson.bbox) : null,
@@ -715,6 +720,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ...town,
                     ...properties,
                     averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                    averageValuesByYear: null,
                     valueStats: town?.valueStats || null,
                     postCode: properties.postCode || '',
                 },
@@ -775,6 +781,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 town: {
                     ...town,
                     averageValues: loadedSections.averageValues,
+                    averageValuesByYear: loadedSections.averageValuesByYear,
                     valueStats,
                 },
             });
@@ -803,6 +810,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             section: {
                 ...properties,
                 averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
+                averageValuesByYear: null,
                 valueStats: null,
             },
         });
@@ -920,7 +928,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             controls.appendChild(nextButton);
 
             nextButton.addEventListener('click', () => {
-                console.log('next click', features);
                 this.displaySalePopup(features, featureIndex + 1);
             });
 
@@ -1184,6 +1191,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         id: place.id,
                         name: place.name,
                         averageValues: departments.averageValues,
+                        averageValuesByYear: departments.averageValuesByYear,
                         valueStats,
                     },
                     department: null,
@@ -1208,6 +1216,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                             id: hierarchy.parent.id,
                             name: hierarchy.parent.name,
                             averageValues: null,
+                            averageValuesByYear: null,
                             valueStats: null,
                         },
                         department: null,
@@ -1237,6 +1246,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         id: place.id,
                         name: place.name,
                         averageValues: towns.averageValues,
+                        averageValuesByYear: towns.averageValuesByYear,
                         valueStats,
                     },
                     town: null,
@@ -1260,6 +1270,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                             id: hierarchy.parent.parent.id,
                             name: hierarchy.parent.parent.name,
                             averageValues: null,
+                            averageValuesByYear: null,
                             valueStats: null,
                         },
                         department: null,
@@ -1277,6 +1288,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                             id: hierarchy.parent.id,
                             name: hierarchy.parent.name,
                             averageValues: null,
+                            averageValuesByYear: null,
                             valueStats: null,
                         },
                         town: null,
@@ -1306,6 +1318,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                         name: place.name,
                         postCode: place.postCode || '',
                         averageValues: sections.averageValues,
+                        averageValuesByYear: sections.averageValuesByYear,
                         valueStats,
                     },
                     section: null,

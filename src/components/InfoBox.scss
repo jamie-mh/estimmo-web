@@ -11,20 +11,40 @@
     border-radius: 8px;
     padding: 20px;
 
-    .name {
-        font-size: 24px;
-        line-height: 28px;
+    .heading {
+        display: flex;
 
-        small {
-            font-size: 14px;
-            vertical-align: middle;
-            color: $text_200;
-            margin-left: 8px;
+        .title {
+            flex-grow: 1;
+
+            .name {
+                font-size: 24px;
+                line-height: 28px;
+                margin-bottom: 4px;
+        
+                small {
+                    font-size: 14px;
+                    vertical-align: middle;
+                    color: $text_200;
+                    margin-left: 8px;
+                }
+            }
+        
+            .breadcrumbs {
+                font-size: 14px;
+            }
         }
-    }
 
-    .breadcrumbs {
-        font-size: 14px;
+        .chart-button {
+            padding: 0;
+            width: 36px;
+            height: 36px;
+
+            span {
+                font-size: 26px;
+                margin: 0;
+            }
+        }
     }
 
     .value {
@@ -44,6 +64,21 @@
         background: linear-gradient(90deg, rgba(0, 255, 0, .4) 0%, rgba(255, 127, 0, .4) 50%, rgba(255, 0, 0, .4) 100%);
         border-radius: 4px;
     }
+
+    #history {
+        margin-top: 64px;
+
+        font-size: 20px;
+
+        .section-name {
+            margin-bottom: 24px;
+        }
+
+        #history-chart {
+            height: 300px;
+        }
+    }
+
 }
 
 @media(min-width: $break_md) {
@@ -55,18 +90,33 @@
         padding: 30px;
         width: 440px;
 
-        .name {
-            font-size: 36px;
-            line-height: 42px;
+        .heading {
+            .title {
+                .name {
+                    font-size: 36px;
+                    line-height: 42px;
+        
+                    small {
+                        font-size: 22px;
+                    }
+                }
+        
+                .breadcrumbs {
+                    font-size: 16px;
+                }
+            }
 
-            small {
-                font-size: 22px;
+            .chart-button {
+                width: 48px;
+                height: 48px;
+    
+                span {
+                    font-size: 24px;
+                    line-height: 38px;
+                }
             }
         }
-
-        .breadcrumbs {
-            font-size: 16px;
-        }
+        
 
         .value {
             font-size: 24px;
