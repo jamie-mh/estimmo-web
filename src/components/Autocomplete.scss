@@ -9,7 +9,7 @@
     }
 
     .suggestions {
-        display: none;
+        display: block;
         position: absolute;
         top: 50px;
         right: 0;
@@ -34,18 +34,12 @@
             }
         }
 
-        .item:hover {
+        .item.focused {
             background: $neutral_400;
         }
 
         .item:not(:last-of-type) {
             border-bottom: solid 1px $neutral_600;
         }
-    }
-
-    input:not(:disabled):focus + .suggestions,
-    input:not(:disabled):active + .suggestions,
-    .suggestions:active {
-        display: block;
     }
 }
