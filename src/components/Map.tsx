@@ -840,20 +840,20 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const propertySalesCount = features.reduce((acc: number, curr: MapboxGeoJSONFeature): number => {
-            if (curr.source === 'property-sales') {
-                return acc + 1;
-            }
+        let propertySales = features;
 
-            return acc;
-        }, 0);
+        if (featureIndex === 0) {
+            propertySales = features
+                .filter((feature) => feature.source === 'property-sales')
+                .sort((a, b) => (new Date(a.properties?.date) > new Date(b.properties?.date) ? -1 : 1));
+        }
 
-        if (!propertySalesCount) {
+        if (!propertySales.length) {
             return;
         }
 
-        const { coordinates } = features[featureIndex].geometry as Point;
-        const { properties } = features[featureIndex];
+        const { coordinates } = propertySales[featureIndex].geometry as Point;
+        const { properties } = propertySales[featureIndex];
 
         if (!properties) {
             return;
@@ -895,7 +895,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             </div>
         `;
 
-        if (propertySalesCount > 1) {
+        if (propertySales.length > 1) {
             const controls = document.createElement('div');
             controls.className = 'controls';
 
@@ -910,25 +910,25 @@ export default class Map extends React.Component<MapProps, MapState> {
             controls.appendChild(previousButton);
 
             previousButton.addEventListener('click', () => {
-                this.displaySalePopup(features, featureIndex - 1);
+                this.displaySalePopup(propertySales, featureIndex - 1);
             });
 
             const paginator = document.createElement('span');
-            paginator.innerHTML = `${featureIndex + 1} / ${propertySalesCount}`;
+            paginator.innerHTML = `${featureIndex + 1} / ${propertySales.length}`;
             controls.appendChild(paginator);
 
             const nextButton = document.createElement('button');
             nextButton.className = 'link';
             nextButton.innerHTML = 'Suivant';
 
-            if (featureIndex === propertySalesCount - 1) {
+            if (featureIndex === propertySales.length - 1) {
                 nextButton.disabled = true;
             }
 
             controls.appendChild(nextButton);
 
             nextButton.addEventListener('click', () => {
-                this.displaySalePopup(features, featureIndex + 1);
+                this.displaySalePopup(propertySales, featureIndex + 1);
             });
 
             popupElement.appendChild(controls);
