@@ -8,6 +8,7 @@ import mapbox, {
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './Map.scss';
+import { ToastOptions } from 'react-toastify';
 
 import { constants } from '../constants';
 import { Coordinates } from '../data/coordinates';
@@ -35,6 +36,7 @@ mapbox.accessToken = constants.MapboxPublicToken;
 interface MapProps {
     handleSelectedFeatureChange: (selectedFeatures: SelectedFeature) => void;
     setLoading: (isLoading: boolean) => void;
+    toast: (message: string, type: 'info' | 'success' | 'warning' | 'error' | 'default', options: ToastOptions) => void;
     filter: MapFilter;
 }
 
@@ -130,9 +132,9 @@ export default class Map extends React.Component<MapProps, MapState> {
                 setLoading(true);
                 await this.loadRegions();
                 setLoading(false);
-            })().catch((err) => {
-                // eslint-disable-next-line no-console
-                console.log(err);
+            })().catch(() => {
+                const { toast } = this.props;
+                toast('Une erreur est survenue', 'error', {});
             });
         });
     }
@@ -172,10 +174,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(true);
             await this.loadRegions();
             setLoading(false);
-        })().catch((err) => {
-            // eslint-disable-next-line no-console
-            console.log(err);
-            setLoading(false);
+        })().catch(() => {
+            const { toast } = this.props;
+            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -537,9 +538,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch((err) => {
-            // eslint-disable-next-line no-console
-            console.log(err);
+        })().catch(() => {
+            const { toast } = this.props;
+            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -642,9 +643,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch((err) => {
-            // eslint-disable-next-line no-console
-            console.log(err);
+        })().catch(() => {
+            const { toast } = this.props;
+            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -740,9 +741,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch((err) => {
-            // eslint-disable-next-line no-console
-            console.log(err);
+        })().catch(() => {
+            const { toast } = this.props;
+            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -829,9 +830,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch((err) => {
-            // eslint-disable-next-line no-console
-            console.log(err);
+        })().catch(() => {
+            const { toast } = this.props;
+            toast('Une erreur est survenue', 'error', {});
         });
     }
 

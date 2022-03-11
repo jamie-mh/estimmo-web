@@ -26,7 +26,7 @@ export default class Geolocate extends React.Component<GeolocateProps, Geolocate
                 onGeolocate(position.coords as Coordinates);
                 resolve();
             }, (error) => {
-                onFail('Une erreur est survenue', {});
+                onFail('Une erreur est survenue. Veuillez vérifiez que vous acceptez la géolocalisation dans votre navigateur.', {});
                 reject(error);
             }, {
                 enableHighAccuracy: true,

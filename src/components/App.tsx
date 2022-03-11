@@ -81,6 +81,11 @@ export default class App extends React.Component<AppProps, AppState> {
                     handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }}
                     setLoading={(l): void => { this.setState({ isLoading: l }); }}
                     filter={mapFilter}
+                    toast={(
+                        message: string,
+                        type: 'info' | 'success' | 'warning' | 'error' | 'default',
+                        options: ToastOptions = {},
+                    ): void => { this.displayToast(message, type, options); }}
                 />
                 <Filter
                     filter={mapFilter}
