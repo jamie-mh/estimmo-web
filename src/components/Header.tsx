@@ -68,7 +68,7 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
 
                     <div id="search" className="md-mr2">
                         <Autocomplete
-                            placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par région, départment ou commune..."
+                            placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par région, département ou commune..."
                             suggestions={searchSuggestions}
                             onSearchUpdate={async (event): Promise<void> => this.onAutocompleteSearch(event)}
                             onSuggestionClick={(suggestion): void => { this.onSearchClick(suggestion as string); }}
