@@ -72,6 +72,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 <Header
                     isLoading={isLoading}
                     onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
+                    onHomeClick={async (): Promise<void> => { await this.parentZoomToParentCollection(0); }}
                     onAboutClick={(): void => { this.setAboutModalOpen(true); }}
                     onContactClick={(): void => { this.setContactModalOpen(true); }}
                     onSearchClick={async (event): Promise<void> => this.searchClick(event)}

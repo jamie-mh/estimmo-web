@@ -36,6 +36,12 @@
     }
 }
 
+#logo {
+    background-color: $neutral_100;
+    border: none;
+    cursor: pointer;
+}
+
 #logo img {
     display: block;
     height: $logo_height_sm;

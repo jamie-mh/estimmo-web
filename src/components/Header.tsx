@@ -10,6 +10,7 @@ import './Header.scss';
 
 interface HeaderProps {
     isLoading: boolean;
+    onHomeClick: () => void;
     onEstimateClick: () => void;
     onAboutClick: () => void;
     onContactClick: () => void;
@@ -61,9 +62,9 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                         <span className="material-icons">menu</span>
                     </button>
 
-                    <div id="logo" className="sm-mr2 md-mr3">
+                    <button type="button" onClick={(): void => { this.onHomeClick(); }} id="logo" className="sm-mr2 md-mr3">
                         <img src="img/logo.svg" alt="Estimmo" />
-                    </div>
+                    </button>
 
                     <div id="search" className="md-mr2">
                         <Autocomplete
@@ -121,6 +122,11 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                 )}
             </header>
         );
+    }
+
+    private onHomeClick(): void {
+        const { onHomeClick } = this.props;
+        onHomeClick();
     }
 
     private async onAutocompleteSearch(search: string): Promise<void> {
