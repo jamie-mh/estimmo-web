@@ -35,7 +35,7 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
         return (
             <div id="filter">
                 <button className="button" type="button" onClick={this.toggle.bind(this)}>
-                    <span className="material-icons">filter_alt</span>
+                    <span className="material-icons">tune</span>
                 </button>
 
                 { isOpen && (

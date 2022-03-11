@@ -342,6 +342,21 @@ export default class Map extends React.Component<MapProps, MapState> {
         const [min, max, median] = valueStats;
         const { filter } = this.props;
 
+        const minExpr = min > 0 ? [
+            min,
+            'rgba(0, 255, 0, .4)',
+        ] : [];
+
+        const medianExpr = median > 0 && median > min && median < max ? [
+            median,
+            'rgba(255, 127, 0, .4)',
+        ] : [];
+
+        const maxExpr = max > 0 ? [
+            max,
+            'rgba(255, 0, 0, .4)',
+        ] : [];
+
         this.map.addLayer({
             id,
             type: 'fill',
@@ -358,12 +373,9 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ],
                     -1,
                     'rgba(0, 0, 0, .1)',
-                    min,
-                    'rgba(0, 255, 0, .4)',
-                    median,
-                    'rgba(255, 127, 0, .4)',
-                    max,
-                    'rgba(255, 0, 0, .4)',
+                    ...minExpr,
+                    ...medianExpr,
+                    ...maxExpr,
                 ],
             },
         });
