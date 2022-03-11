@@ -867,7 +867,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         popupElement.innerHTML = `
             <div class="heading">
-                <span>${properties.streetNumber} ${properties.streetName}</span>
+                <span>${`${properties.streetNumber} ` || ''}${properties.streetName}</span>
                 <small>${properties.postCode}</small>
             </div>
 
