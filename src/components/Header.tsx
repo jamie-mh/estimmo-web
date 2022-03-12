@@ -141,18 +141,14 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                     subLabel = 'Région';
                 } else if (place.type === PlaceType.DEPARTMENT) {
                     subLabel = 'Département';
-                } else {
+                } else if (place.type === PlaceType.TOWN) {
                     subLabel = 'Commune';
-                }
-
-                let label = place.name;
-
-                if (place.postCode) {
-                    label += ` (${place.postCode})`;
+                } else {
+                    subLabel = 'Adresse';
                 }
 
                 return {
-                    label,
+                    label: place.name,
                     value: place.id,
                     subLabel,
                 };

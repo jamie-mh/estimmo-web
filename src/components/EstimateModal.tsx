@@ -1,8 +1,7 @@
-import { Feature, Point } from 'geojson';
 import React, { ChangeEvent, FormEvent } from 'react';
 import { debounce } from 'ts-debounce';
 
-import { AddressProperties } from '../data/addressProperties';
+import { Address } from '../data/address';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { PropertyType } from '../data/propertyType';
@@ -17,11 +16,11 @@ interface EstimateModalProps {
 }
 
 interface EstimateModalState {
-    addressSuggestions: Feature<Point, AddressProperties>[];
+    addressSuggestions: Address[];
     currentlyGeolocating: boolean;
     currentlyEstimating: boolean;
 
-    address: string;
+    addressName: string;
     type: PropertyType;
     coordinates: Coordinates | null;
     buildingSurfaceArea: number | null;
@@ -39,7 +38,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             addressSuggestions: [],
             currentlyGeolocating: false,
             currentlyEstimating: false,
-            address: '',
+            addressName: '',
 
             type: PropertyType.HOUSE,
             coordinates: null,
@@ -50,16 +49,16 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     }
 
     private updateAddressSuggestions = debounce(async (): Promise<void> => {
-        const { address } = this.state;
+        const { addressName } = this.state;
 
-        if (address === '') {
+        if (addressName === '') {
             return;
         }
 
-        const suggestions = await this.addressService.searchAddress(address);
+        const suggestions = await this.addressService.searchAddress(addressName);
 
         this.setState({
-            addressSuggestions: suggestions.features,
+            addressSuggestions: suggestions,
         });
     }, 500);
 
@@ -77,19 +76,19 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         }
 
         if (!coordinates) {
-            const { address } = this.state;
-            const addressSearch = await this.addressService.searchAddress(address, 1);
+            const { addressName } = this.state;
+            const addressSearch = await this.addressService.searchAddress(addressName, 1);
 
-            if (!addressSearch.features[0]) {
+            if (!addressSearch[0]) {
                 // TODO: show error
                 return;
             }
 
-            const feature = addressSearch.features[0];
+            const feature = addressSearch[0];
 
             coordinates = {
-                longitude: feature.geometry.coordinates[0],
-                latitude: feature.geometry.coordinates[1],
+                longitude: feature.coordinates.longitude,
+                latitude: feature.coordinates.latitude,
             };
         }
 
@@ -110,13 +109,13 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
             navigator.geolocation.getCurrentPosition((position) => {
                 this.addressService.searchPosition(position.coords.latitude, position.coords.longitude).then((suggestions) => {
-                    const suggestion = suggestions.features[0];
+                    const suggestion = suggestions[0];
                     this.setState({
                         currentlyGeolocating: false,
-                        address: suggestion.properties.label,
+                        addressName: suggestion.name,
                         coordinates: {
-                            longitude: suggestion.geometry.coordinates[0],
-                            latitude: suggestion.geometry.coordinates[1],
+                            longitude: suggestion.coordinates.longitude,
+                            latitude: suggestion.coordinates.latitude,
                         },
                     });
                     resolve();
@@ -135,38 +134,38 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
     private async onAddressChanged(event: ChangeEvent<HTMLInputElement>): Promise<void> {
         this.setState({
-            address: event.target.value,
+            addressName: event.target.value,
         });
         await this.updateAddressSuggestions();
     }
 
-    private onAddressSuggestionClick(feature: Feature<Point, AddressProperties>): void {
+    private onAddressSuggestionClick(address: Address): void {
         this.setState({
             coordinates: {
-                longitude: feature.geometry.coordinates[0],
-                latitude: feature.geometry.coordinates[1],
+                longitude: address.coordinates.longitude,
+                latitude: address.coordinates.latitude,
             },
-            address: feature.properties.label,
+            addressName: address.name,
         });
     }
 
     public render(): React.ReactElement {
         const { onClose } = this.props;
         const {
-            type, address, currentlyGeolocating, currentlyEstimating, addressSuggestions, buildingSurfaceArea, landSurfaceArea, rooms,
+            type, addressName, currentlyGeolocating, currentlyEstimating, addressSuggestions, buildingSurfaceArea, landSurfaceArea, rooms,
         } = this.state;
 
         const suggestionItems = addressSuggestions.map(
-            (feature): React.ReactElement => (
+            (address): React.ReactElement => (
                 <div
                     className="item"
                     role="button"
                     tabIndex={0}
-                    key={feature.properties.id}
-                    onClick={(): void => { this.onAddressSuggestionClick(feature); }}
-                    onKeyDown={(event): void => { if (event.key === 'Enter') { this.onAddressSuggestionClick(feature); } }}
+                    key={address.id}
+                    onClick={(): void => { this.onAddressSuggestionClick(address); }}
+                    onKeyDown={(event): void => { if (event.key === 'Enter') { this.onAddressSuggestionClick(address); } }}
                 >
-                    {feature.properties.label}
+                    {address.name}
                 </div>
             ),
         );
@@ -223,7 +222,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                     id="estimate-address"
                                     type="text"
                                     placeholder="&#xe8b6;&nbsp;&nbsp;Tapez pour rechercher"
-                                    value={address}
+                                    value={addressName}
                                     className={addressSuggestions.length > 0 ? 'has-suggestions' : ''}
                                     disabled={currentlyGeolocating}
                                     onChange={async (event): Promise<void> => this.onAddressChanged(event)}

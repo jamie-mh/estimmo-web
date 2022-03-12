@@ -1,30 +1,18 @@
-import axios from 'axios';
-import { FeatureCollection, Point } from 'geojson';
+import { Address } from '../data/address';
+import { ApiService } from './apiService';
 
-import { constants } from '../constants';
-import { AddressProperties } from '../data/addressProperties';
-
-export class AddressService {
-    public async searchAddress(address: string, limit: number = 5): Promise<FeatureCollection<Point, AddressProperties>> {
-        const response = await axios.get<FeatureCollection<Point, AddressProperties>>(`${constants.AddressApiUrl}/search`, {
-            params: {
-                q: address,
-                limit,
-                type: 'housenumber',
-            },
+export class AddressService extends ApiService {
+    public async searchAddress(name: string, limit: number = 5): Promise<Address[]> {
+        return this.makeGetRequest('/addresses', {
+            name,
+            limit,
         });
-
-        return response.data;
     }
 
-    public async searchPosition(latitude: number, longitude: number): Promise<FeatureCollection<Point, AddressProperties>> {
-        const response = await axios.get<FeatureCollection<Point, AddressProperties>>(`${constants.AddressApiUrl}/reverse`, {
-            params: {
-                lat: latitude,
-                lon: longitude,
-            },
+    public async searchPosition(latitude: number, longitude: number): Promise<Address[]> {
+        return this.makeGetRequest('/addresses', {
+            latitude,
+            longitude,
         });
-
-        return response.data;
     }
 }
