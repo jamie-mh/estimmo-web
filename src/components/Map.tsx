@@ -1328,7 +1328,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 this.setState({
                     town: {
                         id: place.id,
-                        name: place.name,
+                        name: place.shortName,
                         postCode: place.postCode || '',
                         averageValues: sections.averageValues,
                         averageValuesByYear: sections.averageValuesByYear,
