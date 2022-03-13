@@ -462,7 +462,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map.fitBounds(latLngBbox, {
             padding: {
-                top: 20,
+                top: 80,
                 right: (windowWidth >= 1000 ? 400 : 20),
                 bottom: (windowWidth < 1000 ? 250 : 20),
                 left: 20,
