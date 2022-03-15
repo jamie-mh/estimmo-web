@@ -33,8 +33,6 @@ import { formatDate } from '../utils/date.utils';
 
 mapbox.accessToken = constants.MapboxPublicToken;
 
-type FeatureBBoxes = Record<number, BBox>;
-
 interface MapProps {
     handleSelectedFeatureChange: (selectedFeatures: SelectedFeature) => void;
     setLoading: (isLoading: boolean) => void;
@@ -46,11 +44,6 @@ interface MapState extends SelectedFeature {
     regionsBounds: LngLatBoundsLike;
     departmentsBounds: LngLatBoundsLike | null;
     townsBounds: LngLatBoundsLike | null;
-
-    regionBBoxes: FeatureBBoxes | null;
-    departmentBBoxes: FeatureBBoxes | null;
-    townBBoxes: FeatureBBoxes | null;
-    sectionBBoxes: FeatureBBoxes | null;
 
     propertySalePopup: Popup | null;
     locationMarker: Marker | null;
@@ -88,11 +81,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             regionsBounds: [[-5.92, 40.88], [10.91, 52.0]],
             departmentsBounds: null,
             townsBounds: null,
-
-            regionBBoxes: null,
-            departmentBBoxes: null,
-            townBBoxes: null,
-            sectionBBoxes: null,
 
             propertySalePopup: null,
             locationMarker: null,
@@ -513,20 +501,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private extractBBoxesFromFeatures(collection: FeatureCollection): FeatureBBoxes {
-        const bboxes: Record<number, BBox> = {};
-
-        for (const feature of collection.features) {
-            const { id, bbox } = feature;
-
-            if (id && bbox) {
-                bboxes[id as number] = bbox;
-            }
-        }
-
-        return bboxes;
-    }
-
     private async loadRegions(): Promise<void> {
         if (!this.map) {
             return;
@@ -551,7 +525,6 @@ export default class Map extends React.Component<MapProps, MapState> {
                 valueStats,
                 name: 'France',
             },
-            regionBBoxes: this.extractBBoxesFromFeatures(regionsData.geojson),
         });
 
         this.addOutlineLayer('regions');
@@ -573,15 +546,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { region, regionBBoxes } = this.state;
-
-        if (regionBBoxes && feature.id) {
-            const bbox = regionBBoxes[feature.id as number];
-            this.fitToBoundingBox(bbox);
-        }
-
         this.loadingScopeBackground(async (): Promise<void> => {
             const properties = feature.properties as MapBoxProperties;
+            const { region } = this.state;
 
             this.setState({
                 region: {
@@ -649,13 +616,17 @@ export default class Map extends React.Component<MapProps, MapState> {
                     valueStats,
                 },
                 departmentsBounds: loadedDepartments.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.geojson.bbox) : null,
-                departmentBBoxes: this.extractBBoxesFromFeatures(loadedDepartments.geojson),
             });
         }
 
         this.addOutlineLayer('departments');
         this.addClickableLayer('departments');
         this.addPropertyValuesLayer('departments', valueStats);
+
+        const { bbox } = loadedDepartments.geojson;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private onDepartmentClick(event: MapMouseEvent): void {
@@ -669,16 +640,11 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { region, department, departmentBBoxes } = this.state;
+        const { region, department } = this.state;
         const properties = feature.properties as MapBoxProperties;
 
         if (department?.id === properties.id) {
             return;
-        }
-
-        if (departmentBBoxes && feature.id) {
-            const bbox = departmentBBoxes[feature.id as number];
-            this.fitToBoundingBox(bbox);
         }
 
         this.loadingScopeBackground(async (): Promise<void> => {
@@ -750,13 +716,17 @@ export default class Map extends React.Component<MapProps, MapState> {
                     valueStats,
                 },
                 townsBounds: loadedTowns.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedTowns.geojson.bbox) : null,
-                townBBoxes: this.extractBBoxesFromFeatures(loadedTowns.geojson),
             });
         }
 
         this.addOutlineLayer('towns');
         this.addClickableLayer('towns');
         this.addPropertyValuesLayer('towns', valueStats);
+
+        const { bbox } = loadedTowns.geojson;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private onTownClick(event: MapMouseEvent): void {
@@ -770,19 +740,13 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { town, townBBoxes } = this.state;
-
-        if (townBBoxes && feature.id) {
-            const bbox = townBBoxes[feature.id as number];
-            this.fitToBoundingBox(bbox);
-        }
-
-        const properties = feature.properties as MapBoxProperties;
-
         this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
+
+            const { town } = this.state;
+            const properties = feature.properties as MapBoxProperties;
 
             this.setState({
                 town: {
@@ -847,13 +811,17 @@ export default class Map extends React.Component<MapProps, MapState> {
                     averageValuesByYear: loadedSections.averageValuesByYear,
                     valueStats,
                 },
-                sectionBBoxes: this.extractBBoxesFromFeatures(loadedSections.geojson),
             });
         }
 
         this.addOutlineLayer('sections');
         this.addClickableLayer('sections');
         this.addPropertyValuesLayer('sections', valueStats);
+
+        const { bbox } = loadedSections.geojson;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private onSectionClick(event: MapMouseEvent): void {
@@ -865,13 +833,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         if (!feature) {
             return;
-        }
-
-        const { sectionBBoxes } = this.state;
-
-        if (sectionBBoxes && feature.id) {
-            const bbox = sectionBBoxes[feature.id as number];
-            this.fitToBoundingBox(bbox);
         }
 
         const properties = feature.properties as MapBoxProperties;
@@ -1119,6 +1080,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 'icon-allow-overlap': true,
             },
         });
+
+        const { bbox } = sales;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private setLayerVisibility(id: string, isVisible: boolean): boolean {
@@ -1237,10 +1203,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const boundingBox = departments.geojson.bbox;
 
-        if (boundingBox) {
-            this.fitToBoundingBox(boundingBox);
-        }
-
         await this.loadDepartments(place.id, departments);
 
         this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
@@ -1298,10 +1260,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.clearLayerAndSource('towns');
 
         const boundingBox = towns.geojson.bbox;
-
-        if (boundingBox) {
-            this.fitToBoundingBox(boundingBox);
-        }
 
         await this.loadTowns(place.id, towns);
 
@@ -1374,12 +1332,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.clearLayerAndSource('departments');
         this.clearLayerAndSource('sections');
         this.setLayerVisibility('towns', false);
-
-        const boundingBox = sections.geojson.bbox;
-
-        if (boundingBox) {
-            this.fitToBoundingBox(boundingBox);
-        }
 
         await this.loadSections(place.id, sections);
 
