@@ -1087,7 +1087,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         return false;
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async zoomToParentCollection(level: number): Promise<void> {
         if (!this.map) {
             return;
@@ -1378,7 +1377,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.setState({ locationMarker: marker });
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async moveToPlace(place: Place): Promise<void> {
         if (!this.map) {
             return;
@@ -1416,7 +1414,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async getEstimate(request: EstimateRequest): Promise<void> {
         if (!this.map) {
             return;
@@ -1481,7 +1478,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         setLoading(false);
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async onGeolocate(coords: Coordinates): Promise<void> {
         if (!this.map) {
             return;
