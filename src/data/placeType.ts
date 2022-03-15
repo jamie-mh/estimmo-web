@@ -3,4 +3,5 @@ export enum PlaceType {
     DEPARTMENT = 2,
     TOWN = 3,
     ADDRESS = 4,
+    SAID_PLACE = 5,
 }

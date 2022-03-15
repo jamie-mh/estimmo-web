@@ -15,4 +15,8 @@ export class AddressService extends ApiService {
             longitude,
         });
     }
+
+    public async getAddress(id: string): Promise<Address> {
+        return this.makeGetRequest(`/addresses/${id}`);
+    }
 }

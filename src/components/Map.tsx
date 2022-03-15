@@ -3,7 +3,7 @@ import {
     BBox, FeatureCollection, Geometry, Point,
 } from 'geojson';
 import mapbox, {
-    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup,
+    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup, Marker,
 } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -26,6 +26,7 @@ import { MapFilter } from '../data/mapFilter';
 import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PropertyType } from '../data/propertyType';
+import { AddressService } from '../services/addressService';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
@@ -45,6 +46,7 @@ interface MapState extends SelectedFeature {
     departmentsBounds: LngLatBoundsLike | null;
     townsBounds: LngLatBoundsLike | null;
     propertySalePopup: Popup | null;
+    locationMarker: Marker | null;
     hoveredFeatureIds: {
         [sourceId: string]: number | null;
     };
@@ -64,6 +66,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     private readonly cadastreService: CadastreService;
     private readonly placeService: PlaceService;
     private readonly estimateService: EstimateService;
+    private readonly addressService: AddressService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -78,6 +81,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             departmentsBounds: null,
             townsBounds: null,
             propertySalePopup: null,
+            locationMarker: null,
             hoveredFeatureIds: {},
         };
 
@@ -85,6 +89,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.cadastreService = new CadastreService();
         this.placeService = new PlaceService();
         this.estimateService = new EstimateService();
+        this.addressService = new AddressService();
     }
 
     public componentDidMount(): void {
@@ -159,6 +164,16 @@ export default class Map extends React.Component<MapProps, MapState> {
             town: null,
             section: null,
         });
+
+        this.clearLocationMarker();
+    }
+
+    private clearLocationMarker(): void {
+        const { locationMarker } = this.state;
+
+        if (locationMarker) {
+            locationMarker.remove();
+        }
     }
 
     public componentDidUpdate(prevProps: MapProps): void {
@@ -1351,6 +1366,30 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
+    private async loadAddressPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.ADDRESS) {
+            return;
+        }
+
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+        const town = hierarchy.parent;
+
+        if (!town) {
+            return;
+        }
+
+        await this.loadTownPlace(town);
+        const address = await this.addressService.getAddress(place.id);
+
+        this.clearLocationMarker();
+
+        const marker = new mapbox.Marker({ color: '#32a0ff' })
+            .setLngLat([address.coordinates.longitude, address.coordinates.latitude])
+            .addTo(this.map);
+
+        this.setState({ locationMarker: marker });
+    }
+
     // eslint-disable-next-line react/no-unused-class-component-methods
     public async moveToPlace(place: Place): Promise<void> {
         if (!this.map) {
@@ -1361,18 +1400,22 @@ export default class Map extends React.Component<MapProps, MapState> {
         setLoading(true);
 
         switch (place.type) {
-        case PlaceType.REGION: {
+        case PlaceType.REGION:
             await this.loadRegionPlace(place);
             break;
-        }
-        case PlaceType.DEPARTMENT: {
+
+        case PlaceType.DEPARTMENT:
             await this.loadDepartmentPlace(place);
             break;
-        }
-        case PlaceType.TOWN: {
+
+        case PlaceType.TOWN:
             await this.loadTownPlace(place);
             break;
-        }
+
+        case PlaceType.ADDRESS:
+            await this.loadAddressPlace(place);
+            break;
+
         default:
             break;
         }
@@ -1437,11 +1480,15 @@ export default class Map extends React.Component<MapProps, MapState> {
             </div>
         `);
 
-        new mapbox.Marker({ color: '#32a0ff' })
+        this.clearLocationMarker();
+
+        const marker = new mapbox.Marker({ color: '#32a0ff' })
             .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
             .setPopup(popup)
             .addTo(this.map)
             .togglePopup();
+
+        this.setState({ locationMarker: marker });
 
         setLoading(false);
     }
@@ -1463,9 +1510,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         await this.moveToPlace(place);
 
-        new mapbox.Marker({ color: '#32a0ff' })
+        const marker = new mapbox.Marker({ color: '#32a0ff' })
             .setLngLat([coords.longitude, coords.latitude])
             .addTo(this.map);
+
+        this.setState({ locationMarker: marker });
 
         setLoading(false);
     }
