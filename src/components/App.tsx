@@ -11,7 +11,7 @@ import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { SelectedFeature } from '../data/featureProperties';
 import { MapFilter } from '../data/mapFilter';
-import { PlaceProperties } from '../data/placeProperties';
+import { Place } from '../data/place';
 import { PropertyType } from '../data/propertyType';
 import AboutModal from './AboutModal';
 import ContactModal from './ContactModal';
@@ -178,7 +178,7 @@ export default class App extends React.Component<AppProps, AppState> {
         await this.mapRef.current?.zoomToParentCollection(level);
     }
 
-    private async searchClick(place: PlaceProperties): Promise<void> {
+    private async searchClick(place: Place): Promise<void> {
         await this.mapRef.current?.moveToPlace(place);
     }
 

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { AutocompleteSuggestion } from '../data/autocompleteSuggestion';
-import { PlaceProperties } from '../data/placeProperties';
+import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PlaceService } from '../services/placeService';
 import Autocomplete from './Autocomplete';
@@ -14,13 +14,13 @@ interface HeaderProps {
     onEstimateClick: () => void;
     onAboutClick: () => void;
     onContactClick: () => void;
-    onSearchClick: (place: PlaceProperties) => void;
+    onSearchClick: (place: Place) => void;
 }
 
 interface HeaderState {
     isNavOpen: boolean;
     searchSuggestions: AutocompleteSuggestion[];
-    places: PlaceProperties[];
+    places: Place[];
 }
 
 export default class Header extends React.Component<HeaderProps, HeaderState> {

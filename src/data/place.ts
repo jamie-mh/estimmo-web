@@ -1,10 +1,10 @@
 import { PlaceType } from './placeType';
 
-export interface PlaceProperties {
+export interface Place {
     type: PlaceType;
     id: string;
     name: string;
     shortName: string;
     postCode: string | null;
-    parent: PlaceProperties | null;
+    parent: Place | null;
 }

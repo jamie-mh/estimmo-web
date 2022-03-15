@@ -23,7 +23,7 @@ import {
 } from '../data/featureProperties';
 import { FeaturesData } from '../data/featuresData';
 import { MapFilter } from '../data/mapFilter';
-import { PlaceProperties } from '../data/placeProperties';
+import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PropertyType } from '../data/propertyType';
 import { CadastreService } from '../services/cadastreService';
@@ -1162,7 +1162,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<PlaceProperties | null> {
+    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<Place | null> {
         const places = await this.placeService.getPlacesAtCoordinates(coordinates);
 
         if (places.length === 0) {
@@ -1175,7 +1175,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     // eslint-disable-next-line react/no-unused-class-component-methods
-    public async moveToPlace(place: PlaceProperties): Promise<void> {
+    public async moveToPlace(place: Place): Promise<void> {
         if (!this.map) {
             return;
         }
