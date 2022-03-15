@@ -1174,169 +1174,203 @@ export default class Map extends React.Component<MapProps, MapState> {
         return places[0];
     }
 
+    private async loadRegionPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.REGION) {
+            return;
+        }
+
+        const { filter } = this.props;
+        const departments = await this.cadastreService.getDepartments(place.id, filter.year);
+
+        this.setLayerVisibility('regions', false);
+        this.clearLayerAndSource('sections');
+        this.clearLayerAndSource('towns');
+
+        const boundingBox = departments.geojson.bbox;
+
+        if (boundingBox) {
+            this.fitToBoundingBox(boundingBox);
+        }
+
+        await this.loadDepartments(place.id, departments);
+
+        this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
+
+        const valueStats = this.getMinMaxMedianPropertyValues(departments.geojson, filter.type);
+
+        this.setState({
+            region: {
+                id: place.id,
+                name: place.name,
+                averageValues: departments.averageValues,
+                averageValuesByYear: departments.averageValuesByYear,
+                valueStats,
+            },
+            department: null,
+            town: null,
+            section: null,
+            departmentsBounds: boundingBox ? this.boundingBoxToLatLngBounds(boundingBox) : null,
+        });
+    }
+
+    private async loadDepartmentPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.DEPARTMENT) {
+            return;
+        }
+
+        const { filter } = this.props;
+        const towns = await this.cadastreService.getTowns(place.id, filter.year);
+
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
+        if (hierarchy.parent?.id) {
+            const departments = await this.cadastreService.getDepartments(hierarchy.parent.id, filter.year);
+
+            this.setState({
+                region: {
+                    id: hierarchy.parent.id,
+                    name: hierarchy.parent.name,
+                    averageValues: null,
+                    averageValuesByYear: null,
+                    valueStats: null,
+                },
+                department: null,
+                town: null,
+                section: null,
+                departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
+            });
+
+            await this.loadDepartments(hierarchy.parent.id, departments);
+        }
+
+        this.clearLayerAndSource('regions');
+        this.setLayerVisibility('departments', false);
+        this.clearLayerAndSource('sections');
+        this.clearLayerAndSource('towns');
+
+        const boundingBox = towns.geojson.bbox;
+
+        if (boundingBox) {
+            this.fitToBoundingBox(boundingBox);
+        }
+
+        await this.loadTowns(place.id, towns);
+
+        this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
+
+        const valueStats = this.getMinMaxMedianPropertyValues(towns.geojson, filter.type);
+
+        this.setState({
+            department: {
+                id: place.id,
+                name: place.name,
+                averageValues: towns.averageValues,
+                averageValuesByYear: towns.averageValuesByYear,
+                valueStats,
+            },
+            town: null,
+            section: null,
+            townsBounds: boundingBox ? this.boundingBoxToLatLngBounds(boundingBox) : null,
+        });
+    }
+
+    private async loadTownPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.TOWN) {
+            return;
+        }
+
+        const { filter } = this.props;
+        const sections = await this.cadastreService.getSections(place.id, filter.year);
+
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
+        if (hierarchy.parent?.parent?.id) {
+            const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id, filter.year);
+
+            this.setState({
+                region: {
+                    id: hierarchy.parent.parent.id,
+                    name: hierarchy.parent.parent.name,
+                    averageValues: null,
+                    averageValuesByYear: null,
+                    valueStats: null,
+                },
+                department: null,
+                town: null,
+                section: null,
+                departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
+            });
+        }
+
+        if (hierarchy.parent?.id) {
+            const towns = await this.cadastreService.getTowns(hierarchy.parent.id, filter.year);
+
+            this.setState({
+                department: {
+                    id: hierarchy.parent.id,
+                    name: hierarchy.parent.name,
+                    averageValues: null,
+                    averageValuesByYear: null,
+                    valueStats: null,
+                },
+                town: null,
+                section: null,
+                townsBounds: towns.geojson.bbox ? this.boundingBoxToLatLngBounds(towns.geojson.bbox) : null,
+            });
+
+            await this.loadTowns(hierarchy.parent.id, towns);
+        }
+
+        this.clearLayerAndSource('regions');
+        this.clearLayerAndSource('departments');
+        this.clearLayerAndSource('sections');
+        this.setLayerVisibility('towns', false);
+
+        const boundingBox = sections.geojson.bbox;
+
+        if (boundingBox) {
+            this.fitToBoundingBox(boundingBox);
+        }
+
+        await this.loadSections(place.id, sections);
+
+        this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
+
+        const valueStats = this.getMinMaxMedianPropertyValues(sections.geojson, filter.type);
+
+        this.setState({
+            town: {
+                id: place.id,
+                name: place.shortName,
+                postCode: place.postCode || '',
+                averageValues: sections.averageValues,
+                averageValuesByYear: sections.averageValuesByYear,
+                valueStats,
+            },
+            section: null,
+        });
+    }
+
     // eslint-disable-next-line react/no-unused-class-component-methods
     public async moveToPlace(place: Place): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const { setLoading, filter } = this.props;
+        const { setLoading } = this.props;
         setLoading(true);
 
         switch (place.type) {
         case PlaceType.REGION: {
-            const departments = await this.cadastreService.getDepartments(place.id, filter.year);
-
-            if (departments.geojson.bbox) {
-                this.setLayerVisibility('regions', false);
-                this.clearLayerAndSource('sections');
-                this.clearLayerAndSource('towns');
-
-                this.fitToBoundingBox(departments.geojson.bbox);
-                await this.loadDepartments(place.id, departments);
-
-                this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
-
-                const valueStats = this.getMinMaxMedianPropertyValues(departments.geojson, filter.type);
-
-                this.setState({
-                    region: {
-                        id: place.id,
-                        name: place.name,
-                        averageValues: departments.averageValues,
-                        averageValuesByYear: departments.averageValuesByYear,
-                        valueStats,
-                    },
-                    department: null,
-                    town: null,
-                    section: null,
-                    departmentsBounds: this.boundingBoxToLatLngBounds(departments.geojson.bbox),
-                });
-            }
+            await this.loadRegionPlace(place);
             break;
         }
         case PlaceType.DEPARTMENT: {
-            const towns = await this.cadastreService.getTowns(place.id, filter.year);
-
-            if (towns.geojson.bbox) {
-                const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-
-                if (hierarchy.parent?.id) {
-                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.id, filter.year);
-
-                    this.setState({
-                        region: {
-                            id: hierarchy.parent.id,
-                            name: hierarchy.parent.name,
-                            averageValues: null,
-                            averageValuesByYear: null,
-                            valueStats: null,
-                        },
-                        department: null,
-                        town: null,
-                        section: null,
-                        departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
-                    });
-
-                    await this.loadDepartments(hierarchy.parent.id, departments);
-                }
-
-                this.clearLayerAndSource('regions');
-                this.setLayerVisibility('departments', false);
-                this.clearLayerAndSource('sections');
-                this.clearLayerAndSource('towns');
-
-                this.fitToBoundingBox(towns.geojson.bbox);
-
-                await this.loadTowns(place.id, towns);
-
-                this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
-
-                const valueStats = this.getMinMaxMedianPropertyValues(towns.geojson, filter.type);
-
-                this.setState({
-                    department: {
-                        id: place.id,
-                        name: place.name,
-                        averageValues: towns.averageValues,
-                        averageValuesByYear: towns.averageValuesByYear,
-                        valueStats,
-                    },
-                    town: null,
-                    section: null,
-                    townsBounds: this.boundingBoxToLatLngBounds(towns.geojson.bbox),
-                });
-            }
+            await this.loadDepartmentPlace(place);
             break;
         }
         case PlaceType.TOWN: {
-            const sections = await this.cadastreService.getSections(place.id, filter.year);
-
-            if (sections.geojson.bbox) {
-                const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-
-                if (hierarchy.parent?.parent?.id) {
-                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id, filter.year);
-
-                    this.setState({
-                        region: {
-                            id: hierarchy.parent.parent.id,
-                            name: hierarchy.parent.parent.name,
-                            averageValues: null,
-                            averageValuesByYear: null,
-                            valueStats: null,
-                        },
-                        department: null,
-                        town: null,
-                        section: null,
-                        departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
-                    });
-                }
-
-                if (hierarchy.parent?.id) {
-                    const towns = await this.cadastreService.getTowns(hierarchy.parent.id, filter.year);
-
-                    this.setState({
-                        department: {
-                            id: hierarchy.parent.id,
-                            name: hierarchy.parent.name,
-                            averageValues: null,
-                            averageValuesByYear: null,
-                            valueStats: null,
-                        },
-                        town: null,
-                        section: null,
-                        townsBounds: towns.geojson.bbox ? this.boundingBoxToLatLngBounds(towns.geojson.bbox) : null,
-                    });
-
-                    await this.loadTowns(hierarchy.parent.id, towns);
-                }
-
-                this.clearLayerAndSource('regions');
-                this.clearLayerAndSource('departments');
-                this.clearLayerAndSource('sections');
-                this.setLayerVisibility('towns', false);
-
-                this.fitToBoundingBox(sections.geojson.bbox);
-
-                await this.loadSections(place.id, sections);
-
-                this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
-
-                const valueStats = this.getMinMaxMedianPropertyValues(sections.geojson, filter.type);
-
-                this.setState({
-                    town: {
-                        id: place.id,
-                        name: place.shortName,
-                        postCode: place.postCode || '',
-                        averageValues: sections.averageValues,
-                        averageValuesByYear: sections.averageValuesByYear,
-                        valueStats,
-                    },
-                    section: null,
-                });
-            }
+            await this.loadTownPlace(place);
             break;
         }
         default:
