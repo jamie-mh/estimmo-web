@@ -137,14 +137,13 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
             searchSuggestions: places.map((place) => {
                 let subLabel;
 
-                if (place.type === PlaceType.REGION) {
-                    subLabel = 'Région';
-                } else if (place.type === PlaceType.DEPARTMENT) {
-                    subLabel = 'Département';
-                } else if (place.type === PlaceType.TOWN) {
-                    subLabel = 'Commune';
-                } else {
-                    subLabel = 'Adresse';
+                switch (place.type) {
+                case PlaceType.REGION: subLabel = 'Région'; break;
+                case PlaceType.DEPARTMENT: subLabel = 'Département'; break;
+                case PlaceType.TOWN: subLabel = 'Commune'; break;
+                case PlaceType.ADDRESS: subLabel = 'Adresse'; break;
+                case PlaceType.SAID_PLACE: subLabel = 'Lieu dit'; break;
+                default: break;
                 }
 
                 return {
