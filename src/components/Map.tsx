@@ -204,11 +204,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private loadingScopeBackground(action: () => Promise<void>): void {
-        (async (): Promise<void> => {
-            await this.loadingScope(async (): Promise<void> => {
-                await action();
-            });
-        })().catch(this.handleGenericError.bind(this));
+        this.loadingScope(action).catch(this.handleGenericError.bind(this));
     }
 
     private registerLayerEvents(): void {
