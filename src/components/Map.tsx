@@ -147,12 +147,9 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             event.target.resize();
 
-            (async (): Promise<void> => {
-                const { setLoading } = this.props;
-                setLoading(true);
+            this.loadingScopeBackground(async (): Promise<void> => {
                 await this.loadRegions();
-                setLoading(false);
-            })().catch(this.handleGenericError.bind(this));
+            });
         });
     }
 
@@ -189,13 +186,12 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private handleGenericError(): void {
-        const { toast, setLoading } = this.props;
+        const { toast } = this.props;
         toast('Une erreur est survenue', 'error', {});
-        setLoading(false);
     }
 
     public componentDidUpdate(prevProps: MapProps): void {
-        const { filter, setLoading } = this.props;
+        const { filter } = this.props;
 
         if (filter === prevProps.filter) {
             return;
@@ -203,10 +199,27 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.reset();
 
-        (async (): Promise<void> => {
-            setLoading(true);
+        this.loadingScopeBackground(async (): Promise<void> => {
             await this.loadRegions();
+        });
+    }
+
+    private async loadingScope(action: () => Promise<void>): Promise<void> {
+        const { setLoading } = this.props;
+        setLoading(true);
+
+        try {
+            await action();
+        } finally {
             setLoading(false);
+        }
+    }
+
+    private loadingScopeBackground(action: () => Promise<void>): void {
+        (async (): Promise<void> => {
+            await this.loadingScope(async (): Promise<void> => {
+                await action();
+            });
         })().catch(this.handleGenericError.bind(this));
     }
 
@@ -567,9 +580,9 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.fitToBoundingBox(bbox);
         }
 
-        const properties = feature.properties as MapBoxProperties;
+        this.loadingScopeBackground(async (): Promise<void> => {
+            const properties = feature.properties as MapBoxProperties;
 
-        (async (): Promise<void> => {
             this.setState({
                 region: {
                     ...region,
@@ -586,10 +599,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
             this.map?.setFilter('regions-outline', ['!=', 'id', properties.id]);
 
-            const { setLoading } = this.props;
-            setLoading(true);
             await this.loadDepartments(properties.id);
-            setLoading(false);
 
             this.setLayerVisibility('regions', false);
             this.clearSalesLayerAndSource();
@@ -598,7 +608,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(this.handleGenericError.bind(this));
+        });
     }
 
     private async loadDepartments(regionId: string, departments: FeaturesData<DepartmentProperties> | null = null): Promise<void> {
@@ -671,7 +681,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.fitToBoundingBox(bbox);
         }
 
-        (async (): Promise<void> => {
+        this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
@@ -691,10 +701,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
             this.map.setFilter('departments-outline', ['!=', 'id', properties.id]);
 
-            const { setLoading } = this.props;
-            setLoading(true);
             await this.loadTowns(properties.id);
-            setLoading(false);
 
             this.setLayerVisibility('departments', false);
             this.clearSalesLayerAndSource();
@@ -702,7 +709,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(this.handleGenericError.bind(this));
+        });
     }
 
     private async loadTowns(departmentId: string, towns: FeaturesData<TownProperties> | null = null): Promise<void> {
@@ -772,7 +779,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const properties = feature.properties as MapBoxProperties;
 
-        (async (): Promise<void> => {
+        this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
@@ -792,17 +799,14 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
             this.map.setFilter('towns-outline', ['!=', 'id', properties.id]);
 
-            const { setLoading } = this.props;
-            setLoading(true);
             await this.loadSections(properties.id);
-            setLoading(false);
 
             this.setLayerVisibility('towns', false);
             this.clearSalesLayerAndSource();
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(this.handleGenericError.bind(this));
+        });
     }
 
     private async loadSections(townId: string, sections: FeaturesData<SectionProperties> | null = null): Promise<void> {
@@ -887,15 +891,11 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.clearSalesLayerAndSource();
 
-        (async (): Promise<void> => {
-            const { setLoading } = this.props;
-            setLoading(true);
+        this.loadingScopeBackground(async (): Promise<void> => {
             await this.loadSales(properties.id);
-            setLoading(false);
-
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(this.handleGenericError.bind(this));
+        });
     }
 
     private displaySalePopup(features: MapboxGeoJSONFeature[], featureIndex: number = 0): void {
@@ -1429,33 +1429,28 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { setLoading } = this.props;
-        setLoading(true);
+        await this.loadingScope(async (): Promise<void> => {
+            switch (place.type) {
+            case PlaceType.REGION:
+                await this.loadRegionPlace(place);
+                break;
 
-        switch (place.type) {
-        case PlaceType.REGION:
-            await this.loadRegionPlace(place);
-            break;
+            case PlaceType.DEPARTMENT:
+                await this.loadDepartmentPlace(place);
+                break;
 
-        case PlaceType.DEPARTMENT:
-            await this.loadDepartmentPlace(place);
-            break;
+            case PlaceType.TOWN:
+                await this.loadTownPlace(place);
+                break;
 
-        case PlaceType.TOWN:
-            await this.loadTownPlace(place);
-            break;
+            case PlaceType.ADDRESS:
+                await this.loadAddressPlace(place);
+                break;
 
-        case PlaceType.ADDRESS:
-            await this.loadAddressPlace(place);
-            break;
+            default:
+                break;
+            }
 
-        default:
-            break;
-        }
-
-        setLoading(false);
-
-        setTimeout(() => {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
@@ -1466,63 +1461,64 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { setLoading } = this.props;
-        setLoading(true);
+        await this.loadingScope(async (): Promise<void> => {
+            if (!this.map) {
+                return;
+            }
 
-        const place = await this.getPlaceFromCoordinates(request.coordinates);
+            const place = await this.getPlaceFromCoordinates(request.coordinates);
 
-        if (!place) {
-            return;
-        }
+            if (!place) {
+                return;
+            }
 
-        await this.moveToPlace(place);
+            await this.moveToPlace(place);
 
-        const result = await this.estimateService.getEstimate(request);
+            const result = await this.estimateService.getEstimate(request);
 
-        const popup = new mapbox.Popup({
-            offset: 30,
-            closeButton: false,
-            maxWidth: 'none',
-        }).setHTML(`
-            <div class="sale-popup">
-                <div class="heading">Votre estimation</div>
+            const popup = new mapbox.Popup({
+                offset: 30,
+                closeButton: false,
+                maxWidth: 'none',
+            }).setHTML(`
+                <div class="sale-popup">
+                    <div class="heading">Votre estimation</div>
 
-                <div class="content">
-                    <div class="property-values">
-                        <div class="item">
-                            <span class="material-icons">chair</span>
-                            ${request.rooms} pièce(s)
+                    <div class="content">
+                        <div class="property-values">
+                            <div class="item">
+                                <span class="material-icons">chair</span>
+                                ${request.rooms} pièce(s)
+                            </div>
+
+                            <div class="item">
+                                <span class="material-icons">square_foot</span>
+                                <div>${request.buildingSurfaceArea} m<sup>2</sup></div>
+                            </div>
+
+                            <div class="item">
+                                <span class="material-icons">park</span>
+                                <div>${request.landSurfaceArea} m<sup>2</sup></div>
+                            </div>
                         </div>
 
-                        <div class="item">
-                            <span class="material-icons">square_foot</span>
-                            <div>${request.buildingSurfaceArea} m<sup>2</sup></div>
+                        <div class="sale-values">
+                            ${this.numberFormat.format(result.value)} €
                         </div>
-
-                        <div class="item">
-                            <span class="material-icons">park</span>
-                            <div>${request.landSurfaceArea} m<sup>2</sup></div>
-                        </div>
-                    </div>
-
-                    <div class="sale-values">
-                        ${this.numberFormat.format(result.value)} €
                     </div>
                 </div>
-            </div>
-        `);
+            `);
 
-        this.clearLocationMarker();
+            this.clearLocationMarker();
 
-        const marker = new mapbox.Marker({ color: '#32a0ff' })
-            .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
-            .setPopup(popup)
-            .addTo(this.map)
-            .togglePopup();
+            const marker = new mapbox.Marker({ color: '#32a0ff' })
+                .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
+                .setPopup(popup)
+                .addTo(this.map)
+                .togglePopup();
 
-        this.setState({ locationMarker: marker });
-
-        setLoading(false);
+            this.setState({ locationMarker: marker });
+        });
     }
 
     public async onGeolocate(coords: Coordinates): Promise<void> {
@@ -1530,23 +1526,24 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { setLoading } = this.props;
-        setLoading(true);
+        await this.loadingScope(async (): Promise<void> => {
+            if (!this.map) {
+                return;
+            }
 
-        const place = await this.getPlaceFromCoordinates(coords);
+            const place = await this.getPlaceFromCoordinates(coords);
 
-        if (!place) {
-            return;
-        }
+            if (!place) {
+                return;
+            }
 
-        await this.moveToPlace(place);
+            await this.moveToPlace(place);
 
-        const marker = new mapbox.Marker({ color: '#32a0ff' })
-            .setLngLat([coords.longitude, coords.latitude])
-            .addTo(this.map);
+            const marker = new mapbox.Marker({ color: '#32a0ff' })
+                .setLngLat([coords.longitude, coords.latitude])
+                .addTo(this.map);
 
-        this.setState({ locationMarker: marker });
-
-        setLoading(false);
+            this.setState({ locationMarker: marker });
+        });
     }
 }
