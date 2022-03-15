@@ -137,10 +137,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 setLoading(true);
                 await this.loadRegions();
                 setLoading(false);
-            })().catch(() => {
-                const { toast } = this.props;
-                toast('Une erreur est survenue', 'error', {});
-            });
+            })().catch(this.handleGenericError.bind(this));
         });
     }
 
@@ -176,6 +173,12 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
     }
 
+    private handleGenericError(): void {
+        const { toast, setLoading } = this.props;
+        toast('Une erreur est survenue', 'error', {});
+        setLoading(false);
+    }
+
     public componentDidUpdate(prevProps: MapProps): void {
         const { filter, setLoading } = this.props;
 
@@ -189,10 +192,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             setLoading(true);
             await this.loadRegions();
             setLoading(false);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
-        });
+        })().catch(this.handleGenericError.bind(this));
     }
 
     private registerLayerEvents(): void {
@@ -565,10 +565,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
-        });
+        })().catch(this.handleGenericError.bind(this));
     }
 
     private async loadDepartments(regionId: string, departments: FeaturesData<DepartmentProperties> | null = null): Promise<void> {
@@ -670,10 +667,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
-        });
+        })().catch(this.handleGenericError.bind(this));
     }
 
     private async loadTowns(departmentId: string, towns: FeaturesData<TownProperties> | null = null): Promise<void> {
@@ -768,10 +762,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
-        });
+        })().catch(this.handleGenericError.bind(this));
     }
 
     private async loadSections(townId: string, sections: FeaturesData<SectionProperties> | null = null): Promise<void> {
@@ -857,10 +848,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
-        });
+        })().catch(this.handleGenericError.bind(this));
     }
 
     private displaySalePopup(features: MapboxGeoJSONFeature[], featureIndex: number = 0): void {
