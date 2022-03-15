@@ -147,7 +147,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         const { regionsBounds } = this.state;
-        this.map.fitBounds(regionsBounds);
+        this.fitToLatLngBounds(regionsBounds);
 
         this.clearLayerAndSource('property-sales');
         this.clearLayerAndSource('sections');
@@ -483,15 +483,14 @@ export default class Map extends React.Component<MapProps, MapState> {
         ];
     }
 
-    private fitToBoundingBox(boundingBox: BBox): void {
+    private fitToLatLngBounds(latLngBounds: LngLatBoundsLike): void {
         if (!this.map) {
             return;
         }
 
-        const latLngBbox = this.boundingBoxToLatLngBounds(boundingBox);
         const windowWidth = window.innerWidth;
 
-        this.map.fitBounds(latLngBbox, {
+        this.map.fitBounds(latLngBounds, {
             padding: {
                 top: 80,
                 right: (windowWidth >= 1000 ? 400 : 20),
@@ -499,6 +498,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 left: 20,
             },
         });
+    }
+
+    private fitToBoundingBox(boundingBox: BBox): void {
+        const latLngBounds = this.boundingBoxToLatLngBounds(boundingBox);
+        this.fitToLatLngBounds(latLngBounds);
     }
 
     private async loadRegions(): Promise<void> {
@@ -1136,7 +1140,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 await this.loadRegions();
             }
 
-            this.map.fitBounds(regionsBounds);
+            this.fitToLatLngBounds(regionsBounds);
         } else if (level === 1 && region?.id) {
             this.setState({
                 department: null,
@@ -1152,7 +1156,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
 
             if (departmentsBounds) {
-                this.map.fitBounds(departmentsBounds);
+                this.fitToLatLngBounds(departmentsBounds);
             }
         } else if (level === 2 && department?.id) {
             this.setState({
@@ -1168,7 +1172,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
 
             if (townsBounds) {
-                this.map.fitBounds(townsBounds);
+                this.fitToLatLngBounds(townsBounds);
             }
         }
 
