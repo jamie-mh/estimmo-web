@@ -1,6 +1,6 @@
 import { Coordinates } from './coordinates';
 
-export interface Address {
+export interface AddressLike {
     id: string;
     name: string;
     postCode: string;

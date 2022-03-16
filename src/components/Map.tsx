@@ -10,6 +10,7 @@ import './Map.scss';
 import { ToastOptions } from 'react-toastify';
 
 import { constants } from '../constants';
+import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import {
@@ -29,6 +30,7 @@ import { AddressService } from '../services/addressService';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
+import { SaidPlaceService } from '../services/saidPlaceService';
 import { formatDate } from '../utils/date.utils';
 
 mapbox.accessToken = constants.MapboxPublicToken;
@@ -68,6 +70,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     private readonly placeService: PlaceService;
     private readonly estimateService: EstimateService;
     private readonly addressService: AddressService;
+    private readonly saidPlaceService: SaidPlaceService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -93,6 +96,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.placeService = new PlaceService();
         this.estimateService = new EstimateService();
         this.addressService = new AddressService();
+        this.saidPlaceService = new SaidPlaceService();
     }
 
     public componentDidMount(): void {
@@ -1352,8 +1356,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadAddressPlace(place: Place): Promise<void> {
-        if (!this.map || place.type !== PlaceType.ADDRESS) {
+    private async loadAddressLikePlace(place: Place): Promise<void> {
+        if (!this.map || (place.type !== PlaceType.ADDRESS && place.type !== PlaceType.SAID_PLACE)) {
             return;
         }
 
@@ -1365,12 +1369,18 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         await this.loadTownPlace(town);
-        const address = await this.addressService.getAddress(place.id);
+        let addressLike: AddressLike;
+
+        if (place.type === PlaceType.ADDRESS) {
+            addressLike = await this.addressService.getAddress(place.id);
+        } else {
+            addressLike = await this.saidPlaceService.getSaidPlace(place.id);
+        }
 
         this.clearLocationMarker();
 
         const marker = new mapbox.Marker({ color: '#32a0ff' })
-            .setLngLat([address.coordinates.longitude, address.coordinates.latitude])
+            .setLngLat([addressLike.coordinates.longitude, addressLike.coordinates.latitude])
             .addTo(this.map);
 
         this.setState({ locationMarker: marker });
@@ -1396,7 +1406,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                 break;
 
             case PlaceType.ADDRESS:
-                await this.loadAddressPlace(place);
+            case PlaceType.SAID_PLACE:
+                await this.loadAddressLikePlace(place);
                 break;
 
             default:
