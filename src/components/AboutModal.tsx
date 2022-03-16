@@ -24,13 +24,14 @@ export default class AboutModal extends React.Component<AboutModalProps, AboutMo
             <Modal title="À Propos" onClose={onClose}>
                 <img src="img/logo.svg" alt="Estimmo" className="mb" />
                 <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam scelerisque leo metus,
-                    ac ullamcorper arcu efficitur sit amet. Nullam vehicula nunc est, ac cursus mi tempus et.
+                    Nous sommes actuellement 4 étudiants en dernière année d&apos;école d&apos;ingénieurs à l&apos;ISEN Brest.
+                    Nous avons pour projet de réaliser un site Web ainsi qu&apos;une application mobile qui nous
+                    permet d&apos;identifier facilement le coût de l&apos;immobilier à un endroit donné.
                 </p>
+
                 <p>
-                    Sed vel sollicitudin sem. Aenean vulputate, lorem eu condimentum placerat, libero nulla
-                    ornare arcu, at porttitor leo nisl at est. Etiam vitae ipsum nec arcu tincidunt auctor a
-                    eget dolor. Suspendisse vitae ante pulvinar enim tempor pellentesque vitae a odio.
+                    Notre équipe est composée de Jamie HODGSON qui est le responsable API, Nathan HODGSON responsable
+                    Web, Paul SERRAS et Alexis GILLET qui sont les responsables de l&apos;application mobile.
                 </p>
             </Modal>
         );

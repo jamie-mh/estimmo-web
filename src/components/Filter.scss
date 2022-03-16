@@ -4,7 +4,8 @@
     position: absolute;
     top: $header_height_sm + 10px;
     left: 10px;
-    
+    z-index: 101;
+
     .button {
         height: 50px;
         width: 50px;
