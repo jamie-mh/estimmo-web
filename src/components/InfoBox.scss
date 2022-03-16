@@ -10,7 +10,7 @@
     box-shadow: 0 8px 8px 4px rgba(0, 0, 0, .1);
     border-radius: 8px;
     padding: 20px;
-    z-index: 150;
+    z-index: 98;
 
     .heading {
         display: flex;
@@ -22,7 +22,7 @@
                 font-size: 24px;
                 line-height: 28px;
                 margin-bottom: 4px;
-        
+
                 small {
                     font-size: 14px;
                     vertical-align: middle;
@@ -30,7 +30,7 @@
                     margin-left: 8px;
                 }
             }
-        
+
             .breadcrumbs {
                 font-size: 14px;
             }
@@ -96,12 +96,12 @@
                 .name {
                     font-size: 36px;
                     line-height: 42px;
-        
+
                     small {
                         font-size: 22px;
                     }
                 }
-        
+
                 .breadcrumbs {
                     font-size: 16px;
                 }
@@ -110,14 +110,14 @@
             .chart-button {
                 width: 48px;
                 height: 48px;
-    
+
                 span {
                     font-size: 24px;
                     line-height: 38px;
                 }
             }
         }
-        
+
 
         .value {
             font-size: 24px;

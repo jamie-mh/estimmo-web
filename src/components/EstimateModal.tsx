@@ -1,7 +1,7 @@
 import React, { ChangeEvent, FormEvent } from 'react';
 import { debounce } from 'ts-debounce';
 
-import { Address } from '../data/address';
+import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { PropertyType } from '../data/propertyType';
@@ -16,7 +16,7 @@ interface EstimateModalProps {
 }
 
 interface EstimateModalState {
-    addressSuggestions: Address[];
+    addressSuggestions: AddressLike[];
     currentlyGeolocating: boolean;
     currentlyEstimating: boolean;
 
@@ -139,7 +139,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         await this.updateAddressSuggestions();
     }
 
-    private onAddressSuggestionClick(address: Address): void {
+    private onAddressSuggestionClick(address: AddressLike): void {
         this.setState({
             coordinates: {
                 longitude: address.coordinates.longitude,

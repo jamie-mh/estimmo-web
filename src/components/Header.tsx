@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { AutocompleteSuggestion } from '../data/autocompleteSuggestion';
-import { PlaceProperties } from '../data/placeProperties';
+import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PlaceService } from '../services/placeService';
 import Autocomplete from './Autocomplete';
@@ -14,13 +14,13 @@ interface HeaderProps {
     onEstimateClick: () => void;
     onAboutClick: () => void;
     onContactClick: () => void;
-    onSearchClick: (place: PlaceProperties) => void;
+    onSearchClick: (place: Place) => void;
 }
 
 interface HeaderState {
     isNavOpen: boolean;
     searchSuggestions: AutocompleteSuggestion[];
-    places: PlaceProperties[];
+    places: Place[];
 }
 
 export default class Header extends React.Component<HeaderProps, HeaderState> {
@@ -137,14 +137,13 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
             searchSuggestions: places.map((place) => {
                 let subLabel;
 
-                if (place.type === PlaceType.REGION) {
-                    subLabel = 'Région';
-                } else if (place.type === PlaceType.DEPARTMENT) {
-                    subLabel = 'Département';
-                } else if (place.type === PlaceType.TOWN) {
-                    subLabel = 'Commune';
-                } else {
-                    subLabel = 'Adresse';
+                switch (place.type) {
+                case PlaceType.REGION: subLabel = 'Région'; break;
+                case PlaceType.DEPARTMENT: subLabel = 'Département'; break;
+                case PlaceType.TOWN: subLabel = 'Commune'; break;
+                case PlaceType.ADDRESS: subLabel = 'Adresse'; break;
+                case PlaceType.SAID_PLACE: subLabel = 'Lieu dit'; break;
+                default: break;
                 }
 
                 return {

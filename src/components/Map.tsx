@@ -1,9 +1,8 @@
-import bbox from '@turf/bbox';
 import {
     BBox, FeatureCollection, Geometry, Point,
 } from 'geojson';
 import mapbox, {
-    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup,
+    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup, Marker,
 } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -11,6 +10,7 @@ import './Map.scss';
 import { ToastOptions } from 'react-toastify';
 
 import { constants } from '../constants';
+import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import {
@@ -23,12 +23,14 @@ import {
 } from '../data/featureProperties';
 import { FeaturesData } from '../data/featuresData';
 import { MapFilter } from '../data/mapFilter';
-import { PlaceProperties } from '../data/placeProperties';
+import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PropertyType } from '../data/propertyType';
+import { AddressService } from '../services/addressService';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
+import { SaidPlaceService } from '../services/saidPlaceService';
 import { formatDate } from '../utils/date.utils';
 
 mapbox.accessToken = constants.MapboxPublicToken;
@@ -44,7 +46,10 @@ interface MapState extends SelectedFeature {
     regionsBounds: LngLatBoundsLike;
     departmentsBounds: LngLatBoundsLike | null;
     townsBounds: LngLatBoundsLike | null;
+
     propertySalePopup: Popup | null;
+    locationMarker: Marker | null;
+
     hoveredFeatureIds: {
         [sourceId: string]: number | null;
     };
@@ -64,6 +69,8 @@ export default class Map extends React.Component<MapProps, MapState> {
     private readonly cadastreService: CadastreService;
     private readonly placeService: PlaceService;
     private readonly estimateService: EstimateService;
+    private readonly addressService: AddressService;
+    private readonly saidPlaceService: SaidPlaceService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -77,7 +84,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             regionsBounds: [[-5.92, 40.88], [10.91, 52.0]],
             departmentsBounds: null,
             townsBounds: null,
+
             propertySalePopup: null,
+            locationMarker: null,
+
             hoveredFeatureIds: {},
         };
 
@@ -85,6 +95,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.cadastreService = new CadastreService();
         this.placeService = new PlaceService();
         this.estimateService = new EstimateService();
+        this.addressService = new AddressService();
+        this.saidPlaceService = new SaidPlaceService();
     }
 
     public componentDidMount(): void {
@@ -96,7 +108,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map = new mapbox.Map({
             container: this.mapElement.current,
-            style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh',
+            style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh?optimize=true',
             bounds: regionsBounds,
         });
 
@@ -127,14 +139,8 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             event.target.resize();
 
-            (async (): Promise<void> => {
-                const { setLoading } = this.props;
-                setLoading(true);
+            this.loadingScopeBackground(async (): Promise<void> => {
                 await this.loadRegions();
-                setLoading(false);
-            })().catch(() => {
-                const { toast } = this.props;
-                toast('Une erreur est survenue', 'error', {});
             });
         });
     }
@@ -145,7 +151,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         const { regionsBounds } = this.state;
-        this.map.fitBounds(regionsBounds);
+        this.fitToLatLngBounds(regionsBounds);
 
         this.clearLayerAndSource('property-sales');
         this.clearLayerAndSource('sections');
@@ -159,10 +165,25 @@ export default class Map extends React.Component<MapProps, MapState> {
             town: null,
             section: null,
         });
+
+        this.clearLocationMarker();
+    }
+
+    private clearLocationMarker(): void {
+        const { locationMarker } = this.state;
+
+        if (locationMarker) {
+            locationMarker.remove();
+        }
+    }
+
+    private handleGenericError(): void {
+        const { toast } = this.props;
+        toast('Une erreur est survenue', 'error', {});
     }
 
     public componentDidUpdate(prevProps: MapProps): void {
-        const { filter, setLoading } = this.props;
+        const { filter } = this.props;
 
         if (filter === prevProps.filter) {
             return;
@@ -170,14 +191,24 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.reset();
 
-        (async (): Promise<void> => {
-            setLoading(true);
+        this.loadingScopeBackground(async (): Promise<void> => {
             await this.loadRegions();
-            setLoading(false);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
         });
+    }
+
+    private async loadingScope(action: () => Promise<void>): Promise<void> {
+        const { setLoading } = this.props;
+        setLoading(true);
+
+        try {
+            await action();
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    private loadingScopeBackground(action: () => Promise<void>): void {
+        this.loadingScope(action).catch(this.handleGenericError.bind(this));
     }
 
     private registerLayerEvents(): void {
@@ -452,15 +483,14 @@ export default class Map extends React.Component<MapProps, MapState> {
         ];
     }
 
-    private fitToBoundingBox(boundingBox: BBox): void {
+    private fitToLatLngBounds(latLngBounds: LngLatBoundsLike): void {
         if (!this.map) {
             return;
         }
 
-        const latLngBbox = this.boundingBoxToLatLngBounds(boundingBox);
         const windowWidth = window.innerWidth;
 
-        this.map.fitBounds(latLngBbox, {
+        this.map.fitBounds(latLngBounds, {
             padding: {
                 top: 80,
                 right: (windowWidth >= 1000 ? 400 : 20),
@@ -468,6 +498,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 left: 20,
             },
         });
+    }
+
+    private fitToBoundingBox(boundingBox: BBox): void {
+        const latLngBounds = this.boundingBoxToLatLngBounds(boundingBox);
+        this.fitToLatLngBounds(latLngBounds);
     }
 
     private async loadRegions(): Promise<void> {
@@ -515,11 +550,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.fitToBoundingBox(bbox(feature.geometry));
-
-        const properties = feature.properties as MapBoxProperties;
-
-        (async (): Promise<void> => {
+        this.loadingScopeBackground(async (): Promise<void> => {
+            const properties = feature.properties as MapBoxProperties;
             const { region } = this.state;
 
             this.setState({
@@ -538,10 +570,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.map?.setFilter('regions-clickable', ['!=', 'id', properties.id]);
             this.map?.setFilter('regions-outline', ['!=', 'id', properties.id]);
 
-            const { setLoading } = this.props;
-            setLoading(true);
             await this.loadDepartments(properties.id);
-            setLoading(false);
 
             this.setLayerVisibility('regions', false);
             this.clearSalesLayerAndSource();
@@ -550,9 +579,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -600,6 +626,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer('departments');
         this.addClickableLayer('departments');
         this.addPropertyValuesLayer('departments', valueStats);
+
+        const { bbox } = loadedDepartments.geojson;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private onDepartmentClick(event: MapMouseEvent): void {
@@ -613,21 +644,17 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { department } = this.state;
+        const { region, department } = this.state;
         const properties = feature.properties as MapBoxProperties;
 
         if (department?.id === properties.id) {
             return;
         }
 
-        this.fitToBoundingBox(bbox(feature));
-
-        (async (): Promise<void> => {
+        this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
-
-            const { region } = this.state;
 
             this.setState({
                 department: {
@@ -644,10 +671,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.map.setFilter('departments-clickable', ['!=', 'id', properties.id]);
             this.map.setFilter('departments-outline', ['!=', 'id', properties.id]);
 
-            const { setLoading } = this.props;
-            setLoading(true);
             await this.loadTowns(properties.id);
-            setLoading(false);
 
             this.setLayerVisibility('departments', false);
             this.clearSalesLayerAndSource();
@@ -655,9 +679,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -705,6 +726,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer('towns');
         this.addClickableLayer('towns');
         this.addPropertyValuesLayer('towns', valueStats);
+
+        const { bbox } = loadedTowns.geojson;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private onTownClick(event: MapMouseEvent): void {
@@ -718,15 +744,13 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.fitToBoundingBox(bbox(feature.geometry));
-        const properties = feature.properties as MapBoxProperties;
-
-        (async (): Promise<void> => {
+        this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
                 return;
             }
 
             const { town } = this.state;
+            const properties = feature.properties as MapBoxProperties;
 
             this.setState({
                 town: {
@@ -743,19 +767,13 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.map.setFilter('towns-clickable', ['!=', 'id', properties.id]);
             this.map.setFilter('towns-outline', ['!=', 'id', properties.id]);
 
-            const { setLoading } = this.props;
-            setLoading(true);
             await this.loadSections(properties.id);
-            setLoading(false);
 
             this.setLayerVisibility('towns', false);
             this.clearSalesLayerAndSource();
 
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -803,6 +821,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.addOutlineLayer('sections');
         this.addClickableLayer('sections');
         this.addPropertyValuesLayer('sections', valueStats);
+
+        const { bbox } = loadedSections.geojson;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private onSectionClick(event: MapMouseEvent): void {
@@ -816,7 +839,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.fitToBoundingBox(bbox(feature.geometry));
         const properties = feature.properties as MapBoxProperties;
 
         this.setState({
@@ -834,17 +856,10 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.clearSalesLayerAndSource();
 
-        (async (): Promise<void> => {
-            const { setLoading } = this.props;
-            setLoading(true);
+        this.loadingScopeBackground(async (): Promise<void> => {
             await this.loadSales(properties.id);
-            setLoading(false);
-
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
-        })().catch(() => {
-            const { toast } = this.props;
-            toast('Une erreur est survenue', 'error', {});
         });
     }
 
@@ -1069,6 +1084,11 @@ export default class Map extends React.Component<MapProps, MapState> {
                 'icon-allow-overlap': true,
             },
         });
+
+        const { bbox } = sales;
+        if (bbox) {
+            this.fitToBoundingBox(bbox);
+        }
     }
 
     private setLayerVisibility(id: string, isVisible: boolean): boolean {
@@ -1084,7 +1104,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         return false;
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async zoomToParentCollection(level: number): Promise<void> {
         if (!this.map) {
             return;
@@ -1121,7 +1140,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 await this.loadRegions();
             }
 
-            this.map.fitBounds(regionsBounds);
+            this.fitToLatLngBounds(regionsBounds);
         } else if (level === 1 && region?.id) {
             this.setState({
                 department: null,
@@ -1137,7 +1156,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
 
             if (departmentsBounds) {
-                this.map.fitBounds(departmentsBounds);
+                this.fitToLatLngBounds(departmentsBounds);
             }
         } else if (level === 2 && department?.id) {
             this.setState({
@@ -1153,7 +1172,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
 
             if (townsBounds) {
-                this.map.fitBounds(townsBounds);
+                this.fitToLatLngBounds(townsBounds);
             }
         }
 
@@ -1162,7 +1181,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<PlaceProperties | null> {
+    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<Place | null> {
         const places = await this.placeService.getPlacesAtCoordinates(coordinates);
 
         if (places.length === 0) {
@@ -1174,265 +1193,320 @@ export default class Map extends React.Component<MapProps, MapState> {
         return places[0];
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
-    public async moveToPlace(place: PlaceProperties): Promise<void> {
+    private async loadRegionPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.REGION) {
+            return;
+        }
+
+        const { filter } = this.props;
+        const departments = await this.cadastreService.getDepartments(place.id, filter.year);
+
+        this.setLayerVisibility('regions', false);
+        this.clearLayerAndSource('sections');
+        this.clearLayerAndSource('towns');
+
+        const boundingBox = departments.geojson.bbox;
+
+        await this.loadDepartments(place.id, departments);
+
+        this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
+
+        const valueStats = this.getMinMaxMedianPropertyValues(departments.geojson, filter.type);
+
+        this.setState({
+            region: {
+                id: place.id,
+                name: place.name,
+                averageValues: departments.averageValues,
+                averageValuesByYear: departments.averageValuesByYear,
+                valueStats,
+            },
+            department: null,
+            town: null,
+            section: null,
+            departmentsBounds: boundingBox ? this.boundingBoxToLatLngBounds(boundingBox) : null,
+        });
+    }
+
+    private async loadDepartmentPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.DEPARTMENT) {
+            return;
+        }
+
+        const { filter } = this.props;
+        const towns = await this.cadastreService.getTowns(place.id, filter.year);
+
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
+        if (hierarchy.parent?.id) {
+            const departments = await this.cadastreService.getDepartments(hierarchy.parent.id, filter.year);
+
+            this.setState({
+                region: {
+                    id: hierarchy.parent.id,
+                    name: hierarchy.parent.name,
+                    averageValues: null,
+                    averageValuesByYear: null,
+                    valueStats: null,
+                },
+                department: null,
+                town: null,
+                section: null,
+                departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
+            });
+
+            await this.loadDepartments(hierarchy.parent.id, departments);
+        }
+
+        this.clearLayerAndSource('regions');
+        this.setLayerVisibility('departments', false);
+        this.clearLayerAndSource('sections');
+        this.clearLayerAndSource('towns');
+
+        const boundingBox = towns.geojson.bbox;
+
+        await this.loadTowns(place.id, towns);
+
+        this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
+
+        const valueStats = this.getMinMaxMedianPropertyValues(towns.geojson, filter.type);
+
+        this.setState({
+            department: {
+                id: place.id,
+                name: place.name,
+                averageValues: towns.averageValues,
+                averageValuesByYear: towns.averageValuesByYear,
+                valueStats,
+            },
+            town: null,
+            section: null,
+            townsBounds: boundingBox ? this.boundingBoxToLatLngBounds(boundingBox) : null,
+        });
+    }
+
+    private async loadTownPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.TOWN) {
+            return;
+        }
+
+        const { filter } = this.props;
+        const sections = await this.cadastreService.getSections(place.id, filter.year);
+
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
+        if (hierarchy.parent?.parent?.id) {
+            const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id, filter.year);
+
+            this.setState({
+                region: {
+                    id: hierarchy.parent.parent.id,
+                    name: hierarchy.parent.parent.name,
+                    averageValues: null,
+                    averageValuesByYear: null,
+                    valueStats: null,
+                },
+                department: null,
+                town: null,
+                section: null,
+                departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
+            });
+        }
+
+        if (hierarchy.parent?.id) {
+            const towns = await this.cadastreService.getTowns(hierarchy.parent.id, filter.year);
+
+            this.setState({
+                department: {
+                    id: hierarchy.parent.id,
+                    name: hierarchy.parent.name,
+                    averageValues: null,
+                    averageValuesByYear: null,
+                    valueStats: null,
+                },
+                town: null,
+                section: null,
+                townsBounds: towns.geojson.bbox ? this.boundingBoxToLatLngBounds(towns.geojson.bbox) : null,
+            });
+
+            await this.loadTowns(hierarchy.parent.id, towns);
+        }
+
+        this.clearLayerAndSource('regions');
+        this.clearLayerAndSource('departments');
+        this.clearLayerAndSource('sections');
+        this.setLayerVisibility('towns', false);
+
+        await this.loadSections(place.id, sections);
+
+        this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
+
+        const valueStats = this.getMinMaxMedianPropertyValues(sections.geojson, filter.type);
+
+        this.setState({
+            town: {
+                id: place.id,
+                name: place.shortName,
+                postCode: place.postCode || '',
+                averageValues: sections.averageValues,
+                averageValuesByYear: sections.averageValuesByYear,
+                valueStats,
+            },
+            section: null,
+        });
+    }
+
+    private async loadAddressLikePlace(place: Place): Promise<void> {
+        if (!this.map || (place.type !== PlaceType.ADDRESS && place.type !== PlaceType.SAID_PLACE)) {
+            return;
+        }
+
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+        const town = hierarchy.parent;
+
+        if (!town) {
+            return;
+        }
+
+        await this.loadTownPlace(town);
+        let addressLike: AddressLike;
+
+        if (place.type === PlaceType.ADDRESS) {
+            addressLike = await this.addressService.getAddress(place.id);
+        } else {
+            addressLike = await this.saidPlaceService.getSaidPlace(place.id);
+        }
+
+        this.clearLocationMarker();
+
+        const marker = new mapbox.Marker({ color: '#32a0ff' })
+            .setLngLat([addressLike.coordinates.longitude, addressLike.coordinates.latitude])
+            .addTo(this.map);
+
+        this.setState({ locationMarker: marker });
+    }
+
+    public async moveToPlace(place: Place): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const { setLoading, filter } = this.props;
-        setLoading(true);
+        await this.loadingScope(async (): Promise<void> => {
+            switch (place.type) {
+            case PlaceType.REGION:
+                await this.loadRegionPlace(place);
+                break;
 
-        switch (place.type) {
-        case PlaceType.REGION: {
-            const departments = await this.cadastreService.getDepartments(place.id, filter.year);
+            case PlaceType.DEPARTMENT:
+                await this.loadDepartmentPlace(place);
+                break;
 
-            if (departments.geojson.bbox) {
-                this.setLayerVisibility('regions', false);
-                this.clearLayerAndSource('sections');
-                this.clearLayerAndSource('towns');
+            case PlaceType.TOWN:
+                await this.loadTownPlace(place);
+                break;
 
-                this.fitToBoundingBox(departments.geojson.bbox);
-                await this.loadDepartments(place.id, departments);
+            case PlaceType.ADDRESS:
+            case PlaceType.SAID_PLACE:
+                await this.loadAddressLikePlace(place);
+                break;
 
-                this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
-
-                const valueStats = this.getMinMaxMedianPropertyValues(departments.geojson, filter.type);
-
-                this.setState({
-                    region: {
-                        id: place.id,
-                        name: place.name,
-                        averageValues: departments.averageValues,
-                        averageValuesByYear: departments.averageValuesByYear,
-                        valueStats,
-                    },
-                    department: null,
-                    town: null,
-                    section: null,
-                    departmentsBounds: this.boundingBoxToLatLngBounds(departments.geojson.bbox),
-                });
+            default:
+                break;
             }
-            break;
-        }
-        case PlaceType.DEPARTMENT: {
-            const towns = await this.cadastreService.getTowns(place.id, filter.year);
 
-            if (towns.geojson.bbox) {
-                const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-
-                if (hierarchy.parent?.id) {
-                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.id, filter.year);
-
-                    this.setState({
-                        region: {
-                            id: hierarchy.parent.id,
-                            name: hierarchy.parent.name,
-                            averageValues: null,
-                            averageValuesByYear: null,
-                            valueStats: null,
-                        },
-                        department: null,
-                        town: null,
-                        section: null,
-                        departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
-                    });
-
-                    await this.loadDepartments(hierarchy.parent.id, departments);
-                }
-
-                this.clearLayerAndSource('regions');
-                this.setLayerVisibility('departments', false);
-                this.clearLayerAndSource('sections');
-                this.clearLayerAndSource('towns');
-
-                this.fitToBoundingBox(towns.geojson.bbox);
-
-                await this.loadTowns(place.id, towns);
-
-                this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
-
-                const valueStats = this.getMinMaxMedianPropertyValues(towns.geojson, filter.type);
-
-                this.setState({
-                    department: {
-                        id: place.id,
-                        name: place.name,
-                        averageValues: towns.averageValues,
-                        averageValuesByYear: towns.averageValuesByYear,
-                        valueStats,
-                    },
-                    town: null,
-                    section: null,
-                    townsBounds: this.boundingBoxToLatLngBounds(towns.geojson.bbox),
-                });
-            }
-            break;
-        }
-        case PlaceType.TOWN: {
-            const sections = await this.cadastreService.getSections(place.id, filter.year);
-
-            if (sections.geojson.bbox) {
-                const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-
-                if (hierarchy.parent?.parent?.id) {
-                    const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id, filter.year);
-
-                    this.setState({
-                        region: {
-                            id: hierarchy.parent.parent.id,
-                            name: hierarchy.parent.parent.name,
-                            averageValues: null,
-                            averageValuesByYear: null,
-                            valueStats: null,
-                        },
-                        department: null,
-                        town: null,
-                        section: null,
-                        departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
-                    });
-                }
-
-                if (hierarchy.parent?.id) {
-                    const towns = await this.cadastreService.getTowns(hierarchy.parent.id, filter.year);
-
-                    this.setState({
-                        department: {
-                            id: hierarchy.parent.id,
-                            name: hierarchy.parent.name,
-                            averageValues: null,
-                            averageValuesByYear: null,
-                            valueStats: null,
-                        },
-                        town: null,
-                        section: null,
-                        townsBounds: towns.geojson.bbox ? this.boundingBoxToLatLngBounds(towns.geojson.bbox) : null,
-                    });
-
-                    await this.loadTowns(hierarchy.parent.id, towns);
-                }
-
-                this.clearLayerAndSource('regions');
-                this.clearLayerAndSource('departments');
-                this.clearLayerAndSource('sections');
-                this.setLayerVisibility('towns', false);
-
-                this.fitToBoundingBox(sections.geojson.bbox);
-
-                await this.loadSections(place.id, sections);
-
-                this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
-
-                const valueStats = this.getMinMaxMedianPropertyValues(sections.geojson, filter.type);
-
-                this.setState({
-                    town: {
-                        id: place.id,
-                        name: place.shortName,
-                        postCode: place.postCode || '',
-                        averageValues: sections.averageValues,
-                        averageValuesByYear: sections.averageValuesByYear,
-                        valueStats,
-                    },
-                    section: null,
-                });
-            }
-            break;
-        }
-        default:
-            break;
-        }
-
-        setLoading(false);
-
-        setTimeout(() => {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async getEstimate(request: EstimateRequest): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const { setLoading } = this.props;
-        setLoading(true);
+        await this.loadingScope(async (): Promise<void> => {
+            if (!this.map) {
+                return;
+            }
 
-        const place = await this.getPlaceFromCoordinates(request.coordinates);
+            const place = await this.getPlaceFromCoordinates(request.coordinates);
 
-        if (!place) {
-            return;
-        }
+            if (!place) {
+                return;
+            }
 
-        await this.moveToPlace(place);
+            await this.moveToPlace(place);
 
-        const result = await this.estimateService.getEstimate(request);
+            const result = await this.estimateService.getEstimate(request);
 
-        const popup = new mapbox.Popup({
-            offset: 30,
-            closeButton: false,
-            maxWidth: 'none',
-        }).setHTML(`
-            <div class="sale-popup">
-                <div class="heading">Votre estimation</div>
+            const popup = new mapbox.Popup({
+                offset: 30,
+                closeButton: false,
+                maxWidth: 'none',
+            }).setHTML(`
+                <div class="sale-popup">
+                    <div class="heading">Votre estimation</div>
 
-                <div class="content">
-                    <div class="property-values">
-                        <div class="item">
-                            <span class="material-icons">chair</span>
-                            ${request.rooms} pièce(s)
+                    <div class="content">
+                        <div class="property-values">
+                            <div class="item">
+                                <span class="material-icons">chair</span>
+                                ${request.rooms} pièce(s)
+                            </div>
+
+                            <div class="item">
+                                <span class="material-icons">square_foot</span>
+                                <div>${request.buildingSurfaceArea} m<sup>2</sup></div>
+                            </div>
+
+                            <div class="item">
+                                <span class="material-icons">park</span>
+                                <div>${request.landSurfaceArea} m<sup>2</sup></div>
+                            </div>
                         </div>
 
-                        <div class="item">
-                            <span class="material-icons">square_foot</span>
-                            <div>${request.buildingSurfaceArea} m<sup>2</sup></div>
+                        <div class="sale-values">
+                            ${this.numberFormat.format(result.value)} €
                         </div>
-
-                        <div class="item">
-                            <span class="material-icons">park</span>
-                            <div>${request.landSurfaceArea} m<sup>2</sup></div>
-                        </div>
-                    </div>
-
-                    <div class="sale-values">
-                        ${this.numberFormat.format(result.value)} €
                     </div>
                 </div>
-            </div>
-        `);
+            `);
 
-        new mapbox.Marker({ color: '#32a0ff' })
-            .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
-            .setPopup(popup)
-            .addTo(this.map)
-            .togglePopup();
+            this.clearLocationMarker();
 
-        setLoading(false);
+            const marker = new mapbox.Marker({ color: '#32a0ff' })
+                .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
+                .setPopup(popup)
+                .addTo(this.map)
+                .togglePopup();
+
+            this.setState({ locationMarker: marker });
+        });
     }
 
-    // eslint-disable-next-line react/no-unused-class-component-methods
     public async onGeolocate(coords: Coordinates): Promise<void> {
         if (!this.map) {
             return;
         }
 
-        const { setLoading } = this.props;
-        setLoading(true);
+        await this.loadingScope(async (): Promise<void> => {
+            if (!this.map) {
+                return;
+            }
 
-        const place = await this.getPlaceFromCoordinates(coords);
+            const place = await this.getPlaceFromCoordinates(coords);
 
-        if (!place) {
-            return;
-        }
+            if (!place) {
+                return;
+            }
 
-        await this.moveToPlace(place);
+            await this.moveToPlace(place);
 
-        new mapbox.Marker({ color: '#32a0ff' })
-            .setLngLat([coords.longitude, coords.latitude])
-            .addTo(this.map);
+            const marker = new mapbox.Marker({ color: '#32a0ff' })
+                .setLngLat([coords.longitude, coords.latitude])
+                .addTo(this.map);
 
-        setLoading(false);
+            this.setState({ locationMarker: marker });
+        });
     }
 }

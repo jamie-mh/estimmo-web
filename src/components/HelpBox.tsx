@@ -29,13 +29,14 @@ export default class HelpBox extends React.Component<HelpBoxProps, HelpBoxState>
             <div id="help-box">
                 <h2>Bienvenue sur Estimmo</h2>
                 <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent tincidunt mattis enim in aliquam.
-                    Duis porttitor augue dui, ac convallis ligula ultricies ut.
+                    Grâce à notre site, vous pouvez estimer votre bien en complétant les informations du bien à
+                    estimer sur le bouton bleu se nommant &quot;Estimer mon bien&quot;.
                 </p>
+
                 <p>
-                    Sed iaculis dui congue massa faucibus sodales nec at lectus. Fusce consequat lacinia sapien quis
-                    accumsan. Curabitur ornare tellus eget justo iaculis. Donec in dui non lorem ultrices hendrerit sed
-                    sit amet ex.
+                    Vous pouvez rechercher une région, département, commune ou adresse dans la barre de recherche située en haut.
+                    De plus, pour tout renseignement ou question, n&apos;hésitez pas nous contacter via l&apos;onglet
+                    &quot;Nous Contacter&quot; présent en haut à droite du site
                 </p>
                 <button type="button" className="button right" onClick={(): void => { this.dismiss(); }}>
                     <span className="material-icons">close</span>
