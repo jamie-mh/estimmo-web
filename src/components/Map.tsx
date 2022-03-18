@@ -1502,6 +1502,8 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             await this.moveToPlace(place);
 
+            this.clearLocationMarker();
+
             const marker = new mapbox.Marker({ color: '#32a0ff' })
                 .setLngLat([coords.longitude, coords.latitude])
                 .addTo(this.map);
