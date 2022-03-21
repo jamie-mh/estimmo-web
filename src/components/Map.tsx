@@ -883,6 +883,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         const { coordinates } = propertySales[featureIndex].geometry as Point;
         const { properties } = propertySales[featureIndex];
 
+        this.map.flyTo({
+            center: [coordinates[0], coordinates[1]],
+            duration: 500,
+        });
+
         if (!properties) {
             return;
         }
