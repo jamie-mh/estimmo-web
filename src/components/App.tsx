@@ -19,7 +19,7 @@ import EstimateModal from './EstimateModal';
 import Filter from './Filter';
 import Geolocate from './Geolocate';
 import Header from './Header';
-import HelpBox from './HelpBox';
+import HelpModal from './HelpModal';
 import InfoBox from './InfoBox';
 import Map from './Map';
 import './App.scss';
@@ -30,9 +30,12 @@ interface AppProps {
 
 interface AppState {
     isLoading: boolean;
+
     isEstimateModalOpen: boolean;
     isAboutModalOpen: boolean;
     isContactModalOpen: boolean;
+    isHelpModalOpen: boolean;
+
     selectedFeatures: SelectedFeature;
     mapFilter: MapFilter;
 }
@@ -42,11 +45,17 @@ export default class App extends React.Component<AppProps, AppState> {
 
     public constructor(props: AppProps) {
         super(props);
+
+        const showHelp = window.localStorage.getItem('helpDismissed') === null;
+
         this.state = {
             isLoading: false,
+
             isEstimateModalOpen: false,
             isAboutModalOpen: false,
             isContactModalOpen: false,
+            isHelpModalOpen: showHelp,
+
             selectedFeatures: {
                 country: null,
                 region: null,
@@ -54,6 +63,7 @@ export default class App extends React.Component<AppProps, AppState> {
                 town: null,
                 section: null,
             },
+
             mapFilter: {
                 type: PropertyType.ALL,
                 year: null,
@@ -64,7 +74,7 @@ export default class App extends React.Component<AppProps, AppState> {
 
     public render(): React.ReactElement {
         const {
-            isLoading, isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, selectedFeatures, mapFilter,
+            isLoading, isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, isHelpModalOpen, selectedFeatures, mapFilter,
         } = this.state;
 
         return (
@@ -97,7 +107,6 @@ export default class App extends React.Component<AppProps, AppState> {
                     selectedFeatures={selectedFeatures}
                     filter={mapFilter}
                 />
-                <HelpBox />
                 { isEstimateModalOpen && (
                     <EstimateModal
                         onClose={(): void => { this.setEstimateModalOpen(false); }}
@@ -106,6 +115,12 @@ export default class App extends React.Component<AppProps, AppState> {
                 )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
                 { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
+                { isHelpModalOpen && (
+                    <HelpModal
+                        onClose={(): void => { this.setState({ isHelpModalOpen: false }); }}
+                        onPermanentlyDismiss={(): void => { this.permanentlyDismissHelp(); }}
+                    />
+                )}
                 <Geolocate
                     onGeolocate={(coords: Coordinates): Promise<void> => this.parentOnGeolocate(coords)}
                     onFail={(message: string, options: ToastOptions = {}): void => { this.displayToast(message, 'error', options); }}
@@ -162,6 +177,14 @@ export default class App extends React.Component<AppProps, AppState> {
         this.setState({
             isContactModalOpen: isOpen,
         });
+    }
+
+    private permanentlyDismissHelp(): void {
+        this.setState({
+            isHelpModalOpen: false,
+        });
+
+        window.localStorage.setItem('helpDismissed', 'true');
     }
 
     private parentHandleSelectedFeatureChange(selectedFeatures: SelectedFeature): void {
