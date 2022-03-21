@@ -497,6 +497,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 bottom: (windowWidth < 1000 ? 250 : 20),
                 left: 20,
             },
+            easing: (t) => 1 - (1 - t) ** 3,
         });
     }
 
