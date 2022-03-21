@@ -11,6 +11,10 @@
         font-family: $font_primary;
     }
 
+    .mapboxgl-popup-close-button {
+        font-size: 20px;
+    }
+
     .mapboxgl-popup-content {
         box-shadow: 0 8px 8px 4px rgba(0, 0, 0, .1);
         border-radius: 8px;
