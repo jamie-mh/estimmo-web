@@ -23,18 +23,18 @@ export default class HelpModal extends React.Component<HelpModalProps, HelpModal
 
         return (
             <Modal title="Bievenue sur Estimmo" onClose={onClose}>
-                <div className="row sm-mb md-mb3 help-features">
-                    <div className="item sm-col12 sm-mb md-col4">
+                <div className="row mb2 help-features">
+                    <div className="item sm-col4">
                         <span className="material-icons mb">map</span>
                         Carte de prix
                     </div>
 
-                    <div className="item sm-col12 sm-mb md-col4">
+                    <div className="item sm-col4">
                         <span className="material-icons mb">sell</span>
                         Estimation
                     </div>
 
-                    <div className="item sm-col12 sm-mb md-col4">
+                    <div className="item sm-col4">
                         <span className="material-icons mb">timeline</span>
                         Évolution du prix
                     </div>
