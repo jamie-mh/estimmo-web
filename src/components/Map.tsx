@@ -110,6 +110,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             container: this.mapElement.current,
             style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh?optimize=true',
             bounds: regionsBounds,
+            fitBoundsOptions: this.getFitBoundsOptions(),
         });
 
         this.map.on('load', (event: mapbox.MapboxEvent) => {
@@ -483,22 +484,26 @@ export default class Map extends React.Component<MapProps, MapState> {
         ];
     }
 
-    private fitToLatLngBounds(latLngBounds: LngLatBoundsLike): void {
-        if (!this.map) {
-            return;
-        }
-
+    private getFitBoundsOptions(): mapbox.FitBoundsOptions {
         const windowWidth = window.innerWidth;
 
-        this.map.fitBounds(latLngBounds, {
+        return {
             padding: {
                 top: 80,
                 right: (windowWidth >= 1000 ? 400 : 20),
                 bottom: (windowWidth < 1000 ? 250 : 20),
                 left: 20,
             },
-            easing: (t) => 1 - (1 - t) ** 3,
-        });
+            easing: (t): number => 1 - (1 - t) ** 3,
+        };
+    }
+
+    private fitToLatLngBounds(latLngBounds: LngLatBoundsLike): void {
+        if (!this.map) {
+            return;
+        }
+
+        this.map.fitBounds(latLngBounds, this.getFitBoundsOptions());
     }
 
     private fitToBoundingBox(boundingBox: BBox): void {
