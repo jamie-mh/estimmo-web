@@ -61,7 +61,7 @@ export default class ContactModal extends React.Component<ContactModalProps, Con
 
         return (
             <Modal title="Nous Contacter" onClose={onClose}>
-                <div className="row reverse gaps2">
+                <div className="row reverse gaps3">
                     <div className="sm-col12 sm-mb2 md-col4">
                         <h3 className="mb">Nos coordonnées</h3>
                         <div className="mb2">
@@ -77,7 +77,7 @@ export default class ContactModal extends React.Component<ContactModalProps, Con
                         </div>
 
                         <h3 className="mb">Nos réseaux</h3>
-                        <ul>
+                        <ul className="mb0">
                             <li>
                                 <a href="https://twitter.com" target="_blank" rel="nofollow noreferrer">Twitter</a>
                             </li>
