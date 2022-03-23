@@ -206,7 +206,7 @@ export default class App extends React.Component<AppProps, AppState> {
     }
 
     private async onEstimateSubmit(request: EstimateRequest): Promise<void> {
-        await this.mapRef.current?.getEstimate(request);
         this.setEstimateModalOpen(false);
+        await this.mapRef.current?.getEstimate(request);
     }
 }
