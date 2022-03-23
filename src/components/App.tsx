@@ -111,6 +111,7 @@ export default class App extends React.Component<AppProps, AppState> {
                     <EstimateModal
                         onClose={(): void => { this.setEstimateModalOpen(false); }}
                         onSubmit={async (request): Promise<void> => { await this.onEstimateSubmit(request); }}
+                        onFail={(message: string, options: ToastOptions = {}): void => { this.displayToast(message, 'error', options); }}
                     />
                 )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}

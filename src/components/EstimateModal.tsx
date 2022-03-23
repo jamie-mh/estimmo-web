@@ -1,4 +1,5 @@
 import React, { ChangeEvent, FormEvent } from 'react';
+import { ToastOptions } from 'react-toastify';
 import { debounce } from 'ts-debounce';
 
 import { AddressLike } from '../data/addressLike';
@@ -13,6 +14,7 @@ import './EstimateModal.scss';
 interface EstimateModalProps {
     onClose: () => void;
     onSubmit: (request: EstimateRequest) => Promise<void>;
+    onFail: (message: string, options: ToastOptions) => void;
 }
 
 interface EstimateModalState {
@@ -55,7 +57,15 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             return;
         }
 
-        const suggestions = await this.addressService.searchAddress(addressName);
+        let suggestions;
+
+        try {
+            suggestions = await this.addressService.searchAddress(addressName);
+        } catch {
+            const { onFail } = this.props;
+            onFail('Une erreur est survenue lors de la recherche d\'adresse', {});
+            return;
+        }
 
         this.setState({
             addressSuggestions: suggestions,
@@ -69,6 +79,8 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             type, buildingSurfaceArea, landSurfaceArea, rooms,
         } = this.state;
 
+        const { onSubmit, onFail } = this.props;
+
         let { coordinates } = this.state;
 
         if (!buildingSurfaceArea || !rooms) {
@@ -77,10 +89,16 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
         if (!coordinates) {
             const { addressName } = this.state;
-            const addressSearch = await this.addressService.searchAddress(addressName, 1);
+            let addressSearch;
 
-            if (!addressSearch[0]) {
-                // TODO: show error
+            try {
+                addressSearch = await this.addressService.searchAddress(addressName, 1);
+            } catch {
+                addressSearch = null;
+            }
+
+            if (!addressSearch?.[0]) {
+                onFail('Une erreur est survenue lors de la recherche d\'adresse', {});
                 return;
             }
 
@@ -96,39 +114,71 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             type, coordinates, buildingSurfaceArea, landSurfaceArea: (landSurfaceArea ?? 0), rooms,
         };
 
-        const { onSubmit } = this.props;
-
         this.setState({ currentlyEstimating: true });
-        await onSubmit(request);
-        this.setState({ currentlyEstimating: false });
+
+        try {
+            await onSubmit(request);
+        } catch {
+            onFail('Une erreur est survenue lors de l\'estimation', {});
+        } finally {
+            this.setState({ currentlyEstimating: false });
+        }
     }
 
-    private async geolocate(): Promise<void> {
-        return new Promise<void>((resolve, reject) => {
-            this.setState({ currentlyGeolocating: true });
-
+    private getPosition(): Promise<GeolocationPosition> {
+        return new Promise<GeolocationPosition>((resolve, reject): void => {
             navigator.geolocation.getCurrentPosition((position) => {
-                this.addressService.searchPosition(position.coords.latitude, position.coords.longitude).then((suggestions) => {
-                    const suggestion = suggestions[0];
-                    this.setState({
-                        currentlyGeolocating: false,
-                        addressName: suggestion.name,
-                        coordinates: {
-                            longitude: suggestion.coordinates.longitude,
-                            latitude: suggestion.coordinates.latitude,
-                        },
-                    });
-                    resolve();
-                }).catch((err) => {
-                    reject(err);
-                });
+                resolve(position);
             }, (error) => {
-                this.setState({ currentlyGeolocating: false });
                 reject(error);
             }, {
                 enableHighAccuracy: true,
                 timeout: 6000,
             });
+        });
+    }
+
+    private async geolocate(): Promise<void> {
+        this.setState({ currentlyGeolocating: true });
+
+        const fail = (): void => {
+            this.setState({ currentlyGeolocating: false });
+            const { onFail } = this.props;
+            onFail('Une erreur est survenue lors de la géolocalisation', {});
+        };
+
+        let position;
+
+        try {
+            position = await this.getPosition();
+        } catch {
+            fail();
+            return;
+        }
+
+        let suggestions;
+
+        try {
+            suggestions = await this.addressService.searchPosition(position.coords.latitude, position.coords.longitude);
+        } catch {
+            fail();
+            return;
+        }
+
+        if (suggestions.length === 0) {
+            fail();
+            return;
+        }
+
+        const suggestion = suggestions[0];
+
+        this.setState({
+            currentlyGeolocating: false,
+            addressName: suggestion.name,
+            coordinates: {
+                longitude: suggestion.coordinates.longitude,
+                latitude: suggestion.coordinates.latitude,
+            },
         });
     }
 
