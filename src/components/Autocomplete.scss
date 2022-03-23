@@ -26,11 +26,13 @@
             cursor: pointer;
             transition: background .2s ease;
             font-size: 14px;
+            line-height: 22px;
             display: flex;
             flex-direction: column;
 
             .sub-label {
                 color: $text_200;
+                text-transform: uppercase;
             }
         }
 
