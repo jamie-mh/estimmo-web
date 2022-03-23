@@ -307,7 +307,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 id="estimate-building-surface"
                                 type="number"
                                 placeholder="ex: 110"
-                                value={buildingSurfaceArea?.toString()}
+                                value={buildingSurfaceArea || ''}
                                 onChange={(event): void => { this.setState({ buildingSurfaceArea: +event.target.value }); }}
                                 min={1}
                                 required
@@ -323,7 +323,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 id="estimate-land-surface"
                                 type="number"
                                 placeholder="ex: 1000"
-                                value={landSurfaceArea?.toString()}
+                                value={landSurfaceArea || ''}
                                 onChange={(event): void => { this.setState({ landSurfaceArea: +event.target.value }); }}
                                 min={0}
                             />
@@ -334,7 +334,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 id="estimate-room-count"
                                 type="number"
                                 placeholder="ex: 5"
-                                value={rooms?.toString()}
+                                value={rooms || ''}
                                 onChange={(event): void => { this.setState({ rooms: +event.target.value }); }}
                                 min={1}
                                 required
