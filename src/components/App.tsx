@@ -114,7 +114,16 @@ export default class App extends React.Component<AppProps, AppState> {
                     />
                 )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
-                { isContactModalOpen && <ContactModal onClose={(): void => { this.setContactModalOpen(false); }} />}
+                { isContactModalOpen && (
+                    <ContactModal
+                        onClose={(): void => { this.setContactModalOpen(false); }}
+                        toast={(
+                            message: string,
+                            type: 'info' | 'success' | 'warning' | 'error' | 'default',
+                            options: ToastOptions = {},
+                        ): void => { this.displayToast(message, type, options); }}
+                    />
+                )}
                 { isHelpModalOpen && (
                     <HelpModal
                         onClose={(): void => { this.setState({ isHelpModalOpen: false }); }}

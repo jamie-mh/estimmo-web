@@ -1,4 +1,5 @@
 import React, { FormEvent } from 'react';
+import { ToastOptions } from 'react-toastify';
 
 import { Message } from '../data/message';
 import { MessageService } from '../services/messageService';
@@ -8,6 +9,7 @@ import './ContactModal.scss';
 
 interface ContactModalProps {
     onClose: () => void;
+    toast: (message: string, type: 'info' | 'success' | 'warning' | 'error' | 'default', options: ToastOptions) => void;
 }
 
 interface ContactModalState {
@@ -39,6 +41,8 @@ export default class ContactModal extends React.Component<ContactModalProps, Con
             name, email, subject, content,
         } = this.state;
 
+        const { onClose, toast } = this.props;
+
         if (!name || !email || !subject || !content) {
             return;
         }
@@ -47,9 +51,14 @@ export default class ContactModal extends React.Component<ContactModalProps, Con
             name, email, subject, content,
         };
 
-        await this.messageService.sendMessage(message);
+        try {
+            await this.messageService.sendMessage(message);
+        } catch {
+            toast('Une erreur est survenue, veuillez réessayer ultérieurement', 'error', {});
+            return;
+        }
 
-        const { onClose } = this.props;
+        toast('Votre message a été envoyé', 'success', {});
         onClose();
     }
 
