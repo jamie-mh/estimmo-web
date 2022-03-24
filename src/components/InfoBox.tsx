@@ -85,6 +85,9 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 right: 0,
                 height: 250,
             },
+            textStyle: {
+                fontFamily: 'Rubik',
+            },
         };
     }
 
