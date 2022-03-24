@@ -22,7 +22,7 @@ export default class HelpModal extends React.Component<HelpModalProps, HelpModal
         const { onClose, onPermanentlyDismiss } = this.props;
 
         return (
-            <Modal title="Bievenue sur Estimmo" onClose={onClose}>
+            <Modal title="Bienvenue sur Estimmo" onClose={onClose}>
                 <h2 className="mb3">Votre référence du prix de l&apos;immobilier</h2>
 
                 <div className="row mb2 help-features">
