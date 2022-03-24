@@ -44,7 +44,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
         return {
             tooltip: {
                 trigger: 'axis',
-                valueFormatter: (value): string => `${this.numberFormat.format(value as number)}€`,
+                valueFormatter: (value): string => `${this.numberFormat.format(value as number)} € m2`,
             },
             legend: {
                 data: ['Maison', 'Appartement'],
