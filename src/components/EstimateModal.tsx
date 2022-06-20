@@ -141,10 +141,10 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     private async geolocate(): Promise<void> {
         this.setState({ currentlyGeolocating: true });
 
-        const fail = (): void => {
+        const fail = (message: string): void => {
             this.setState({ currentlyGeolocating: false });
             const { onFail } = this.props;
-            onFail('Une erreur est survenue lors de la géolocalisation', {});
+            onFail(message, {});
         };
 
         let position;
@@ -152,7 +152,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         try {
             position = await this.getPosition();
         } catch {
-            fail();
+            fail('Une erreur est survenue lors de la géolocalisation');
             return;
         }
 
@@ -161,12 +161,12 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         try {
             suggestions = await this.addressService.searchPosition(position.coords.latitude, position.coords.longitude);
         } catch {
-            fail();
+            fail('Une erreur est survenue lors de la recherche d\'addresse');
             return;
         }
 
         if (suggestions.length === 0) {
-            fail();
+            fail('Aucune addresse n\'a été trouvée à proximité de vous');
             return;
         }
 
