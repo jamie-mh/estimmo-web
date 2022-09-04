@@ -25,48 +25,16 @@ export default class AboutModal extends React.Component<AboutModalProps, AboutMo
                 <img src="img/logo.svg" alt="Estimmo" />
 
                 <p>
-                    Nous sommes 4 étudiants en dernière année d&apos;école d&apos;ingénieurs à l&apos;ISEN Brest.
-                    Nous avons pour projet de réaliser un site Web ainsi qu&apos;une application mobile qui nous
-                    permet d&apos;identifier facilement le prix de l&apos;immobilier à un endroit donné.
+                    Estimmo est le site de référence pour les prix de l&apos;immobilier dans sa région, son département ou sa commune.
+                    Grâce à notre base de données des transactions foncières, nous vous proposons une carte des prix et un historique
+                    des biens immobiliers sur toute la France.
                 </p>
 
-                <h3>Notre équipe</h3>
-
-                <div className="row">
-                    <div className="sm-col6">
-                        <ul>
-                            <li className="about-team-item">
-                                <strong>Jamie HODGSON</strong>
-                                <br />
-                                <span className="material-icons">api</span>
-                                Responsable API
-                            </li>
-                            <li className="about-team-item">
-                                <strong>Nathan HODGSON</strong>
-                                <br />
-                                <span className="material-icons">computer</span>
-                                Responsable Application Web
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div className="sm-col6">
-                        <ul>
-                            <li className="about-team-item">
-                                <strong>Paul SERRAS</strong>
-                                <br />
-                                <span className="material-icons">smartphone</span>
-                                Responsable Mobile
-                            </li>
-                            <li className="about-team-item">
-                                <strong>Alexis GILLET</strong>
-                                <br />
-                                <span className="material-icons">smartphone</span>
-                                Responsable Mobile
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                <p>
+                    Nos données sont produites à partir de sources ouvertes. La documentation de l&apos;API du site est disponible en&nbsp;
+                    <a href="https://estimmo-api.jmh.me/swagger" target="_blank" rel="noreferrer">OpenAPI 3.0 (Swagger)</a>
+                    .
+                </p>
 
                 <h3>Nos données</h3>
 
