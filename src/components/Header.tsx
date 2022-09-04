@@ -13,7 +13,6 @@ interface HeaderProps {
     onHomeClick: () => void;
     onEstimateClick: () => void;
     onAboutClick: () => void;
-    onContactClick: () => void;
     onSearchClick: (place: Place) => void;
 }
 
@@ -52,7 +51,6 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
             isLoading,
             onEstimateClick,
             onAboutClick,
-            onContactClick,
         } = this.props;
 
         return (
@@ -81,24 +79,13 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                         <div className="links">
                             <button
                                 type="button"
-                                className="link md-mr2"
+                                className="link"
                                 onClick={(): void => {
                                     this.setState({ isNavOpen: false });
                                     onAboutClick();
                                 }}
                             >
                                 À Propos
-                            </button>
-
-                            <button
-                                type="button"
-                                className="link"
-                                onClick={(): void => {
-                                    this.setState({ isNavOpen: false });
-                                    onContactClick();
-                                }}
-                            >
-                                Nous Contacter
                             </button>
                         </div>
 

@@ -14,7 +14,6 @@ import { MapFilter } from '../data/mapFilter';
 import { Place } from '../data/place';
 import { PropertyType } from '../data/propertyType';
 import AboutModal from './AboutModal';
-import ContactModal from './ContactModal';
 import EstimateModal from './EstimateModal';
 import Filter from './Filter';
 import Geolocate from './Geolocate';
@@ -33,7 +32,6 @@ interface AppState {
 
     isEstimateModalOpen: boolean;
     isAboutModalOpen: boolean;
-    isContactModalOpen: boolean;
     isHelpModalOpen: boolean;
 
     selectedFeatures: SelectedFeature;
@@ -53,7 +51,6 @@ export default class App extends React.Component<AppProps, AppState> {
 
             isEstimateModalOpen: false,
             isAboutModalOpen: false,
-            isContactModalOpen: false,
             isHelpModalOpen: showHelp,
 
             selectedFeatures: {
@@ -74,7 +71,7 @@ export default class App extends React.Component<AppProps, AppState> {
 
     public render(): React.ReactElement {
         const {
-            isLoading, isEstimateModalOpen, isAboutModalOpen, isContactModalOpen, isHelpModalOpen, selectedFeatures, mapFilter,
+            isLoading, isEstimateModalOpen, isAboutModalOpen, isHelpModalOpen, selectedFeatures, mapFilter,
         } = this.state;
 
         return (
@@ -84,7 +81,6 @@ export default class App extends React.Component<AppProps, AppState> {
                     onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
                     onHomeClick={async (): Promise<void> => { await this.parentZoomToParentCollection(0); }}
                     onAboutClick={(): void => { this.setAboutModalOpen(true); }}
-                    onContactClick={(): void => { this.setContactModalOpen(true); }}
                     onSearchClick={async (event): Promise<void> => this.searchClick(event)}
                 />
                 <Map
@@ -115,16 +111,6 @@ export default class App extends React.Component<AppProps, AppState> {
                     />
                 )}
                 { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
-                { isContactModalOpen && (
-                    <ContactModal
-                        onClose={(): void => { this.setContactModalOpen(false); }}
-                        toast={(
-                            message: string,
-                            type: 'info' | 'success' | 'warning' | 'error' | 'default',
-                            options: ToastOptions = {},
-                        ): void => { this.displayToast(message, type, options); }}
-                    />
-                )}
                 { isHelpModalOpen && (
                     <HelpModal
                         onClose={(): void => { this.setState({ isHelpModalOpen: false }); }}
@@ -180,12 +166,6 @@ export default class App extends React.Component<AppProps, AppState> {
     private setAboutModalOpen(isOpen: boolean): void {
         this.setState({
             isAboutModalOpen: isOpen,
-        });
-    }
-
-    private setContactModalOpen(isOpen: boolean): void {
-        this.setState({
-            isContactModalOpen: isOpen,
         });
     }
 
