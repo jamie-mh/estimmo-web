@@ -44,7 +44,7 @@ export default class HelpModal extends React.Component<HelpModalProps, HelpModal
 
                 <p>
                     Estimmo vous offre une base de données détaillée de transactions foncières sur toute la France.
-                    Utilisez la carte de prix pour connaître le prix de l&apos;immobilier autour de vous ainsi que l&apos;évolution par année.
+                    Utilisez la carte de prix pour connaître le prix de l&apos;immobilier autour de vous ainsi que l&apos;évolution par an.
                     Il est possible de rechercher par adresse, commune, département ou région ou d&apos;utiliser la fonction de géolocalisation.
                 </p>
 
