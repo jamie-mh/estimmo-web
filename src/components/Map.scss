@@ -7,7 +7,7 @@
     width: 100%;
 
     .mapboxgl-popup {
-        z-index: 97;
+        z-index: 99;
         font-family: $font_primary;
     }
 
@@ -84,5 +84,11 @@
                 margin: 0 auto;
             }
         }
+    }
+}
+
+@media (min-width: $break_md) {
+    #map .mapboxgl-popup {
+        z-index: 98;
     }
 }
