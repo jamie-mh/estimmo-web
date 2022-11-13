@@ -227,7 +227,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     permet d&apos;estimer la valeur de votre bien selon certains critères.
                 </p>
 
-                <form onSubmit={async (event): Promise<void> => { await this.submit(event); }}>
+                <form autoComplete="off" onSubmit={async (event): Promise<void> => { await this.submit(event); }}>
                     <label className="mb">Type de bien</label>
                     <div className="row gaps mb2">
                         <div className="sm-col6">
