@@ -1301,6 +1301,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         await this.loadDepartments(place.id, departments);
 
         this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
+        this.map.setFilter('regions-outline', ['!=', 'id', place.id]);
 
         const valueStats = this.getMinMaxMedianPropertyValues(departments.geojson, filter.type);
 
@@ -1335,6 +1336,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         await this.loadTowns(place.id, towns);
 
         this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
+        this.map.setFilter('departments-outline', ['!=', 'id', place.id]);
 
         const valueStats = this.getMinMaxMedianPropertyValues(towns.geojson, filter.type);
 
@@ -1366,6 +1368,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         await this.loadSections(place.id, sections);
 
         this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
+        this.map.setFilter('towns-outline', ['!=', 'id', place.id]);
 
         const valueStats = this.getMinMaxMedianPropertyValues(sections.geojson, filter.type);
 
