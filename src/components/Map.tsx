@@ -603,6 +603,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        this.clearLocationMarker();
+
         this.loadingScopeBackground(async (): Promise<void> => {
             const properties = feature.properties as MapBoxProperties;
             const { region } = this.state;
@@ -708,6 +710,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        this.clearLocationMarker();
+
         this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
                 return;
@@ -804,6 +808,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         if (!feature) {
             return;
         }
+
+        this.clearLocationMarker();
 
         this.loadingScopeBackground(async (): Promise<void> => {
             if (!this.map) {
@@ -933,6 +939,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        this.clearLocationMarker();
         this.enterSectionFeature(feature);
     }
 
@@ -1191,6 +1198,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        this.clearLocationMarker();
+
         const {
             region, department, regionsBounds, departmentsBounds, townsBounds,
         } = this.state;
@@ -1442,6 +1451,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
+        this.clearLocationMarker();
         const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
 
         await this.loadingScope(async (): Promise<void> => {
