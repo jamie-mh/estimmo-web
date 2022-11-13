@@ -178,6 +178,28 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
     }
 
+    private showLocationMarker(coordinates: LngLatLike, popup?: Popup): void {
+        if (!this.map) {
+            return;
+        }
+
+        this.clearLocationMarker();
+
+        const element = document.createElement('div');
+        element.className = 'location-marker';
+
+        const marker = new mapbox.Marker(element)
+            .setLngLat(coordinates)
+            .setPopup(popup)
+            .addTo(this.map);
+
+        if (popup) {
+            marker.togglePopup();
+        }
+
+        this.setState({ locationMarker: marker });
+    }
+
     private handleGenericError(): void {
         const { toast } = this.props;
         toast('Une erreur est survenue', 'error', {});
@@ -526,7 +548,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             const idle = (e: MapDataEvent): void => {
                 e.target.off('idle', idle);
                 resolve();
-            }
+            };
 
             this.map.on('idle', idle);
         });
@@ -1380,13 +1402,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             addressLike = await this.saidPlaceService.getSaidPlace(place.id);
         }
 
-        this.clearLocationMarker();
-
-        const marker = new mapbox.Marker({ color: '#32a0ff' })
-            .setLngLat([addressLike.coordinates.longitude, addressLike.coordinates.latitude])
-            .addTo(this.map);
-
-        this.setState({ locationMarker: marker });
+        this.showLocationMarker([addressLike.coordinates.longitude, addressLike.coordinates.latitude]);
     }
 
     public async loadPlaceHierarchy(place: Place): Promise<void> {
@@ -1488,15 +1504,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 </div>
             `);
 
-            this.clearLocationMarker();
-
-            const marker = new mapbox.Marker({ color: '#32a0ff' })
-                .setLngLat([request.coordinates.longitude, request.coordinates.latitude])
-                .setPopup(popup)
-                .addTo(this.map)
-                .togglePopup();
-
-            this.setState({ locationMarker: marker });
+            this.showLocationMarker([request.coordinates.longitude, request.coordinates.latitude], popup);
         });
     }
 
@@ -1517,14 +1525,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             }
 
             await this.moveToPlace(place);
-
-            this.clearLocationMarker();
-
-            const marker = new mapbox.Marker({ color: '#32a0ff' })
-                .setLngLat([coords.longitude, coords.latitude])
-                .addTo(this.map);
-
-            this.setState({ locationMarker: marker });
+            this.showLocationMarker([coords.longitude, coords.latitude]);
         });
     }
 }
