@@ -183,6 +183,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         toast('Une erreur est survenue', 'error', {});
     }
 
+    private showNoDataMessage(): void {
+        const { toast } = this.props;
+        toast('Aucune donnée foncière n\'est disponible ici', 'info', {});
+    }
+
     public componentDidUpdate(prevProps: MapProps): void {
         const { filter } = this.props;
 
@@ -540,6 +545,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: regionsData.geojson,
         });
 
+        if (!regionsData.averageValues[filter.type]) {
+            this.showNoDataMessage();
+        }
+
         const valueStats = this.getMinMaxMedianPropertyValues(regionsData.geojson, filter.type);
         const { country } = this.state;
 
@@ -628,6 +637,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             type: 'geojson',
             data: loadedDepartments.geojson,
         });
+
+        if (!loadedDepartments.averageValues[filter.type]) {
+            this.showNoDataMessage();
+        }
 
         const valueStats = this.getMinMaxMedianPropertyValues(loadedDepartments.geojson, filter.type);
 
@@ -729,6 +742,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedTowns.geojson,
         });
 
+        if (!loadedTowns.averageValues[filter.type]) {
+            this.showNoDataMessage();
+        }
+
         const valueStats = this.getMinMaxMedianPropertyValues(loadedTowns.geojson, filter.type);
 
         const { department } = this.state;
@@ -825,6 +842,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             type: 'geojson',
             data: loadedSections.geojson,
         });
+
+        if (!loadedSections.averageValues[filter.type]) {
+            this.showNoDataMessage();
+        }
 
         const valueStats = this.getMinMaxMedianPropertyValues(loadedSections.geojson, filter.type);
         const { town } = this.state;
@@ -1068,6 +1089,10 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const { filter } = this.props;
         const sales = await this.cadastreService.getSales(sectionId, filter.type, filter.year);
+
+        if (sales.features.length === 0) {
+            this.showNoDataMessage();
+        }
 
         this.map.addSource('property-sales', {
             type: 'geojson',
