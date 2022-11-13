@@ -2,7 +2,7 @@ import {
     BBox, FeatureCollection, Geometry, Point,
 } from 'geojson';
 import mapbox, {
-    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup, Marker,
+    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup, Marker, MapDataEvent,
 } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -511,6 +511,22 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.fitToLatLngBounds(latLngBounds);
     }
 
+    private waitForIdle(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            if (!this.map) {
+                reject();
+                return;
+            }
+
+            const idle = (e: MapDataEvent): void => {
+                e.target.off('idle', idle);
+                resolve();
+            }
+
+            this.map.on('idle', idle);
+        });
+    }
+
     private async loadRegions(): Promise<void> {
         if (!this.map) {
             return;
@@ -834,14 +850,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
     }
 
-    private onSectionClick(event: MapMouseEvent): void {
+    private enterSectionFeature(feature: MapboxGeoJSONFeature): void {
         if (!this.map) {
-            return;
-        }
-
-        const feature = event.features?.[0];
-
-        if (!feature) {
             return;
         }
 
@@ -867,6 +877,20 @@ export default class Map extends React.Component<MapProps, MapState> {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
+    }
+
+    private onSectionClick(event: MapMouseEvent): void {
+        if (!this.map) {
+            return;
+        }
+
+        const feature = event.features?.[0];
+
+        if (!feature) {
+            return;
+        }
+
+        this.enterSectionFeature(feature);
     }
 
     private displaySalePopup(features: MapboxGeoJSONFeature[], featureIndex: number = 0): void {
@@ -1307,7 +1331,15 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        // TODO: load section
+        await this.waitForIdle();
+
+        const features = this.map.querySourceFeatures('sections', {
+            filter: ['==', ['get', 'id'], place.id],
+        });
+
+        if (features.length > 0) {
+            this.enterSectionFeature(features[0]);
+        }
     }
 
     private async loadAddressLikePlace(place: Place): Promise<void> {
