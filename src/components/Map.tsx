@@ -1209,15 +1209,15 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { filter } = this.props;
-        const departments = await this.cadastreService.getDepartments(place.id, filter.year);
-
         this.setLayerVisibility('regions', false);
-        this.clearLayerAndSource('sections');
+        this.clearLayerAndSource('departments');
         this.clearLayerAndSource('towns');
+        this.clearLayerAndSource('sections');
 
+        const { filter } = this.props;
+
+        const departments = await this.cadastreService.getDepartments(place.id, filter.year);
         const boundingBox = departments.geojson.bbox;
-
         await this.loadDepartments(place.id, departments);
 
         this.map.setFilter('regions-clickable', ['!=', 'id', place.id]);
@@ -1244,38 +1244,14 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { filter } = this.props;
-        const towns = await this.cadastreService.getTowns(place.id, filter.year);
-
-        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-
-        if (hierarchy.parent?.id) {
-            const departments = await this.cadastreService.getDepartments(hierarchy.parent.id, filter.year);
-
-            this.setState({
-                region: {
-                    id: hierarchy.parent.id,
-                    name: hierarchy.parent.name,
-                    averageValues: null,
-                    averageValuesByYear: null,
-                    valueStats: null,
-                },
-                department: null,
-                town: null,
-                section: null,
-                departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
-            });
-
-            await this.loadDepartments(hierarchy.parent.id, departments);
-        }
-
-        this.clearLayerAndSource('regions');
         this.setLayerVisibility('departments', false);
         this.clearLayerAndSource('sections');
         this.clearLayerAndSource('towns');
 
-        const boundingBox = towns.geojson.bbox;
+        const { filter } = this.props;
 
+        const towns = await this.cadastreService.getTowns(place.id, filter.year);
+        const boundingBox = towns.geojson.bbox;
         await this.loadTowns(place.id, towns);
 
         this.map.setFilter('departments-clickable', ['!=', 'id', place.id]);
@@ -1301,53 +1277,12 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        const { filter } = this.props;
-        const sections = await this.cadastreService.getSections(place.id, filter.year);
-
-        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-
-        if (hierarchy.parent?.parent?.id) {
-            const departments = await this.cadastreService.getDepartments(hierarchy.parent.parent.id, filter.year);
-
-            this.setState({
-                region: {
-                    id: hierarchy.parent.parent.id,
-                    name: hierarchy.parent.parent.name,
-                    averageValues: null,
-                    averageValuesByYear: null,
-                    valueStats: null,
-                },
-                department: null,
-                town: null,
-                section: null,
-                departmentsBounds: departments.geojson.bbox ? this.boundingBoxToLatLngBounds(departments.geojson.bbox) : null,
-            });
-        }
-
-        if (hierarchy.parent?.id) {
-            const towns = await this.cadastreService.getTowns(hierarchy.parent.id, filter.year);
-
-            this.setState({
-                department: {
-                    id: hierarchy.parent.id,
-                    name: hierarchy.parent.name,
-                    averageValues: null,
-                    averageValuesByYear: null,
-                    valueStats: null,
-                },
-                town: null,
-                section: null,
-                townsBounds: towns.geojson.bbox ? this.boundingBoxToLatLngBounds(towns.geojson.bbox) : null,
-            });
-
-            await this.loadTowns(hierarchy.parent.id, towns);
-        }
-
-        this.clearLayerAndSource('regions');
-        this.clearLayerAndSource('departments');
-        this.clearLayerAndSource('sections');
         this.setLayerVisibility('towns', false);
+        this.clearLayerAndSource('sections');
 
+        const { filter } = this.props;
+
+        const sections = await this.cadastreService.getSections(place.id, filter.year);
         await this.loadSections(place.id, sections);
 
         this.map.setFilter('towns-clickable', ['!=', 'id', place.id]);
@@ -1367,19 +1302,19 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
+    private async loadSectionPlace(place: Place): Promise<void> {
+        if (!this.map || place.type !== PlaceType.SECTION) {
+            return;
+        }
+
+        // TODO: load section
+    }
+
     private async loadAddressLikePlace(place: Place): Promise<void> {
         if (!this.map || (place.type !== PlaceType.ADDRESS && place.type !== PlaceType.SAID_PLACE)) {
             return;
         }
 
-        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
-        const town = hierarchy.parent;
-
-        if (!town) {
-            return;
-        }
-
-        await this.loadTownPlace(town);
         let addressLike: AddressLike;
 
         if (place.type === PlaceType.ADDRESS) {
@@ -1397,34 +1332,47 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.setState({ locationMarker: marker });
     }
 
+    public async loadPlaceHierarchy(place: Place): Promise<void> {
+        if (place.parent) {
+            await this.loadPlaceHierarchy(place.parent);
+        }
+
+        switch (place.type) {
+        case PlaceType.REGION:
+            await this.loadRegionPlace(place);
+            break;
+
+        case PlaceType.DEPARTMENT:
+            await this.loadDepartmentPlace(place);
+            break;
+
+        case PlaceType.TOWN:
+            await this.loadTownPlace(place);
+            break;
+
+        case PlaceType.SECTION:
+            await this.loadSectionPlace(place);
+            break;
+
+        case PlaceType.ADDRESS:
+        case PlaceType.SAID_PLACE:
+            await this.loadAddressLikePlace(place);
+            break;
+
+        default:
+            break;
+        }
+    }
+
     public async moveToPlace(place: Place): Promise<void> {
         if (!this.map) {
             return;
         }
 
+        const hierarchy = await this.placeService.getPlaceHierarchy(place.id, place.type);
+
         await this.loadingScope(async (): Promise<void> => {
-            switch (place.type) {
-            case PlaceType.REGION:
-                await this.loadRegionPlace(place);
-                break;
-
-            case PlaceType.DEPARTMENT:
-                await this.loadDepartmentPlace(place);
-                break;
-
-            case PlaceType.TOWN:
-                await this.loadTownPlace(place);
-                break;
-
-            case PlaceType.ADDRESS:
-            case PlaceType.SAID_PLACE:
-                await this.loadAddressLikePlace(place);
-                break;
-
-            default:
-                break;
-            }
-
+            await this.loadPlaceHierarchy(hierarchy);
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
