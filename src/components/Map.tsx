@@ -2,7 +2,7 @@ import {
     BBox, FeatureCollection, Geometry, Point,
 } from 'geojson';
 import mapbox, {
-    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup, Marker, MapDataEvent,
+    AnySourceImpl, GeoJSONSource, LngLatBoundsLike, LngLatLike, MapboxGeoJSONFeature, Popup, Marker,
 } from 'mapbox-gl';
 import React from 'react';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -538,22 +538,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.fitToLatLngBounds(latLngBounds);
     }
 
-    private waitForIdle(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            if (!this.map) {
-                reject();
-                return;
-            }
-
-            const idle = (e: MapDataEvent): void => {
-                e.target.off('idle', idle);
-                resolve();
-            };
-
-            this.map.on('idle', idle);
-        });
-    }
-
     private async loadRegions(): Promise<void> {
         if (!this.map) {
             return;
@@ -899,8 +883,14 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
     }
 
-    private enterSectionFeature(feature: MapboxGeoJSONFeature): void {
+    private onSectionClick(event: MapMouseEvent): void {
         if (!this.map) {
+            return;
+        }
+
+        const feature = event.features?.[0];
+
+        if (!feature) {
             return;
         }
 
@@ -919,6 +909,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.setFilter('sections', filter);
         this.map.setFilter('sections-clickable', filter);
 
+        this.clearLocationMarker();
         this.clearSalesLayerAndSource();
 
         this.loadingScopeBackground(async (): Promise<void> => {
@@ -926,21 +917,6 @@ export default class Map extends React.Component<MapProps, MapState> {
             const { handleSelectedFeatureChange } = this.props;
             handleSelectedFeatureChange(this.state);
         });
-    }
-
-    private onSectionClick(event: MapMouseEvent): void {
-        if (!this.map) {
-            return;
-        }
-
-        const feature = event.features?.[0];
-
-        if (!feature) {
-            return;
-        }
-
-        this.clearLocationMarker();
-        this.enterSectionFeature(feature);
     }
 
     private displaySalePopup(features: MapboxGeoJSONFeature[], featureIndex: number = 0): void {
@@ -1390,15 +1366,11 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        await this.waitForIdle();
+        await this.loadSales(place.id);
 
-        const features = this.map.querySourceFeatures('sections', {
-            filter: ['==', ['get', 'id'], place.id],
-        });
-
-        if (features.length > 0) {
-            this.enterSectionFeature(features[0]);
-        }
+        const filter = ['!=', 'id', place.id];
+        this.map.setFilter('sections', filter);
+        this.map.setFilter('sections-clickable', filter);
     }
 
     private async loadAddressLikePlace(place: Place): Promise<void> {
