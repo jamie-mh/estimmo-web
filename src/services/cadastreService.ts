@@ -1,5 +1,3 @@
-import { FeatureCollection, Geometry } from 'geojson';
-
 import
 {
     DepartmentProperties, RegionProperties, SaleProperties, SectionProperties, TownProperties,
@@ -50,7 +48,7 @@ export class CadastreService extends ApiService {
         return this.makeGetRequest(`/towns/${townId}/sections`, params);
     }
 
-    public getSales(sectionId: string, type: PropertyType, year: number | null): Promise<FeatureCollection<Geometry, SaleProperties>> {
+    public getSales(sectionId: string, type: PropertyType, year: number | null): Promise<FeaturesData<SaleProperties>> {
         const params: RequestParams = {};
 
         if (type !== PropertyType.ALL) {

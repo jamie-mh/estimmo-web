@@ -896,15 +896,6 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const properties = feature.properties as MapBoxProperties;
 
-        this.setState({
-            section: {
-                ...properties,
-                averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                averageValuesByYear: null,
-                valueStats: null,
-            },
-        });
-
         const filter = ['!=', 'id', properties.id];
         this.map.setFilter('sections', filter);
         this.map.setFilter('sections-clickable', filter);
@@ -1095,13 +1086,13 @@ export default class Map extends React.Component<MapProps, MapState> {
         const { filter } = this.props;
         const sales = await this.cadastreService.getSales(sectionId, filter.type, filter.year);
 
-        if (sales.features.length === 0) {
+        if (sales.geojson.features.length === 0) {
             this.showNoDataMessage();
         }
 
         this.map.addSource('property-sales', {
             type: 'geojson',
-            data: sales,
+            data: sales.geojson,
             cluster: true,
             clusterMinPoints: 4,
         });
@@ -1150,7 +1141,17 @@ export default class Map extends React.Component<MapProps, MapState> {
             },
         });
 
-        const { bbox } = sales;
+        this.setState({
+            section: {
+                id: sectionId,
+                averageValues: sales.averageValues,
+                averageValuesByYear: sales.averageValuesByYear,
+                valueStats: null,
+            },
+        });
+
+        const { bbox } = sales.geojson;
+
         if (bbox) {
             this.fitToBoundingBox(bbox);
         }
