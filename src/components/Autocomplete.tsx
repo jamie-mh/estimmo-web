@@ -8,7 +8,7 @@ interface AutocompleteProps {
     placeholder: string;
     suggestions: AutocompleteSuggestion[];
     disabled?: boolean;
-    onSearchUpdate: (search: string) => void;
+    onSearchUpdate: (search: string) => Promise<void>;
     onSuggestionClick: (suggestionValue: string | number) => void;
 }
 
@@ -16,6 +16,7 @@ interface AutocompleteState {
     search: string;
     cursor: number;
     showSuggestions: boolean;
+    isLoading: boolean;
 }
 
 export default class Autocomplete extends React.Component<AutocompleteProps, AutocompleteState> {
@@ -31,6 +32,7 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
             search: '',
             cursor: 0,
             showSuggestions: false,
+            isLoading: false,
         };
         this.wrapperRef = React.createRef();
         this.handleClickOutside = this.handleClickOutside.bind(this);
@@ -58,7 +60,13 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
             suggestions,
             disabled,
         } = this.props;
-        const { cursor, search, showSuggestions } = this.state;
+
+        const {
+            cursor,
+            search,
+            showSuggestions,
+            isLoading,
+        } = this.state;
 
         const suggestionItems = suggestions.map(
             (suggestion, index): React.ReactElement => (
@@ -91,6 +99,7 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
                     onChange={async (event): Promise<void> => this.onSearchChanged(event)}
                     onKeyDown={(event: unknown): void => { this.onSuggestionNavigate(event as KeyboardEvent); }}
                 />
+                <div className={isLoading ? 'loader visible' : 'loader'} />
                 {showSuggestions
                 && (
                     <div className="suggestions">
@@ -101,7 +110,7 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
         );
     }
 
-    private debounceSearch = debounce((): void => {
+    private debounceSearch = debounce(async (): Promise<void> => {
         const { search } = this.state;
 
         if (search === '') {
@@ -109,7 +118,13 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
         }
 
         const { onSearchUpdate } = this.props;
-        onSearchUpdate(search);
+        this.setState({ isLoading: true });
+
+        try {
+            await onSearchUpdate(search);
+        } finally {
+            this.setState({ isLoading: false });
+        }
     }, 500);
 
     private async onSearchChanged(event: ChangeEvent<HTMLInputElement>): Promise<void> {

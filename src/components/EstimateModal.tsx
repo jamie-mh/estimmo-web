@@ -21,6 +21,7 @@ interface EstimateModalState {
     addressSuggestions: AddressLike[];
     currentlyGeolocating: boolean;
     currentlyEstimating: boolean;
+    currentlySearching: boolean;
 
     addressName: string;
     type: PropertyType;
@@ -40,6 +41,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             addressSuggestions: [],
             currentlyGeolocating: false,
             currentlyEstimating: false,
+            currentlySearching: false,
             addressName: '',
 
             type: PropertyType.HOUSE,
@@ -58,6 +60,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         }
 
         let suggestions;
+        this.setState({ currentlySearching: true });
 
         try {
             suggestions = await this.addressService.searchAddress(addressName);
@@ -65,11 +68,11 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             const { onFail } = this.props;
             onFail('Une erreur est survenue lors de la recherche d\'adresse', {});
             return;
+        } finally {
+            this.setState({ currentlySearching: false });
         }
 
-        this.setState({
-            addressSuggestions: suggestions,
-        });
+        this.setState({ addressSuggestions: suggestions });
     }, 500);
 
     private async submit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -202,7 +205,15 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     public render(): React.ReactElement {
         const { onClose } = this.props;
         const {
-            type, addressName, currentlyGeolocating, currentlyEstimating, addressSuggestions, buildingSurfaceArea, landSurfaceArea, rooms,
+            type,
+            addressName,
+            currentlyGeolocating,
+            currentlyEstimating,
+            currentlySearching,
+            addressSuggestions,
+            buildingSurfaceArea,
+            landSurfaceArea,
+            rooms,
         } = this.state;
 
         const suggestionItems = addressSuggestions.map(
@@ -268,6 +279,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     <div className="row mb2">
                         <div className="sm-col12 sm-mb md-col9">
                             <div className="address-autocomplete">
+                                <div className={currentlySearching || currentlyGeolocating ? 'loader visible' : 'loader'} />
                                 <input
                                     id="estimate-address"
                                     type="text"
