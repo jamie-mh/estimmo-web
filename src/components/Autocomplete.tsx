@@ -19,6 +19,10 @@ interface AutocompleteState {
 }
 
 export default class Autocomplete extends React.Component<AutocompleteProps, AutocompleteState> {
+    public static defaultProps = {
+        disabled: false,
+    };
+
     private wrapperRef: React.RefObject<HTMLDivElement>;
 
     public constructor(props: AutocompleteProps) {

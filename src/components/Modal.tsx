@@ -5,6 +5,7 @@ import './Modal.scss';
 interface ModalProps {
     title: string;
     onClose: () => void;
+    children: React.ReactNode;
 }
 
 interface ModalState {

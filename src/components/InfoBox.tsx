@@ -3,14 +3,12 @@ import ReactECharts from 'echarts-for-react';
 import React from 'react';
 
 import { SelectedFeature } from '../data/featureProperties';
-import { MapFilter } from '../data/mapFilter';
 import { PropertyType } from '../data/propertyType';
 import './InfoBox.scss';
 
 interface InfoBoxProps {
     selectedFeatures: SelectedFeature;
     zoomToParentCollection: (level: number) => Promise<void>;
-    filter: MapFilter;
 }
 
 interface InfoBoxState {
@@ -62,7 +60,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                         ? [{
                             name: 'Maison',
                             type: 'line' as const, // bypass echarts type problem
-                            data: Object.values(this.currentAverageValuesByYear[PropertyType.HOUSE] || {}),
+                            data: Object.values(this.currentAverageValuesByYear[PropertyType.HOUSE]),
                             color: '#32a0ff',
                         }]
                         : []
@@ -72,7 +70,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                         ? [{
                             name: 'Appartement',
                             type: 'line' as const, // bypass echarts type problem
-                            data: Object.values(this.currentAverageValuesByYear[PropertyType.APARTMENT] || {}),
+                            data: Object.values(this.currentAverageValuesByYear[PropertyType.APARTMENT]),
                             color: '#f1911d',
                         }]
                         : []

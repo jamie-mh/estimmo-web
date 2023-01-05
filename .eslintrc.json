@@ -73,7 +73,9 @@
         "@typescript-eslint/no-for-in-array": "error",
         "no-implied-eval": "off",
         "@typescript-eslint/no-implied-eval": "error",
-        "@typescript-eslint/no-misused-promises": "error",
+        "@typescript-eslint/no-misused-promises": ["error", {
+            "checksVoidReturn": false
+        }],
         "@typescript-eslint/no-unnecessary-type-assertion": "error",
         "@typescript-eslint/no-unsafe-assignment": "error",
         "@typescript-eslint/no-unsafe-call": "error",
@@ -211,6 +213,7 @@
         "react/sort-comp": [0],
         "react/prefer-stateless-function": "off",
         "jsx-a11y/label-has-associated-control": "off",
-        "react/no-unused-class-component-methods": "off"
+        "react/no-unused-class-component-methods": "off",
+        "react/static-property-placement": "off"
     }
 }

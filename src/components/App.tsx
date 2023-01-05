@@ -101,7 +101,6 @@ export default class App extends React.Component<AppProps, AppState> {
                 <InfoBox
                     zoomToParentCollection={async (level: number): Promise<void> => { await this.parentZoomToParentCollection(level); }}
                     selectedFeatures={selectedFeatures}
-                    filter={mapFilter}
                 />
                 { isEstimateModalOpen && (
                     <EstimateModal
