@@ -1,7 +1,7 @@
+import { ApiService } from './apiService';
 import { Coordinates } from '../data/coordinates';
 import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
-import { ApiService } from './apiService';
 
 export class PlaceService extends ApiService {
     public getPlacesByName(name: string, limit: number = 5): Promise<Place[]> {

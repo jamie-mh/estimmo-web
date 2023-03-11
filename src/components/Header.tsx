@@ -1,10 +1,10 @@
 import React from 'react';
 
+import Autocomplete from './Autocomplete';
 import { AutocompleteSuggestion } from '../data/autocompleteSuggestion';
 import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PlaceService } from '../services/placeService';
-import Autocomplete from './Autocomplete';
 
 import './Header.scss';
 

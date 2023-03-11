@@ -1,3 +1,4 @@
+import { ApiService } from './apiService';
 import
 {
     DepartmentProperties, RegionProperties, SaleProperties, SectionProperties, TownProperties,
@@ -5,7 +6,6 @@ import
 import { FeaturesData } from '../data/featuresData';
 import { PropertyType } from '../data/propertyType';
 import { RequestParams } from '../data/requestParams';
-import { ApiService } from './apiService';
 
 export class CadastreService extends ApiService {
     public getRegions(salesYear: number | null): Promise<FeaturesData<RegionProperties>> {

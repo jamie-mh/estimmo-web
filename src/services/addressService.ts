@@ -1,5 +1,5 @@
-import { AddressLike } from '../data/addressLike';
 import { ApiService } from './apiService';
+import { AddressLike } from '../data/addressLike';
 
 export class AddressService extends ApiService {
     public async searchAddress(name: string, limit: number = 5): Promise<AddressLike[]> {

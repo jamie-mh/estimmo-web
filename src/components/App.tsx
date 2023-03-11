@@ -7,12 +7,6 @@ import {
 } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-import { Coordinates } from '../data/coordinates';
-import { EstimateRequest } from '../data/estimate';
-import { SelectedFeature } from '../data/featureProperties';
-import { MapFilter } from '../data/mapFilter';
-import { Place } from '../data/place';
-import { PropertyType } from '../data/propertyType';
 import AboutModal from './AboutModal';
 import EstimateModal from './EstimateModal';
 import Filter from './Filter';
@@ -22,6 +16,12 @@ import HelpModal from './HelpModal';
 import InfoBox from './InfoBox';
 import Map from './Map';
 import './App.scss';
+import { Coordinates } from '../data/coordinates';
+import { EstimateRequest } from '../data/estimate';
+import { SelectedFeature } from '../data/featureProperties';
+import { MapFilter } from '../data/mapFilter';
+import { Place } from '../data/place';
+import { PropertyType } from '../data/propertyType';
 
 interface AppProps {
 

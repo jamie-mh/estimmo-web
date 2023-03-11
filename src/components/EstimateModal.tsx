@@ -2,12 +2,12 @@ import React, { ChangeEvent, FormEvent } from 'react';
 import { ToastOptions } from 'react-toastify';
 import { debounce } from 'ts-debounce';
 
+import Modal from './Modal';
 import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { PropertyType } from '../data/propertyType';
 import { AddressService } from '../services/addressService';
-import Modal from './Modal';
 
 import './EstimateModal.scss';
 
