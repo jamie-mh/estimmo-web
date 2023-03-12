@@ -20,7 +20,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
         maximumFractionDigits: 0,
     });
 
-    private currentAverageValuesByYear: Record<PropertyType, Record<number, number> | undefined> | null = null;
+    private currentMedianValuesByYear: Record<PropertyType, Record<number, number> | undefined> | null = null;
 
     public constructor(props: InfoBoxProps) {
         super(props);
@@ -35,7 +35,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
     }
 
     private getOption(): EChartsOption {
-        if (!this.currentAverageValuesByYear) {
+        if (!this.currentMedianValuesByYear) {
             return {};
         }
 
@@ -48,7 +48,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 data: ['Maison', 'Appartement'],
             },
             xAxis: {
-                data: Object.keys(this.currentAverageValuesByYear[PropertyType.HOUSE] || {}),
+                data: Object.keys(this.currentMedianValuesByYear[PropertyType.HOUSE] || {}),
             },
             yAxis: {
                 min: (value): number => Math.floor(value.min / 100) * 100,
@@ -56,21 +56,21 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
             },
             series: [
                 ...(
-                    this.currentAverageValuesByYear[PropertyType.HOUSE]
+                    this.currentMedianValuesByYear[PropertyType.HOUSE]
                         ? [{
                             name: 'Maison',
                             type: 'line' as const, // bypass echarts type problem
-                            data: Object.values(this.currentAverageValuesByYear[PropertyType.HOUSE]),
+                            data: Object.values(this.currentMedianValuesByYear[PropertyType.HOUSE]),
                             color: '#32a0ff',
                         }]
                         : []
                 ),
                 ...(
-                    this.currentAverageValuesByYear[PropertyType.APARTMENT]
+                    this.currentMedianValuesByYear[PropertyType.APARTMENT]
                         ? [{
                             name: 'Appartement',
                             type: 'line' as const, // bypass echarts type problem
-                            data: Object.values(this.currentAverageValuesByYear[PropertyType.APARTMENT]),
+                            data: Object.values(this.currentMedianValuesByYear[PropertyType.APARTMENT]),
                             color: '#f1911d',
                         }]
                         : []
@@ -102,13 +102,13 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
             return null;
         }
 
-        this.currentAverageValuesByYear = currentFeature.averageValuesByYear;
+        this.currentMedianValuesByYear = currentFeature.medianValuesByYear;
 
-        let currentAverageValues = currentFeature.averageValues || null;
+        let currentMedianValues = currentFeature.medianValues || null;
         let currentValueStats = currentFeature.valueStats || null;
 
         if (selectedFeatures.section) {
-            currentAverageValues = selectedFeatures.section.averageValues || null;
+            currentMedianValues = selectedFeatures.section.medianValues || null;
             currentValueStats = selectedFeatures.town?.valueStats || null;
             showPriceChartButton = false;
         }
@@ -178,24 +178,24 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
                 </div>
 
                 <div className="row mt mb md-mt2 md-mb2">
-                    {currentAverageValues && currentAverageValues['1']
+                    {currentMedianValues && currentMedianValues['1']
                         ? (
                             <div className="sm-col6 value">
                                 <span className="material-icons mb">house</span>
                                 <div>
-                                    {(this.numberFormat.format(Math.round(currentAverageValues['1'])))}
+                                    {(this.numberFormat.format(Math.round(currentMedianValues['1'])))}
                                     € m
                                     <sup>2</sup>
                                 </div>
                             </div>
                         )
                         : ''}
-                    {currentAverageValues && currentAverageValues['2']
+                    {currentMedianValues && currentMedianValues['2']
                         ? (
                             <div className="sm-col6 value">
                                 <span className="material-icons mb">apartment</span>
                                 <div>
-                                    {(this.numberFormat.format(Math.round(currentAverageValues['2'])))}
+                                    {(this.numberFormat.format(Math.round(currentMedianValues['2'])))}
                                     € m
                                     <sup>2</sup>
                                 </div>

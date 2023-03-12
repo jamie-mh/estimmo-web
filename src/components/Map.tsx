@@ -14,7 +14,7 @@ import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import {
-    AverageValueProperties,
+    MedianValueProperties,
     DepartmentProperties,
     MapBoxProperties,
     SectionProperties,
@@ -427,7 +427,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                     ['linear'],
                     [
                         'coalesce',
-                        ['get', filter.type.toString(), ['get', 'averageValues']],
+                        ['get', filter.type.toString(), ['get', 'medianValues']],
                         -1,
                     ],
                     -1,
@@ -441,7 +441,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     }
 
     private getMinMaxMedianPropertyValues(
-        collection: FeatureCollection<Geometry, AverageValueProperties>,
+        collection: FeatureCollection<Geometry, MedianValueProperties>,
         type: PropertyType,
     ): [number, number, number] {
         let min = 0;
@@ -449,7 +449,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         const values = [];
 
         for (const feature of collection.features) {
-            const value = feature.properties.averageValues?.[type];
+            const value = feature.properties.medianValues?.[type];
 
             if (!value) {
                 continue;
@@ -551,7 +551,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: regionsData.geojson,
         });
 
-        if (!regionsData.averageValues[filter.type]) {
+        if (!regionsData.medianValues[filter.type]) {
             this.showNoDataMessage();
         }
 
@@ -561,8 +561,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.setState({
             country: {
                 ...country,
-                averageValues: regionsData.averageValues,
-                averageValuesByYear: regionsData.averageValuesByYear,
+                medianValues: regionsData.medianValues,
+                medianValuesByYear: regionsData.medianValuesByYear,
                 valueStats,
                 name: 'France',
             },
@@ -597,8 +597,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                 region: {
                     ...region,
                     ...properties,
-                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                    averageValuesByYear: null,
+                    medianValues: JSON.parse(properties.medianValues) as MedianValueProperties['medianValues'],
+                    medianValuesByYear: null,
                     valueStats: region?.valueStats || null,
                 },
                 department: null,
@@ -646,7 +646,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedDepartments.geojson,
         });
 
-        if (!loadedDepartments.averageValues[filter.type]) {
+        if (!loadedDepartments.medianValues[filter.type]) {
             this.showNoDataMessage();
         }
 
@@ -658,8 +658,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.setState({
                 region: {
                     ...region,
-                    averageValues: loadedDepartments.averageValues,
-                    averageValuesByYear: loadedDepartments.averageValuesByYear,
+                    medianValues: loadedDepartments.medianValues,
+                    medianValuesByYear: loadedDepartments.medianValuesByYear,
                     valueStats,
                 },
                 departmentsBounds: loadedDepartments.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.geojson.bbox) : null,
@@ -705,8 +705,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                 department: {
                     ...department,
                     ...properties,
-                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                    averageValuesByYear: null,
+                    medianValues: JSON.parse(properties.medianValues) as MedianValueProperties['medianValues'],
+                    medianValuesByYear: null,
                     valueStats: region?.valueStats || null,
                 },
                 town: null,
@@ -752,7 +752,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedTowns.geojson,
         });
 
-        if (!loadedTowns.averageValues[filter.type]) {
+        if (!loadedTowns.medianValues[filter.type]) {
             this.showNoDataMessage();
         }
 
@@ -764,8 +764,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.setState({
                 department: {
                     ...department,
-                    averageValues: loadedTowns.averageValues,
-                    averageValuesByYear: loadedTowns.averageValuesByYear,
+                    medianValues: loadedTowns.medianValues,
+                    medianValuesByYear: loadedTowns.medianValuesByYear,
                     valueStats,
                 },
                 townsBounds: loadedTowns.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedTowns.geojson.bbox) : null,
@@ -807,8 +807,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                 town: {
                     ...town,
                     ...properties,
-                    averageValues: JSON.parse(properties.averageValues) as AverageValueProperties['averageValues'],
-                    averageValuesByYear: null,
+                    medianValues: JSON.parse(properties.medianValues) as MedianValueProperties['medianValues'],
+                    medianValuesByYear: null,
                     valueStats: town?.valueStats || null,
                     postCode: properties.postCode || '',
                 },
@@ -855,7 +855,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             data: loadedSections.geojson,
         });
 
-        if (!loadedSections.averageValues[filter.type]) {
+        if (!loadedSections.medianValues[filter.type]) {
             this.showNoDataMessage();
         }
 
@@ -866,8 +866,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             this.setState({
                 town: {
                     ...town,
-                    averageValues: loadedSections.averageValues,
-                    averageValuesByYear: loadedSections.averageValuesByYear,
+                    medianValues: loadedSections.medianValues,
+                    medianValuesByYear: loadedSections.medianValuesByYear,
                     valueStats,
                 },
             });
@@ -1144,8 +1144,8 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.setState({
             section: {
                 id: sectionId,
-                averageValues: sales.averageValues,
-                averageValuesByYear: sales.averageValuesByYear,
+                medianValues: sales.medianValues,
+                medianValuesByYear: sales.medianValuesByYear,
                 valueStats: null,
             },
         });
@@ -1286,8 +1286,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             region: {
                 id: place.id,
                 name: place.name,
-                averageValues: departments.averageValues,
-                averageValuesByYear: departments.averageValuesByYear,
+                medianValues: departments.medianValues,
+                medianValuesByYear: departments.medianValuesByYear,
                 valueStats,
             },
             department: null,
@@ -1321,8 +1321,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             department: {
                 id: place.id,
                 name: place.name,
-                averageValues: towns.averageValues,
-                averageValuesByYear: towns.averageValuesByYear,
+                medianValues: towns.medianValues,
+                medianValuesByYear: towns.medianValuesByYear,
                 valueStats,
             },
             town: null,
@@ -1354,8 +1354,8 @@ export default class Map extends React.Component<MapProps, MapState> {
                 id: place.id,
                 name: place.shortName,
                 postCode: place.postCode || '',
-                averageValues: sections.averageValues,
-                averageValuesByYear: sections.averageValuesByYear,
+                medianValues: sections.medianValues,
+                medianValuesByYear: sections.medianValuesByYear,
                 valueStats,
             },
             section: null,
