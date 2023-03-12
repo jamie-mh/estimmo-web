@@ -1,22 +1,20 @@
+import { Point } from 'geojson';
+
 import { ApiService } from './apiService';
-import { AddressLike } from '../data/addressLike';
+import { Place } from '../data/place';
 
 export class AddressService extends ApiService {
-    public async searchAddress(name: string, limit: number = 5): Promise<AddressLike[]> {
+    public async searchAddress(name: string, limit: number = 5): Promise<Place<Point>[]> {
         return this.makeGetRequest('/addresses', {
             name,
             limit,
         });
     }
 
-    public async searchPosition(latitude: number, longitude: number): Promise<AddressLike[]> {
+    public async searchPosition(latitude: number, longitude: number): Promise<Place<Point>[]> {
         return this.makeGetRequest('/addresses', {
             latitude,
             longitude,
         });
-    }
-
-    public async getAddress(id: string): Promise<AddressLike> {
-        return this.makeGetRequest(`/addresses/${id}`);
     }
 }

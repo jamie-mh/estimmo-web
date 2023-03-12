@@ -10,7 +10,6 @@ import './Map.scss';
 import { ToastOptions } from 'react-toastify';
 
 import { constants } from '../constants';
-import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import {
@@ -30,7 +29,6 @@ import { AddressService } from '../services/addressService';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
-import { SaidPlaceService } from '../services/saidPlaceService';
 import { formatDate } from '../utils/date.utils';
 
 mapbox.accessToken = constants.MapboxPublicToken;
@@ -70,7 +68,6 @@ export default class Map extends React.Component<MapProps, MapState> {
     private readonly placeService: PlaceService;
     private readonly estimateService: EstimateService;
     private readonly addressService: AddressService;
-    private readonly saidPlaceService: SaidPlaceService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -96,7 +93,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.placeService = new PlaceService();
         this.estimateService = new EstimateService();
         this.addressService = new AddressService();
-        this.saidPlaceService = new SaidPlaceService();
     }
 
     public componentDidMount(): void {
@@ -1249,7 +1245,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<Place | null> {
+    private async getPlaceFromCoordinates(coordinates: Coordinates): Promise<Place<Geometry> | null> {
         const places = await this.placeService.getPlacesAtCoordinates(coordinates);
 
         if (places.length === 0) {
@@ -1261,7 +1257,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         return places[0];
     }
 
-    private async loadRegionPlace(place: Place): Promise<void> {
+    private async loadRegionPlace(place: Place<Geometry>): Promise<void> {
         if (!this.map || place.type !== PlaceType.REGION) {
             return;
         }
@@ -1297,7 +1293,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadDepartmentPlace(place: Place): Promise<void> {
+    private async loadDepartmentPlace(place: Place<Geometry>): Promise<void> {
         if (!this.map || place.type !== PlaceType.DEPARTMENT) {
             return;
         }
@@ -1331,7 +1327,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadTownPlace(place: Place): Promise<void> {
+    private async loadTownPlace(place: Place<Geometry>): Promise<void> {
         if (!this.map || place.type !== PlaceType.TOWN) {
             return;
         }
@@ -1362,7 +1358,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadSectionPlace(place: Place): Promise<void> {
+    private async loadSectionPlace(place: Place<Geometry>): Promise<void> {
         if (!this.map || place.type !== PlaceType.SECTION) {
             return;
         }
@@ -1374,23 +1370,15 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.setFilter('sections-clickable', filter);
     }
 
-    private async loadAddressLikePlace(place: Place): Promise<void> {
-        if (!this.map || (place.type !== PlaceType.ADDRESS && place.type !== PlaceType.SAID_PLACE)) {
+    private loadPlaceAtPoint(place: Place<Point>): void {
+        if (!this.map || !place.geometry) {
             return;
         }
 
-        let addressLike: AddressLike;
-
-        if (place.type === PlaceType.ADDRESS) {
-            addressLike = await this.addressService.getAddress(place.id);
-        } else {
-            addressLike = await this.saidPlaceService.getSaidPlace(place.id);
-        }
-
-        this.showLocationMarker([addressLike.coordinates.longitude, addressLike.coordinates.latitude]);
+        this.showLocationMarker([place.geometry.coordinates[1], place.geometry.coordinates[0]]);
     }
 
-    public async loadPlaceHierarchy(place: Place): Promise<void> {
+    public async loadPlaceHierarchy(place: Place<Geometry>): Promise<void> {
         if (place.parent) {
             await this.loadPlaceHierarchy(place.parent);
         }
@@ -1412,9 +1400,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             await this.loadSectionPlace(place);
             break;
 
-        case PlaceType.ADDRESS:
+        case PlaceType.STREET:
         case PlaceType.SAID_PLACE:
-            await this.loadAddressLikePlace(place);
+        case PlaceType.ADDRESS:
+            this.loadPlaceAtPoint(place as Place<Point>);
             break;
 
         default:
@@ -1422,7 +1411,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
     }
 
-    public async moveToPlace(place: Place): Promise<void> {
+    public async moveToPlace(place: Place<Geometry>): Promise<void> {
         if (!this.map) {
             return;
         }

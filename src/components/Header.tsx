@@ -1,3 +1,4 @@
+import { Geometry } from 'geojson';
 import React from 'react';
 
 import Autocomplete from './Autocomplete';
@@ -13,13 +14,13 @@ interface HeaderProps {
     onHomeClick: () => void;
     onEstimateClick: () => void;
     onAboutClick: () => void;
-    onSearchClick: (place: Place) => void;
+    onSearchClick: (place: Place<Geometry>) => void;
 }
 
 interface HeaderState {
     isNavOpen: boolean;
     searchSuggestions: AutocompleteSuggestion[];
-    places: Place[];
+    places: Place<Geometry>[];
 }
 
 export default class Header extends React.Component<HeaderProps, HeaderState> {
@@ -128,8 +129,9 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                 case PlaceType.REGION: subLabel = 'Région'; break;
                 case PlaceType.DEPARTMENT: subLabel = 'Département'; break;
                 case PlaceType.TOWN: subLabel = 'Commune'; break;
-                case PlaceType.ADDRESS: subLabel = 'Adresse'; break;
+                case PlaceType.STREET: subLabel = 'Voie'; break;
                 case PlaceType.SAID_PLACE: subLabel = 'Lieu dit'; break;
+                case PlaceType.ADDRESS: subLabel = 'Adresse'; break;
                 default: break;
                 }
 

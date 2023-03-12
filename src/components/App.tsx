@@ -1,3 +1,4 @@
+import { Geometry } from 'geojson';
 import React from 'react';
 import {
     ToastContainer,
@@ -190,7 +191,7 @@ export default class App extends React.Component<AppProps, AppState> {
         await this.mapRef.current?.zoomToParentCollection(level);
     }
 
-    private async searchClick(place: Place): Promise<void> {
+    private async searchClick(place: Place<Geometry>): Promise<void> {
         await this.mapRef.current?.moveToPlace(place);
     }
 

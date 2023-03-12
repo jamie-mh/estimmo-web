@@ -1,14 +1,14 @@
+import { Point } from 'geojson';
 import React, { ChangeEvent, FormEvent } from 'react';
 import { ToastOptions } from 'react-toastify';
 import { debounce } from 'ts-debounce';
 
 import Modal from './Modal';
-import { AddressLike } from '../data/addressLike';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
+import { Place } from '../data/place';
 import { PropertyType } from '../data/propertyType';
 import { AddressService } from '../services/addressService';
-
 import './EstimateModal.scss';
 
 interface EstimateModalProps {
@@ -18,7 +18,7 @@ interface EstimateModalProps {
 }
 
 interface EstimateModalState {
-    addressSuggestions: AddressLike[];
+    addressSuggestions: Place<Point>[];
     currentlyGeolocating: boolean;
     currentlyEstimating: boolean;
     currentlySearching: boolean;
@@ -105,11 +105,15 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                 return;
             }
 
-            const feature = addressSearch[0];
+            const place = addressSearch[0];
+
+            if (!place.geometry) {
+                return;
+            }
 
             coordinates = {
-                longitude: feature.coordinates.longitude,
-                latitude: feature.coordinates.latitude,
+                longitude: place.geometry.coordinates[0],
+                latitude: place.geometry.coordinates[1],
             };
         }
 
@@ -175,12 +179,16 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
         const suggestion = suggestions[0];
 
+        if (!suggestion.geometry) {
+            return;
+        }
+
         this.setState({
             currentlyGeolocating: false,
             addressName: suggestion.name,
             coordinates: {
-                longitude: suggestion.coordinates.longitude,
-                latitude: suggestion.coordinates.latitude,
+                longitude: suggestion.geometry.coordinates[0],
+                latitude: suggestion.geometry.coordinates[1],
             },
         });
     }
@@ -192,11 +200,15 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         await this.updateAddressSuggestions();
     }
 
-    private onAddressSuggestionClick(address: AddressLike): void {
+    private onAddressSuggestionClick(address: Place<Point>): void {
+        if (!address.geometry) {
+            return;
+        }
+
         this.setState({
             coordinates: {
-                longitude: address.coordinates.longitude,
-                latitude: address.coordinates.latitude,
+                longitude: address.geometry.coordinates[1],
+                latitude: address.geometry.coordinates[0],
             },
             addressName: address.name,
         });

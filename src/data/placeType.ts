@@ -3,6 +3,7 @@ export enum PlaceType {
     DEPARTMENT = 2,
     TOWN = 3,
     SECTION = 4,
-    ADDRESS = 5,
+    STREET = 5,
     SAID_PLACE = 6,
+    ADDRESS = 7,
 }
