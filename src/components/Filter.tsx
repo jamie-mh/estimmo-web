@@ -93,6 +93,8 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                                     }}
                                 >
                                     <option value="">Toutes les années</option>
+                                    <option value="2014">2014</option>
+                                    <option value="2015">2015</option>
                                     <option value="2016">2016</option>
                                     <option value="2017">2017</option>
                                     <option value="2018">2018</option>
