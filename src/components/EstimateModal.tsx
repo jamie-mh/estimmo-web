@@ -207,8 +207,8 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
         this.setState({
             coordinates: {
-                longitude: address.geometry.coordinates[1],
-                latitude: address.geometry.coordinates[0],
+                longitude: address.geometry.coordinates[0],
+                latitude: address.geometry.coordinates[1],
             },
             addressName: address.name,
         });

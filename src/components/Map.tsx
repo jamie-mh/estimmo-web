@@ -1375,7 +1375,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        this.showLocationMarker([place.geometry.coordinates[1], place.geometry.coordinates[0]]);
+        this.showLocationMarker([place.geometry.coordinates[0], place.geometry.coordinates[1]]);
     }
 
     public async loadPlaceHierarchy(place: Place<Geometry>): Promise<void> {
