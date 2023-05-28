@@ -25,7 +25,6 @@ import { MapFilter } from '../data/mapFilter';
 import { Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PropertyType } from '../data/propertyType';
-import { AddressService } from '../services/addressService';
 import { CadastreService } from '../services/cadastreService';
 import { EstimateService } from '../services/estimateService';
 import { PlaceService } from '../services/placeService';
@@ -67,7 +66,6 @@ export default class Map extends React.Component<MapProps, MapState> {
     private readonly cadastreService: CadastreService;
     private readonly placeService: PlaceService;
     private readonly estimateService: EstimateService;
-    private readonly addressService: AddressService;
 
     public constructor(props: MapProps) {
         super(props);
@@ -92,7 +90,6 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.cadastreService = new CadastreService();
         this.placeService = new PlaceService();
         this.estimateService = new EstimateService();
-        this.addressService = new AddressService();
     }
 
     public componentDidMount(): void {

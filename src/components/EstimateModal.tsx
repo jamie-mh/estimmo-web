@@ -7,8 +7,9 @@ import Modal from './Modal';
 import { Coordinates } from '../data/coordinates';
 import { EstimateRequest } from '../data/estimate';
 import { Place } from '../data/place';
+import { PlaceType } from '../data/placeType';
 import { PropertyType } from '../data/propertyType';
-import { AddressService } from '../services/addressService';
+import { PlaceService } from '../services/placeService';
 import './EstimateModal.scss';
 
 interface EstimateModalProps {
@@ -32,11 +33,11 @@ interface EstimateModalState {
 }
 
 export default class EstimateModal extends React.Component<EstimateModalProps, EstimateModalState> {
-    private addressService: AddressService;
+    private placeService: PlaceService;
 
     public constructor(props: EstimateModalProps) {
         super(props);
-        this.addressService = new AddressService();
+        this.placeService = new PlaceService();
         this.state = {
             addressSuggestions: [],
             currentlyGeolocating: false,
@@ -63,7 +64,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         this.setState({ currentlySearching: true });
 
         try {
-            suggestions = await this.addressService.searchAddress(addressName);
+            suggestions = await this.placeService.getPlacesByName(addressName, PlaceType.ADDRESS);
         } catch {
             const { onFail } = this.props;
             onFail('Une erreur est survenue lors de la recherche d\'adresse', {});
@@ -72,7 +73,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             this.setState({ currentlySearching: false });
         }
 
-        this.setState({ addressSuggestions: suggestions });
+        this.setState({ addressSuggestions: suggestions as Place<Point>[] });
     }, 500);
 
     private async submit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -95,7 +96,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             let addressSearch;
 
             try {
-                addressSearch = await this.addressService.searchAddress(addressName, 1);
+                addressSearch = await this.placeService.getPlacesByName(addressName, PlaceType.ADDRESS, 1);
             } catch {
                 addressSearch = null;
             }
@@ -111,9 +112,11 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                 return;
             }
 
+            const point = place.geometry as Point;
+
             coordinates = {
-                longitude: place.geometry.coordinates[0],
-                latitude: place.geometry.coordinates[1],
+                longitude: point.coordinates[0],
+                latitude: point.coordinates[1],
             };
         }
 
@@ -132,10 +135,15 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         }
     }
 
-    private getPosition(): Promise<GeolocationPosition> {
-        return new Promise<GeolocationPosition>((resolve, reject): void => {
+    private getCoordinates(): Promise<Coordinates> {
+        return new Promise<Coordinates>((resolve, reject): void => {
             navigator.geolocation.getCurrentPosition((position) => {
-                resolve(position);
+                const coordinates: Coordinates = {
+                    longitude: position.coords.longitude,
+                    latitude: position.coords.latitude,
+                };
+
+                resolve(coordinates);
             }, (error) => {
                 reject(error);
             }, {
@@ -154,10 +162,10 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             onFail(message, {});
         };
 
-        let position;
+        let coordinates;
 
         try {
-            position = await this.getPosition();
+            coordinates = await this.getCoordinates();
         } catch {
             fail('Une erreur est survenue lors de la géolocalisation');
             return;
@@ -166,7 +174,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         let suggestions;
 
         try {
-            suggestions = await this.addressService.searchPosition(position.coords.latitude, position.coords.longitude);
+            suggestions = await this.placeService.getPlacesAtCoordinates(coordinates, PlaceType.ADDRESS);
         } catch {
             fail('Une erreur est survenue lors de la recherche d\'addresse');
             return;
@@ -177,18 +185,18 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             return;
         }
 
-        const suggestion = suggestions[0];
+        const place = await this.placeService.getPlaceHierarchy(suggestions[0].id, suggestions[0].type) as Place<Point>;
 
-        if (!suggestion.geometry) {
+        if (!place.geometry) {
             return;
         }
 
         this.setState({
             currentlyGeolocating: false,
-            addressName: suggestion.name,
+            addressName: place.name,
             coordinates: {
-                longitude: suggestion.geometry.coordinates[0],
-                latitude: suggestion.geometry.coordinates[1],
+                longitude: place.geometry.coordinates[0],
+                latitude: place.geometry.coordinates[1],
             },
         });
     }
@@ -200,17 +208,19 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         await this.updateAddressSuggestions();
     }
 
-    private onAddressSuggestionClick(address: Place<Point>): void {
-        if (!address.geometry) {
+    private async onAddressSuggestionClick(suggestion: Place<Point>): Promise<void> {
+        const place = await this.placeService.getPlaceHierarchy(suggestion.id, suggestion.type) as Place<Point>;
+
+        if (!place.geometry) {
             return;
         }
 
         this.setState({
             coordinates: {
-                longitude: address.geometry.coordinates[0],
-                latitude: address.geometry.coordinates[1],
+                longitude: place.geometry.coordinates[0],
+                latitude: place.geometry.coordinates[1],
             },
-            addressName: address.name,
+            addressName: suggestion.name,
         });
     }
 
@@ -235,8 +245,8 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     role="button"
                     tabIndex={0}
                     key={address.id}
-                    onClick={(): void => { this.onAddressSuggestionClick(address); }}
-                    onKeyDown={(event): void => { if (event.key === 'Enter') { this.onAddressSuggestionClick(address); } }}
+                    onClick={async (): Promise<void> => { await this.onAddressSuggestionClick(address); }}
+                    onKeyDown={async (event): Promise<void> => { if (event.key === 'Enter') { await this.onAddressSuggestionClick(address); } }}
                 >
                     {address.name}
                 </div>
