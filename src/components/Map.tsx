@@ -974,7 +974,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
             const previousButton = document.createElement('button');
             previousButton.className = 'link';
-            previousButton.innerHTML = 'Previous';
+            previousButton.innerHTML = 'Précédent';
 
             if (featureIndex === 0) {
                 previousButton.disabled = true;
