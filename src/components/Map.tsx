@@ -101,7 +101,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.map = new mapbox.Map({
             container: this.mapElement.current,
-            style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh?optimize=true',
+            style: 'mapbox://styles/jamiemh/ckzd02xxi005414p975hwdbkh',
             bounds: regionsBounds,
             fitBoundsOptions: this.getFitBoundsOptions(),
         });
