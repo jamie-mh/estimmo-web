@@ -1,12 +1,12 @@
-import { Point } from 'geojson';
-import React, { ChangeEvent, FormEvent } from 'react';
-import { ToastOptions } from 'react-toastify';
+import { type Point } from 'geojson';
+import React, { type ChangeEvent, type SubmitEvent } from 'react';
+import { type ToastOptions } from 'react-toastify';
 import { debounce } from 'ts-debounce';
 
 import Modal from './Modal';
-import { Coordinates } from '../data/coordinates';
-import { EstimateRequest } from '../data/estimate';
-import { Place } from '../data/place';
+import { type Coordinates } from '../data/coordinates';
+import { type EstimateRequest } from '../data/estimate';
+import { type Place } from '../data/place';
 import { PlaceType } from '../data/placeType';
 import { PropertyType } from '../data/propertyType';
 import { PlaceService } from '../services/placeService';
@@ -76,7 +76,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         this.setState({ addressSuggestions: suggestions as Place<Point>[] });
     }, 500);
 
-    private async submit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    private async submit(event: SubmitEvent): Promise<void> {
         event.preventDefault();
 
         const {

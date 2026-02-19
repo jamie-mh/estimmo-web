@@ -1,4 +1,4 @@
-@import "../scss/values";
+@use "../scss/values";
 
 #head {
     position: fixed;
@@ -8,7 +8,7 @@
     z-index: 100;
 
     &, .wrapper {
-        height: $header_height_sm;
+        height: values.$header_height_sm;
     }
 
     .wrapper {
@@ -17,9 +17,9 @@
     }
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #head, #head .wrapper {
-        height: $header_height_md;
+        height: values.$header_height_md;
     }
 }
 
@@ -30,7 +30,7 @@
     padding: 0 12px;
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #open-nav {
         display: none;
     }
@@ -38,19 +38,19 @@
 
 #logo {
     padding: 0;
-    background-color: $neutral_100;
+    background-color: values.$neutral_100;
     border: none;
     cursor: pointer;
 }
 
 #logo img {
     display: block;
-    height: $logo_height_sm;
+    height: values.$logo_height_sm;
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #logo img {
-        height: $logo_height_md;
+        height: values.$logo_height_md;
     }
 }
 
@@ -59,22 +59,22 @@
 
     input {
         width: 100%;
-        height: $search_height_sm;
+        height: values.$search_height_sm;
     }
 
     .autocomplete .suggestions {
-        top: $search_height_sm;
+        top: values.$search_height_sm;
     }
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #search {
         input {
-            height: $search_height_md;
+            height: values.$search_height_md;
         }
 
         .autocomplete .suggestions {
-            top: $search_height_md;
+            top: values.$search_height_md;
         }
     }
 }
@@ -102,19 +102,19 @@
         width: 100%;
         text-decoration: none;
         text-align: left;;
-        color: $text_500;
+        color: values.$text_500;
         padding: 12px 20px;
-        border-bottom: solid 1px $neutral_500;
+        border-bottom: solid 1px values.$neutral_500;
         transition: border-color .2s ease;
         font-weight: normal;
 
         &:hover {
-            border-color: $primary_500;
+            border-color: values.$primary_500;
         }
     }
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #nav {
         position: static;
         background: transparent;
@@ -133,7 +133,7 @@
             float: left;
 
             &:hover {
-                border-color: $primary_500;
+                border-color: values.$primary_500;
             }
         }
     }
@@ -141,12 +141,12 @@
 
 #close-nav {
     width: 100%;
-    height: $header_height_sm;
-    background: $neutral_500;
+    height: values.$header_height_sm;
+    background: values.$neutral_500;
     border: 0;
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #close-nav {
         display: none;
     }
@@ -168,12 +168,12 @@
 
 #loader {
     height: 4px;
-    background: $primary_100;
+    background: values.$primary_100;
 
     .value {
         width: 100%;
         height: 100%;
-        background: $primary_500;
+        background: values.$primary_500;
         animation: loaderAnimation 1s infinite linear;
         transform-origin: 0% 50%;
     }

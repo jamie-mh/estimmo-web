@@ -1,9 +1,11 @@
-@import "../node_modules/normalize.css/normalize.css";
+@use "sass:meta";
+@use "scss/utility";
 
-@import "scss/utility";
-@import "scss/grid";
-@import "scss/global";
+@use "../node_modules/normalize.css/normalize.css";
 
-@import "scss/components/breadcrumbs";
-@import "scss/components/button";
-@import "scss/components/form";
+@include meta.load-css("scss/grid");
+@include meta.load-css("scss/global");
+
+@include meta.load-css("scss/components/breadcrumbs");
+@include meta.load-css("scss/components/button");
+@include meta.load-css("scss/components/form");

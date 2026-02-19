@@ -1,4 +1,4 @@
-@import "../values";
+@use "../values";
 
 .breadcrumbs {
 
@@ -6,7 +6,7 @@
     button.link:not(:last-of-type)::after {
         display: inline-block;
         content: '/';
-        color: $text_200;
+        color: values.$text_200;
         margin: 0 8px;
     }
 }

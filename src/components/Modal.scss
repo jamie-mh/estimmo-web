@@ -1,4 +1,4 @@
-@import "../scss/values";
+@use "../scss/values";
 
 .modal-wrap {
     position: fixed;
@@ -40,8 +40,8 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        background: $neutral_400;
-        border-bottom: solid 1px $neutral_600;
+        background: values.$neutral_400;
+        border-bottom: solid 1px values.$neutral_600;
 
         .title {
             font-size: 22px;
@@ -55,10 +55,10 @@
             border: 0;
             outline: 0;
             cursor: pointer;
-            color: $text_200;
+            color: values.$text_200;
 
             &:hover {
-                color: $text_500;
+                color: values.$text_500;
             }
         }
     }
@@ -70,7 +70,7 @@
     }
 }
 
-@media (min-width: $break_md) {
+@media (min-width: values.$break_md) {
     .modal-wrap {
         .modal > .header {
             padding: 20px 30px;

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { MapFilter } from '../data/mapFilter';
+import { type MapFilter } from '../data/mapFilter';
 import { PropertyType } from '../data/propertyType';
 
 import './Filter.scss';

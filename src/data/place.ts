@@ -1,5 +1,5 @@
-import { Geometry } from 'geojson';
-import { PlaceType } from './placeType';
+import { type Geometry } from 'geojson';
+import { type PlaceType } from './placeType';
 
 export interface Place<T extends Geometry> {
     type: PlaceType;

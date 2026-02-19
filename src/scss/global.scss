@@ -1,12 +1,12 @@
-@import "values";
+@use "values";
 
 * {
     box-sizing: border-box;
 }
 
 ::selection {
-    background: rgba($primary_500, .4);
-    color: $text_500;
+    background: rgba(values.$primary_500, .4);
+    color: values.$text_500;
 }
 
 html, body {
@@ -15,7 +15,7 @@ html, body {
 }
 
 body {
-    font-family: $font_primary;
+    font-family: values.$font_primary;
     font-weight: 400;
     font-size: 16px;
     line-height: 26px;
@@ -32,7 +32,7 @@ h1 {
 }
 
 a {
-    color: $accent_600;
+    color: values.$accent_600;
     outline: none;
     text-decoration: none;
 }
@@ -57,11 +57,11 @@ ul li:not(:last-of-type) {
 button.link {
     border: none;
     background: none;
-    color: $accent_600;
+    color: values.$accent_600;
     padding: 0;
 
     &:disabled {
-        color: $text_100;
+        color: values.$text_100;
 
         &:hover {
             cursor: default;

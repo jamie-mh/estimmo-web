@@ -1,8 +1,8 @@
-import { EChartsOption } from 'echarts';
+import { type EChartsOption } from 'echarts';
 import ReactECharts from 'echarts-for-react';
 import React from 'react';
 
-import { SelectedFeature } from '../data/featureProperties';
+import { type SelectedFeature } from '../data/featureProperties';
 import { PropertyType } from '../data/propertyType';
 import './InfoBox.scss';
 
@@ -20,7 +20,7 @@ export default class InfoBox extends React.Component<InfoBoxProps, InfoBoxState>
         maximumFractionDigits: 0,
     });
 
-    private currentMedianValuesByYear: Record<PropertyType, Record<number, number> | undefined> | null = null;
+    private currentMedianValuesByYear: Record<PropertyType, Record<number, number>> | null = null;
 
     public constructor(props: InfoBoxProps) {
         super(props);

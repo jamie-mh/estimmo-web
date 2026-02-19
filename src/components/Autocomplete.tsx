@@ -1,7 +1,7 @@
-import React, { ChangeEvent } from 'react';
+import React, { type ChangeEvent } from 'react';
 import { debounce } from 'ts-debounce';
 
-import { AutocompleteSuggestion } from '../data/autocompleteSuggestion';
+import { type AutocompleteSuggestion } from '../data/autocompleteSuggestion';
 import './Autocomplete.scss';
 
 interface AutocompleteProps {
@@ -24,7 +24,7 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
         disabled: false,
     };
 
-    private wrapperRef: React.RefObject<HTMLDivElement>;
+    private wrapperRef: React.RefObject<HTMLDivElement|null>;
 
     public constructor(props: AutocompleteProps) {
         super(props);

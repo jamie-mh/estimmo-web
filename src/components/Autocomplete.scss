@@ -1,4 +1,4 @@
-@import "../scss/values";
+@use "../scss/values";
 
 .autocomplete {
     position: relative;
@@ -31,17 +31,17 @@
             flex-direction: column;
 
             .sub-label {
-                color: $text_200;
+                color: values.$text_200;
                 text-transform: uppercase;
             }
         }
 
         .item.focused {
-            background: $neutral_400;
+            background: values.$neutral_400;
         }
 
         .item:not(:last-of-type) {
-            border-bottom: solid 1px $neutral_600;
+            border-bottom: solid 1px values.$neutral_600;
         }
     }
 
@@ -52,7 +52,7 @@
         position: absolute;
         top: 10px;
         right: 10px;
-        border: 2px solid $primary_500;
+        border: 2px solid values.$primary_500;
         border-bottom-color: transparent;
         border-radius: 50%;
         box-sizing: border-box;

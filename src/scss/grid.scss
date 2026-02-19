@@ -1,9 +1,9 @@
 @use "sass:math";
-@import "values";
+@use "values";
 
 .container {
     width: 100%;
-    max-width: $break_lg;
+    max-width: values.$break_lg;
     position: relative;
     margin-right: auto;
     margin-left: auto;
@@ -241,7 +241,7 @@
     order: 1;
 }
 
-@media (min-width: $break_md) {
+@media (min-width: values.$break_md) {
     .md-col,
     .md-col1,
     .md-col2,
@@ -430,7 +430,7 @@
     }
 }
 
-@media ($break_lg) {
+@media (values.$break_lg) {
     .lg-col,
     .lg-col1,
     .lg-col2,

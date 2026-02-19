@@ -1,49 +1,51 @@
+@use "sass:color";
+
 // Colours
 $primary_500: #32a0ff;
-$primary_400: lighten($primary_500, 4);
-$primary_300: lighten($primary_500, 8);
-$primary_200: lighten($primary_500, 16);
-$primary_100: lighten($primary_500, 32);
-$primary_600: darken($primary_500, 4);
-$primary_700: darken($primary_500, 8);
-$primary_800: darken($primary_500, 12);
-$primary_900: darken($primary_500, 18);
+$primary_400: color.adjust($primary_500, $lightness: 4%);
+$primary_300: color.adjust($primary_500, $lightness: 8%);
+$primary_200: color.adjust($primary_500, $lightness: 16%);
+$primary_100: color.adjust($primary_500, $lightness: 32%);
+$primary_600: color.adjust($primary_500, $lightness: -4%);
+$primary_700: color.adjust($primary_500, $lightness: -8%);
+$primary_800: color.adjust($primary_500, $lightness: -12%);
+$primary_900: color.adjust($primary_500, $lightness: -18%);
 
 $accent_500: #f1911d;
-$accent_400: lighten($accent_500, 2);
-$accent_300: lighten($accent_500, 4);
-$accent_200: lighten($accent_500, 8);
-$accent_100: lighten($accent_500, 16);
-$accent_600: darken($accent_500, 2);
-$accent_700: darken($accent_500, 4);
-$accent_800: darken($accent_500, 8);
-$accent_900: darken($accent_500, 16);
+$accent_400: color.adjust($accent_500, $lightness: 2%);
+$accent_300: color.adjust($accent_500, $lightness: 4%);
+$accent_200: color.adjust($accent_500, $lightness: 8%);
+$accent_100: color.adjust($accent_500, $lightness: 16%);
+$accent_600: color.adjust($accent_500, $lightness: -2%);
+$accent_700: color.adjust($accent_500, $lightness: -4%);
+$accent_800: color.adjust($accent_500, $lightness: -8%);
+$accent_900: color.adjust($accent_500, $lightness: -16%);
 
 $neutral_500: #eee;
-$neutral_100: lighten($neutral_500, 8);
-$neutral_200: lighten($neutral_500, 6);
-$neutral_300: lighten($neutral_500, 4);
-$neutral_400: lighten($neutral_500, 2);
-$neutral_600: darken($neutral_500, 2);
-$neutral_700: darken($neutral_500, 4);
-$neutral_800: darken($neutral_500, 6);
-$neutral_900: darken($neutral_500, 8);
+$neutral_100: color.adjust($neutral_500, $lightness: 8%);
+$neutral_200: color.adjust($neutral_500, $lightness: 6%);
+$neutral_300: color.adjust($neutral_500, $lightness: 4%);
+$neutral_400: color.adjust($neutral_500, $lightness: 2%);
+$neutral_600: color.adjust($neutral_500, $lightness: -2%);
+$neutral_700: color.adjust($neutral_500, $lightness: -4%);
+$neutral_800: color.adjust($neutral_500, $lightness: -6%);
+$neutral_900: color.adjust($neutral_500, $lightness: -8%);
 
 $text_500: #212121;
-$text_100: lighten($text_500, 48);
-$text_200: lighten($text_500, 32);
-$text_300: lighten($text_500, 16);
-$text_400: lighten($text_500, 8);
-$text_600: darken($text_500, 2);
-$text_700: darken($text_500, 4);
-$text_800: darken($text_500, 6);
-$text_900: darken($text_500, 8);
+$text_100: color.adjust($text_500, $lightness: 48%);
+$text_200: color.adjust($text_500, $lightness: 32%);
+$text_300: color.adjust($text_500, $lightness: 16%);
+$text_400: color.adjust($text_500, $lightness: 8%);
+$text_600: color.adjust($text_500, $lightness: -2%);
+$text_700: color.adjust($text_500, $lightness: -4%);
+$text_800: color.adjust($text_500, $lightness: -6%);
+$text_900: color.adjust($text_500, $lightness: -8%);
 
 $text_inv_500: #fff;
-$text_inv_600: darken($text_inv_500, 2);
-$text_inv_700: darken($text_inv_500, 4);
-$text_inv_800: darken($text_inv_500, 6);
-$text_inv_900: darken($text_inv_500, 8);
+$text_inv_600: color.adjust($text_inv_500, $lightness: -2%);
+$text_inv_700: color.adjust($text_inv_500, $lightness: -4%);
+$text_inv_800: color.adjust($text_inv_500, $lightness: -6%);
+$text_inv_900: color.adjust($text_inv_500, $lightness: -8%);
 
 // Fonts
 $font_primary: 'Rubik', sans-serif;

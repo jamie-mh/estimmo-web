@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 import { constants } from '../constants';
-import { RequestParams } from '../data/requestParams';
+import { type RequestParams } from '../data/requestParams';
 
 export abstract class ApiService {
     protected async makeGetRequest<T>(path: string, params: RequestParams = {}): Promise<T> {

@@ -1,10 +1,10 @@
-@import "../scss/values";
+@use "../scss/values";
 
 .estimate-type-radio {
     label {
         display: block;
         text-align: center;
-        border: solid 1px $neutral_600;
+        border: solid 1px values.$neutral_600;
         cursor: pointer;
         margin-bottom: 0;
         border-radius: 8px;
@@ -23,11 +23,11 @@
     }
 
     input:checked + label {
-        background: $neutral_400;
+        background: values.$neutral_400;
     }
 }
 
-@media (min-width: $break_md) {
+@media (min-width: values.$break_md) {
     .estimate-type-radio label {
         font-size: 22px;
         padding: 30px;
@@ -63,11 +63,11 @@
         }
 
         .item:hover {
-            background: $neutral_400;
+            background: values.$neutral_400;
         }
 
         .item:not(:last-of-type) {
-            border-bottom: solid 1px $neutral_600;
+            border-bottom: solid 1px values.$neutral_600;
         }
     }
 
@@ -84,7 +84,7 @@
         position: absolute;
         top: 14px;
         right: 14px;
-        border: 2px solid $primary_500;
+        border: 2px solid values.$primary_500;
         border-bottom-color: transparent;
         border-radius: 50%;
         box-sizing: border-box;

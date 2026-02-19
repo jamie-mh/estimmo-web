@@ -1,7 +1,8 @@
-@import "../values";
+@use "sass:color";
+@use "../values";
 
 form {
-    @include clearfix;
+    @include values.clearfix;
     margin: 0;
 
     .button[type="submit"]:first-of-type {
@@ -13,7 +14,7 @@ form {
     }
 
     .input-group {
-        @include clearfix;
+        @include values.clearfix;
         margin-bottom: 20px;
     }
 }
@@ -27,7 +28,7 @@ label {
     margin-bottom: 8px;
 
     span {
-        color: darken($accent_500, 10);
+        color: color.adjust(values.$accent_500, $lightness: -10%);
         margin-right: 10px;
     }
 
@@ -41,16 +42,16 @@ input, select, textarea {
     font-size: 14px;
     height: 50px;
     padding: 0 16px;
-    border: solid 2px $neutral_600;
+    border: solid 2px values.$neutral_600;
     border-radius: 8px;
     transition: border .2s ease;
-    background: $neutral_300;
-    color: $text_700;
-    font-family: $font_primary, 'Material Icons';
+    background: values.$neutral_300;
+    color: values.$text_700;
+    font-family: values.$font_primary, 'Material Icons';
 
     &:focus, &:active {
         outline: none;
-        border: solid 2px $primary_500;
+        border: solid 2px values.$primary_500;
     }
 }
 
@@ -62,11 +63,11 @@ textarea {
 }
 
 input:disabled, select:disabled, textarea:disabled {
-    background: darken($neutral_500, 4);
+    background: color.adjust(values.$neutral_500, $lightness: -4%);
 }
 
 textarea {
-    font-family: $font_primary;
+    font-family: values.$font_primary;
     font-size: 14px;
     line-height: 26px;
 }

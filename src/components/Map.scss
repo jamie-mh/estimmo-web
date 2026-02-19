@@ -1,4 +1,4 @@
-@import "../scss/values";
+@use "../scss/values";
 
 #map {
     position: absolute;
@@ -16,7 +16,7 @@
 
     .mapboxgl-popup {
         z-index: 99;
-        font-family: $font_primary;
+        font-family: values.$font_primary;
     }
 
     .mapboxgl-popup-close-button {
@@ -60,7 +60,7 @@
                     flex-direction: column;
 
                     span {
-                        color: $accent_500;
+                        color: values.$accent_500;
                         font-size: 32px;
                         margin-bottom: 4px;
                     }
@@ -95,7 +95,7 @@
     }
 }
 
-@media (min-width: $break_md) {
+@media (min-width: values.$break_md) {
     #map .mapboxgl-popup {
         z-index: 98;
     }

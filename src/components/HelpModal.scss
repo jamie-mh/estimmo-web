@@ -1,4 +1,4 @@
-@import "../scss/values";
+@use "../scss/values";
 
 .help-features {
     .item {
@@ -8,6 +8,6 @@
     .material-icons {
         display: block;
         font-size: 32px;
-        color: $accent_500;
+        color: values.$accent_500;
     }
 }

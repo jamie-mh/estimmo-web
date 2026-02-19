@@ -1,8 +1,8 @@
-@import "../scss/values";
+@use "../scss/values";
 
 #filter {
     position: absolute;
-    top: $header_height_sm + 10px;
+    top: values.$header_height_sm + 10px;
     left: 10px;
     z-index: 98;
 
@@ -34,9 +34,9 @@
     }
 }
 
-@media (min-width: $break_md) {
+@media (min-width: values.$break_md) {
     #filter {
-        top: $header_height_md + 30px;
+        top: values.$header_height_md + 30px;
         left: 30px;
 
         .dropdown {

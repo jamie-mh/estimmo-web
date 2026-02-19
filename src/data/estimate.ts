@@ -1,5 +1,5 @@
-import { Coordinates } from './coordinates';
-import { PropertyType } from './propertyType';
+import { type Coordinates } from './coordinates';
+import { type PropertyType } from './propertyType';
 
 export interface EstimateRequest {
     type: PropertyType;

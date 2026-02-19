@@ -1,4 +1,4 @@
-@import "../scss/values";
+@use "../scss/values";
 
 #info-box {
     position: absolute;
@@ -26,7 +26,7 @@
                 small {
                     font-size: 14px;
                     vertical-align: middle;
-                    color: $text_200;
+                    color: values.$text_200;
                     margin-left: 8px;
                 }
             }
@@ -55,7 +55,7 @@
 
         .material-icons {
             font-size: 24px;
-            color: $accent_800;
+            color: values.$accent_800;
         }
     }
 
@@ -82,9 +82,9 @@
 
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #info-box {
-        top: $header_height_md + 30px;
+        top: values.$header_height_md + 30px;
         right: 30px;
         bottom: auto;
         left: auto;

@@ -1,7 +1,7 @@
 import React from 'react';
-import { ToastOptions } from 'react-toastify';
+import { type ToastOptions } from 'react-toastify';
 
-import { Coordinates } from '../data/coordinates';
+import { type Coordinates } from '../data/coordinates';
 
 import './Geolocate.scss';
 

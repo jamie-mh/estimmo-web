@@ -1,9 +1,9 @@
-import { Geometry } from 'geojson';
+import type { Geometry } from 'geojson';
 import React from 'react';
 import {
     ToastContainer,
     toast,
-    ToastOptions,
+    type ToastOptions,
     Slide,
 } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -17,11 +17,11 @@ import HelpModal from './HelpModal';
 import InfoBox from './InfoBox';
 import Map from './Map';
 import './App.scss';
-import { Coordinates } from '../data/coordinates';
-import { EstimateRequest } from '../data/estimate';
-import { SelectedFeature } from '../data/featureProperties';
-import { MapFilter } from '../data/mapFilter';
-import { Place } from '../data/place';
+import { type Coordinates } from '../data/coordinates';
+import { type EstimateRequest } from '../data/estimate';
+import { type SelectedFeature } from '../data/featureProperties';
+import { type MapFilter } from '../data/mapFilter';
+import { type Place } from '../data/place';
 import { PropertyType } from '../data/propertyType';
 
 interface AppProps {
@@ -40,7 +40,7 @@ interface AppState {
 }
 
 export default class App extends React.Component<AppProps, AppState> {
-    private mapRef: React.RefObject<Map>;
+    private mapRef: React.RefObject<Map|null>;
 
     public constructor(props: AppProps) {
         super(props);

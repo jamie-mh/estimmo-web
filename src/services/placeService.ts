@@ -1,9 +1,9 @@
-import { Geometry } from 'geojson';
+import { type Geometry } from 'geojson';
 
 import { ApiService } from './apiService';
-import { Coordinates } from '../data/coordinates';
-import { Place } from '../data/place';
-import { PlaceType } from '../data/placeType';
+import { type Coordinates } from '../data/coordinates';
+import { type Place } from '../data/place';
+import { type PlaceType } from '../data/placeType';
 
 export class PlaceService extends ApiService {
     public getPlacesByName(name: string, type: PlaceType | undefined = undefined, limit: number = 5): Promise<Place<Geometry>[]> {

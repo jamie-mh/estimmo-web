@@ -1,8 +1,8 @@
-@import "../scss/values";
+@use "../scss/values";
 
 #geolocate {
     position: absolute;
-    top: $header_height_sm + 10px;
+    top: values.$header_height_sm + 10px;
     right: 10px;
     bottom: auto;
     left: auto;
@@ -21,7 +21,7 @@
     }
 }
 
-@media(min-width: $break_md) {
+@media(min-width: values.$break_md) {
     #geolocate {
         top: auto;
         right: 30px;

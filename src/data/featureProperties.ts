@@ -17,7 +17,7 @@ export interface MapBoxProperties {
 
 export interface MedianValueProperties {
     medianValues: Record<PropertyType, number> | null;
-    medianValuesByYear: Record<PropertyType, Record<number, number> | undefined> | null;
+    medianValuesByYear: Record<PropertyType, Record<number, number>> | null;
     valueStats: [number, number, number] | null;
 }
 

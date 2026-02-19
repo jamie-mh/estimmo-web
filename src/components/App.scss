@@ -1,5 +1,5 @@
-@import "../scss/values";
+@use "../scss/values";
 
 :root {
-    --toastify-font-family: $font_primary;
+    --toastify-font-family: values.$font_primary;
 }
