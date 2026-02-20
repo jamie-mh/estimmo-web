@@ -1,15 +1,16 @@
-@use "values";
+@use 'values';
 
 * {
     box-sizing: border-box;
 }
 
 ::selection {
-    background: rgba(values.$primary_500, .4);
+    background: rgba(values.$primary_500, 0.4);
     color: values.$text_500;
 }
 
-html, body {
+html,
+body {
     width: 100%;
     height: 100%;
 }
@@ -21,7 +22,12 @@ body {
     line-height: 26px;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-weight: 400;
     margin: 0;
 }
@@ -37,12 +43,14 @@ a {
     text-decoration: none;
 }
 
-a:hover,button.link:hover {
+a:hover,
+button.link:hover {
     text-decoration: underline;
     cursor: pointer;
 }
 
-ul, ol {
+ul,
+ol {
     padding-left: 20px;
 }
 
@@ -51,7 +59,7 @@ ul {
 }
 
 ul li:not(:last-of-type) {
-    margin-bottom: 12px; 
+    margin-bottom: 12px;
 }
 
 button.link {

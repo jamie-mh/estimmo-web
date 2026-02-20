@@ -38,7 +38,7 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                     <span className="material-icons">tune</span>
                 </button>
 
-                { isOpen && (
+                {isOpen && (
                     <div className="dropdown">
                         <form className="row gaps">
                             <div className="sm-col6">
@@ -53,9 +53,15 @@ export default class Filter extends React.Component<FilterProps, FilterState> {
                                         let type;
 
                                         switch (e.target.value) {
-                                        case '1': type = PropertyType.HOUSE; break;
-                                        case '2': type = PropertyType.APARTMENT; break;
-                                        default: type = PropertyType.ALL; break;
+                                            case '1':
+                                                type = PropertyType.HOUSE;
+                                                break;
+                                            case '2':
+                                                type = PropertyType.APARTMENT;
+                                                break;
+                                            default:
+                                                type = PropertyType.ALL;
+                                                break;
                                         }
 
                                         onChange({

@@ -10,8 +10,7 @@ interface GeolocateProps {
     onFail: (message: string, options: ToastOptions) => void;
 }
 
-interface GeolocateState {
-}
+interface GeolocateState {}
 
 export default class Geolocate extends React.Component<GeolocateProps, GeolocateState> {
     public constructor(props: GeolocateProps) {
@@ -22,16 +21,23 @@ export default class Geolocate extends React.Component<GeolocateProps, Geolocate
         const { onGeolocate, onFail } = this.props;
 
         return new Promise<void>((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition((position) => {
-                onGeolocate(position.coords as Coordinates);
-                resolve();
-            }, (error) => {
-                onFail('Une erreur est survenue. Veuillez vérifiez que vous acceptez la géolocalisation dans votre navigateur.', {});
-                reject(error);
-            }, {
-                enableHighAccuracy: true,
-                timeout: 6000,
-            });
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    onGeolocate(position.coords as Coordinates);
+                    resolve();
+                },
+                (error) => {
+                    onFail(
+                        'Une erreur est survenue. Veuillez vérifiez que vous acceptez la géolocalisation dans votre navigateur.',
+                        {},
+                    );
+                    reject(error);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 6000,
+                },
+            );
         });
     }
 

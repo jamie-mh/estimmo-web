@@ -1,4 +1,4 @@
-@use "../scss/values";
+@use '../scss/values';
 
 #map {
     position: absolute;
@@ -24,7 +24,7 @@
     }
 
     .mapboxgl-popup-content {
-        box-shadow: 0 8px 8px 4px rgba(0, 0, 0, .1);
+        box-shadow: 0 8px 8px 4px rgba(0, 0, 0, 0.1);
         border-radius: 8px;
     }
 

@@ -1,4 +1,4 @@
-@use "../scss/values";
+@use '../scss/values';
 
 #geolocate {
     position: absolute;
@@ -21,7 +21,7 @@
     }
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     #geolocate {
         top: auto;
         right: 30px;

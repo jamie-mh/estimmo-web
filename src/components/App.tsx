@@ -1,11 +1,6 @@
 import type { Geometry } from 'geojson';
 import React from 'react';
-import {
-    ToastContainer,
-    toast,
-    type ToastOptions,
-    Slide,
-} from 'react-toastify';
+import { ToastContainer, toast, type ToastOptions, Slide } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 import AboutModal from './AboutModal';
@@ -24,9 +19,7 @@ import { type MapFilter } from '../data/mapFilter';
 import { type Place } from '../data/place';
 import { PropertyType } from '../data/propertyType';
 
-interface AppProps {
-
-}
+interface AppProps {}
 
 interface AppState {
     isLoading: boolean;
@@ -40,7 +33,7 @@ interface AppState {
 }
 
 export default class App extends React.Component<AppProps, AppState> {
-    private mapRef: React.RefObject<Map|null>;
+    private mapRef: React.RefObject<Map | null>;
 
     public constructor(props: AppProps) {
         super(props);
@@ -71,55 +64,88 @@ export default class App extends React.Component<AppProps, AppState> {
     }
 
     public render(): React.ReactElement {
-        const {
-            isLoading, isEstimateModalOpen, isAboutModalOpen, isHelpModalOpen, selectedFeatures, mapFilter,
-        } = this.state;
+        const { isLoading, isEstimateModalOpen, isAboutModalOpen, isHelpModalOpen, selectedFeatures, mapFilter } =
+            this.state;
 
         return (
             <main>
                 <Header
                     isLoading={isLoading}
-                    onEstimateClick={(): void => { this.setEstimateModalOpen(true); }}
-                    onHomeClick={async (): Promise<void> => { await this.parentZoomToParentCollection(0); }}
-                    onAboutClick={(): void => { this.setAboutModalOpen(true); }}
+                    onEstimateClick={(): void => {
+                        this.setEstimateModalOpen(true);
+                    }}
+                    onHomeClick={async (): Promise<void> => {
+                        await this.parentZoomToParentCollection(0);
+                    }}
+                    onAboutClick={(): void => {
+                        this.setAboutModalOpen(true);
+                    }}
                     onSearchClick={async (event): Promise<void> => this.searchClick(event)}
                 />
                 <Map
                     ref={this.mapRef}
-                    handleSelectedFeatureChange={(sf: SelectedFeature): void => { this.parentHandleSelectedFeatureChange(sf); }}
-                    setLoading={(l): void => { this.setState({ isLoading: l }); }}
+                    handleSelectedFeatureChange={(sf: SelectedFeature): void => {
+                        this.parentHandleSelectedFeatureChange(sf);
+                    }}
+                    setLoading={(l): void => {
+                        this.setState({ isLoading: l });
+                    }}
                     filter={mapFilter}
                     toast={(
                         message: string,
                         type: 'info' | 'success' | 'warning' | 'error' | 'default',
                         options: ToastOptions = {},
-                    ): void => { this.displayToast(message, type, options); }}
+                    ): void => {
+                        this.displayToast(message, type, options);
+                    }}
                 />
                 <Filter
                     filter={mapFilter}
-                    onChange={(f): void => { this.setState({ mapFilter: f }); }}
+                    onChange={(f): void => {
+                        this.setState({ mapFilter: f });
+                    }}
                 />
                 <InfoBox
-                    zoomToParentCollection={async (level: number): Promise<void> => { await this.parentZoomToParentCollection(level); }}
+                    zoomToParentCollection={async (level: number): Promise<void> => {
+                        await this.parentZoomToParentCollection(level);
+                    }}
                     selectedFeatures={selectedFeatures}
                 />
-                { isEstimateModalOpen && (
+                {isEstimateModalOpen && (
                     <EstimateModal
-                        onClose={(): void => { this.setEstimateModalOpen(false); }}
-                        onSubmit={async (request): Promise<void> => { await this.onEstimateSubmit(request); }}
-                        onFail={(message: string, options: ToastOptions = {}): void => { this.displayToast(message, 'error', options); }}
+                        onClose={(): void => {
+                            this.setEstimateModalOpen(false);
+                        }}
+                        onSubmit={async (request): Promise<void> => {
+                            await this.onEstimateSubmit(request);
+                        }}
+                        onFail={(message: string, options: ToastOptions = {}): void => {
+                            this.displayToast(message, 'error', options);
+                        }}
                     />
                 )}
-                { isAboutModalOpen && <AboutModal onClose={(): void => { this.setAboutModalOpen(false); }} />}
-                { isHelpModalOpen && (
+                {isAboutModalOpen && (
+                    <AboutModal
+                        onClose={(): void => {
+                            this.setAboutModalOpen(false);
+                        }}
+                    />
+                )}
+                {isHelpModalOpen && (
                     <HelpModal
-                        onClose={(): void => { this.setState({ isHelpModalOpen: false }); }}
-                        onPermanentlyDismiss={(): void => { this.permanentlyDismissHelp(); }}
+                        onClose={(): void => {
+                            this.setState({ isHelpModalOpen: false });
+                        }}
+                        onPermanentlyDismiss={(): void => {
+                            this.permanentlyDismissHelp();
+                        }}
                     />
                 )}
                 <Geolocate
                     onGeolocate={(coords: Coordinates): Promise<void> => this.parentOnGeolocate(coords)}
-                    onFail={(message: string, options: ToastOptions = {}): void => { this.displayToast(message, 'error', options); }}
+                    onFail={(message: string, options: ToastOptions = {}): void => {
+                        this.displayToast(message, 'error', options);
+                    }}
                 />
                 <ToastContainer
                     position="bottom-center"
@@ -137,23 +163,27 @@ export default class App extends React.Component<AppProps, AppState> {
         );
     }
 
-    private displayToast(message: string, type: 'info' | 'success' | 'warning' | 'error' | 'default' = 'default', options: ToastOptions = {}): void {
+    private displayToast(
+        message: string,
+        type: 'info' | 'success' | 'warning' | 'error' | 'default' = 'default',
+        options: ToastOptions = {},
+    ): void {
         switch (type) {
-        case 'info':
-            toast.info(message, options);
-            break;
-        case 'success':
-            toast.success(message, options);
-            break;
-        case 'warning':
-            toast.warning(message, options);
-            break;
-        case 'error':
-            toast.error(message, options);
-            break;
-        default:
-            toast(message, options);
-            break;
+            case 'info':
+                toast.info(message, options);
+                break;
+            case 'success':
+                toast.success(message, options);
+                break;
+            case 'warning':
+                toast.warning(message, options);
+                break;
+            case 'error':
+                toast.error(message, options);
+                break;
+            default:
+                toast(message, options);
+                break;
         }
     }
 

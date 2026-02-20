@@ -1,7 +1,6 @@
-@use "../values";
+@use '../values';
 
 .breadcrumbs {
-
     a:not(:last-of-type)::after,
     button.link:not(:last-of-type)::after {
         display: inline-block;

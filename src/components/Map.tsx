@@ -1,8 +1,12 @@
-import {
-    type BBox, type FeatureCollection, type Geometry, type Point,
-} from 'geojson';
+import { type BBox, type FeatureCollection, type Geometry, type Point } from 'geojson';
 import mapbox, {
-    type Source, GeoJSONSource, type LngLatBoundsLike, type LngLatLike, type GeoJSONFeature, Popup, Marker,
+    type Source,
+    GeoJSONSource,
+    type LngLatBoundsLike,
+    type LngLatLike,
+    type GeoJSONFeature,
+    Popup,
+    Marker,
     type MapOptions,
     MapMouseEvent,
     type LayerSpecification,
@@ -66,7 +70,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     });
 
     private map: mapboxgl.Map | null = null;
-    private readonly mapElement: React.RefObject<HTMLDivElement|null>;
+    private readonly mapElement: React.RefObject<HTMLDivElement | null>;
     private readonly cadastreService: CadastreService;
     private readonly placeService: PlaceService;
     private readonly estimateService: EstimateService;
@@ -80,7 +84,10 @@ export default class Map extends React.Component<MapProps, MapState> {
             town: null,
             section: null,
 
-            regionsBounds: [[-5.92, 40.88], [10.91, 52.0]],
+            regionsBounds: [
+                [-5.92, 40.88],
+                [10.91, 52.0],
+            ],
             departmentsBounds: null,
             townsBounds: null,
 
@@ -113,27 +120,21 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.on('load', (event: MapEvent) => {
             this.registerLayerEvents();
 
-            this.map?.loadImage(
-                'img/marker-house.png',
-                (_error, image) => {
-                    if (!image) {
-                        return;
-                    }
+            this.map?.loadImage('img/marker-house.png', (_error, image) => {
+                if (!image) {
+                    return;
+                }
 
-                    this.map?.addImage('marker-house', image);
-                },
-            );
+                this.map?.addImage('marker-house', image);
+            });
 
-            this.map?.loadImage(
-                'img/marker-apartment.png',
-                (_error, image) => {
-                    if (!image) {
-                        return;
-                    }
+            this.map?.loadImage('img/marker-apartment.png', (_error, image) => {
+                if (!image) {
+                    return;
+                }
 
-                    this.map?.addImage('marker-apartment', image);
-                },
-            );
+                this.map?.addImage('marker-apartment', image);
+            });
 
             event.target.resize();
 
@@ -185,10 +186,7 @@ export default class Map extends React.Component<MapProps, MapState> {
         const element = document.createElement('div');
         element.className = 'location-marker';
 
-        const marker = new mapbox.Marker(element)
-            .setLngLat(coordinates)
-            .setPopup(popup)
-            .addTo(this.map);
+        const marker = new mapbox.Marker(element).setLngLat(coordinates).setPopup(popup).addTo(this.map);
 
         if (popup) {
             marker.togglePopup();
@@ -205,7 +203,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
     private showNoDataMessage(): void {
         const { toast } = this.props;
-        toast('Aucune donnée foncière n\'est disponible ici', 'info', {});
+        toast("Aucune donnée foncière n'est disponible ici", 'info', {});
     }
 
     public componentDidUpdate(prevProps: MapProps): void {
@@ -237,7 +235,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.loadingScope(action).catch(this.handleGenericError.bind(this));
     }
 
-    private setStateAsync<K extends keyof MapState>(state: ((prevState: Readonly<MapState>, props: Readonly<MapProps>) => Pick<MapState, K> | MapState | null) | (Pick<MapState, K> | MapState | null)): Promise<void> {
+    private setStateAsync<K extends keyof MapState>(
+        state:
+            | ((prevState: Readonly<MapState>, props: Readonly<MapProps>) => Pick<MapState, K> | MapState | null)
+            | (Pick<MapState, K> | MapState | null),
+    ): Promise<void> {
         return new Promise((resolve) => {
             this.setState(state, resolve);
         });
@@ -253,17 +255,33 @@ export default class Map extends React.Component<MapProps, MapState> {
         this.map.on('click', 'towns-clickable', this.onTownClick.bind(this));
         this.map.on('click', 'sections-clickable', this.onSectionClick.bind(this));
 
-        this.map.on('mousemove', 'regions-clickable', (e) => { this.onClickableLayerHover(e, 'regions'); });
-        this.map.on('mouseleave', 'regions-clickable', (e) => { this.onClickableLayerHoverOff(e, 'regions'); });
+        this.map.on('mousemove', 'regions-clickable', (e) => {
+            this.onClickableLayerHover(e, 'regions');
+        });
+        this.map.on('mouseleave', 'regions-clickable', (e) => {
+            this.onClickableLayerHoverOff(e, 'regions');
+        });
 
-        this.map.on('mousemove', 'departments-clickable', (e) => { this.onClickableLayerHover(e, 'departments'); });
-        this.map.on('mouseleave', 'departments-clickable', (e) => { this.onClickableLayerHoverOff(e, 'departments'); });
+        this.map.on('mousemove', 'departments-clickable', (e) => {
+            this.onClickableLayerHover(e, 'departments');
+        });
+        this.map.on('mouseleave', 'departments-clickable', (e) => {
+            this.onClickableLayerHoverOff(e, 'departments');
+        });
 
-        this.map.on('mousemove', 'towns-clickable', (e) => { this.onClickableLayerHover(e, 'towns'); });
-        this.map.on('mouseleave', 'towns-clickable', (e) => { this.onClickableLayerHoverOff(e, 'towns'); });
+        this.map.on('mousemove', 'towns-clickable', (e) => {
+            this.onClickableLayerHover(e, 'towns');
+        });
+        this.map.on('mouseleave', 'towns-clickable', (e) => {
+            this.onClickableLayerHoverOff(e, 'towns');
+        });
 
-        this.map.on('mousemove', 'sections-clickable', (e) => { this.onClickableLayerHover(e, 'sections'); });
-        this.map.on('mouseleave', 'sections-clickable', (e) => { this.onClickableLayerHoverOff(e, 'sections'); });
+        this.map.on('mousemove', 'sections-clickable', (e) => {
+            this.onClickableLayerHover(e, 'sections');
+        });
+        this.map.on('mouseleave', 'sections-clickable', (e) => {
+            this.onClickableLayerHoverOff(e, 'sections');
+        });
 
         this.map.on('click', 'property-sales', (e) => {
             this.displaySalePopup(this.map?.queryRenderedFeatures(e.point) || []);
@@ -295,9 +313,7 @@ export default class Map extends React.Component<MapProps, MapState> {
     };
 
     public render(): React.ReactElement {
-        return (
-            <div ref={this.mapElement} id="map" />
-        );
+        return <div ref={this.mapElement} id="map" />;
     }
 
     private addOutlineLayer(id: string): void {
@@ -332,12 +348,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             layout: {},
             paint: {
                 'fill-color': '#171717',
-                'fill-opacity': [
-                    'case',
-                    ['boolean', ['feature-state', 'hover'], false],
-                    0.2,
-                    0.0,
-                ],
+                'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.2, 0.0],
             },
         });
     }
@@ -356,20 +367,26 @@ export default class Map extends React.Component<MapProps, MapState> {
         const currentHoveredFeatureId = hoveredFeatureIds[sourceId];
 
         if (currentHoveredFeatureId) {
-            event.target.setFeatureState({
-                source: sourceId,
-                id: currentHoveredFeatureId,
-            }, {
-                hover: false,
-            });
+            event.target.setFeatureState(
+                {
+                    source: sourceId,
+                    id: currentHoveredFeatureId,
+                },
+                {
+                    hover: false,
+                },
+            );
         }
 
-        event.target.setFeatureState({
-            source: sourceId,
-            id: hoveredFeatureId,
-        }, {
-            hover: true,
-        });
+        event.target.setFeatureState(
+            {
+                source: sourceId,
+                id: hoveredFeatureId,
+            },
+            {
+                hover: true,
+            },
+        );
 
         hoveredFeatureIds[sourceId] = hoveredFeatureId as number | null;
         this.setState({ hoveredFeatureIds });
@@ -386,12 +403,15 @@ export default class Map extends React.Component<MapProps, MapState> {
             return;
         }
 
-        event.target.setFeatureState({
-            source: sourceId,
-            id: currentHoveredFeatureId,
-        }, {
-            hover: false,
-        });
+        event.target.setFeatureState(
+            {
+                source: sourceId,
+                id: currentHoveredFeatureId,
+            },
+            {
+                hover: false,
+            },
+        );
 
         hoveredFeatureIds[sourceId] = null;
         this.setState({ hoveredFeatureIds });
@@ -405,20 +425,11 @@ export default class Map extends React.Component<MapProps, MapState> {
         const [min, max, median] = valueStats;
         const { filter } = this.props;
 
-        const minExpr = min > 0 ? [
-            min,
-            'rgba(0, 255, 0, .4)',
-        ] : [];
+        const minExpr = min > 0 ? [min, 'rgba(0, 255, 0, .4)'] : [];
 
-        const medianExpr = median > 0 && median > min && median < max ? [
-            median,
-            'rgba(255, 127, 0, .4)',
-        ] : [];
+        const medianExpr = median > 0 && median > min && median < max ? [median, 'rgba(255, 127, 0, .4)'] : [];
 
-        const maxExpr = max > 0 ? [
-            max,
-            'rgba(255, 0, 0, .4)',
-        ] : [];
+        const maxExpr = max > 0 ? [max, 'rgba(255, 0, 0, .4)'] : [];
 
         this.map.addLayer({
             id,
@@ -429,11 +440,7 @@ export default class Map extends React.Component<MapProps, MapState> {
                 'fill-color': [
                     'interpolate',
                     ['linear'],
-                    [
-                        'coalesce',
-                        ['get', filter.type.toString(), ['get', 'medianValues']],
-                        -1,
-                    ],
+                    ['coalesce', ['get', filter.type.toString(), ['get', 'medianValues']], -1],
                     -1,
                     'rgba(0, 0, 0, .1)',
                     ...minExpr,
@@ -515,14 +522,14 @@ export default class Map extends React.Component<MapProps, MapState> {
         ];
     }
 
-    private getFitBoundsOptions(): MapOptions["fitBoundsOptions"] {
+    private getFitBoundsOptions(): MapOptions['fitBoundsOptions'] {
         const windowWidth = window.innerWidth;
 
         return {
             padding: {
                 top: 80,
-                right: (windowWidth >= 1000 ? 400 : 20),
-                bottom: (windowWidth < 1000 ? 250 : 20),
+                right: windowWidth >= 1000 ? 400 : 20,
+                bottom: windowWidth < 1000 ? 250 : 20,
                 left: 20,
             },
             easing: (t): number => 1 - (1 - t) ** 3,
@@ -629,7 +636,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadDepartments(regionId: string, departments: FeaturesData<DepartmentProperties> | null = null): Promise<void> {
+    private async loadDepartments(
+        regionId: string,
+        departments: FeaturesData<DepartmentProperties> | null = null,
+    ): Promise<void> {
         if (!this.map) {
             return;
         }
@@ -670,7 +680,9 @@ export default class Map extends React.Component<MapProps, MapState> {
                     medianValuesByYear: loadedDepartments.medianValuesByYear,
                     valueStats,
                 },
-                departmentsBounds: loadedDepartments.geojson.bbox ? this.boundingBoxToLatLngBounds(loadedDepartments.geojson.bbox) : null,
+                departmentsBounds: loadedDepartments.geojson.bbox
+                    ? this.boundingBoxToLatLngBounds(loadedDepartments.geojson.bbox)
+                    : null,
             });
         }
 
@@ -838,7 +850,10 @@ export default class Map extends React.Component<MapProps, MapState> {
         });
     }
 
-    private async loadSections(townId: string, sections: FeaturesData<SectionProperties & MedianValueProperties> | null = null): Promise<void> {
+    private async loadSections(
+        townId: string,
+        sections: FeaturesData<SectionProperties & MedianValueProperties> | null = null,
+    ): Promise<void> {
         if (!this.map) {
             return;
         }
@@ -1031,7 +1046,8 @@ export default class Map extends React.Component<MapProps, MapState> {
             closeOnClick: false,
             maxWidth: 'none',
             offset: 30,
-        }).setLngLat(coordinates as LngLatLike)
+        })
+            .setLngLat(coordinates as LngLatLike)
             .setDOMContent(popupElement)
             .addTo(this.map);
 
@@ -1059,23 +1075,20 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         const source: GeoJSONSource = this.map.getSource('property-sales') as GeoJSONSource;
 
-        source.getClusterExpansionZoom(
-            clusterId,
-            (err, zoom) => {
-                if (err) {
-                    return;
-                }
+        source.getClusterExpansionZoom(clusterId, (err, zoom) => {
+            if (err) {
+                return;
+            }
 
-                const { geometry } = features[0];
+            const { geometry } = features[0];
 
-                if (geometry.type === 'Point' && zoom) {
-                    this.map?.easeTo({
-                        center: [geometry.coordinates[0], geometry.coordinates[1]],
-                        zoom
-                    });
-                }
-            },
-        );
+            if (geometry.type === 'Point' && zoom) {
+                this.map?.easeTo({
+                    center: [geometry.coordinates[0], geometry.coordinates[1]],
+                    zoom,
+                });
+            }
+        });
     }
 
     private clearSalesLayerAndSource(): void {
@@ -1139,13 +1152,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             source: 'property-sales',
             filter: ['!', ['has', 'point_count']],
             layout: {
-                'icon-image': [
-                    'match',
-                    ['get', 'type'],
-                    1,
-                    'marker-house',
-                    'marker-apartment',
-                ],
+                'icon-image': ['match', ['get', 'type'], 1, 'marker-house', 'marker-apartment'],
                 'icon-allow-overlap': true,
             },
         });
@@ -1189,9 +1196,7 @@ export default class Map extends React.Component<MapProps, MapState> {
 
         this.clearLocationMarker();
 
-        const {
-            region, department, regionsBounds, departmentsBounds, townsBounds,
-        } = this.state;
+        const { region, department, regionsBounds, departmentsBounds, townsBounds } = this.state;
         const { handleSelectedFeatureChange } = this.props;
 
         if (level <= 2) {
@@ -1268,7 +1273,7 @@ export default class Map extends React.Component<MapProps, MapState> {
             return null;
         }
 
-        places.sort((a, b) => ((a.type < b.type) ? 1 : -1));
+        places.sort((a, b) => (a.type < b.type ? 1 : -1));
 
         return places[0];
     }
@@ -1399,30 +1404,30 @@ export default class Map extends React.Component<MapProps, MapState> {
         }
 
         switch (place.type) {
-        case PlaceType.REGION:
-            await this.loadRegionPlace(place);
-            break;
+            case PlaceType.REGION:
+                await this.loadRegionPlace(place);
+                break;
 
-        case PlaceType.DEPARTMENT:
-            await this.loadDepartmentPlace(place);
-            break;
+            case PlaceType.DEPARTMENT:
+                await this.loadDepartmentPlace(place);
+                break;
 
-        case PlaceType.TOWN:
-            await this.loadTownPlace(place);
-            break;
+            case PlaceType.TOWN:
+                await this.loadTownPlace(place);
+                break;
 
-        case PlaceType.SECTION:
-            await this.loadSectionPlace(place);
-            break;
+            case PlaceType.SECTION:
+                await this.loadSectionPlace(place);
+                break;
 
-        case PlaceType.STREET:
-        case PlaceType.SAID_PLACE:
-        case PlaceType.ADDRESS:
-            this.loadPlaceAtPoint(place as Place<Point>);
-            break;
+            case PlaceType.STREET:
+            case PlaceType.SAID_PLACE:
+            case PlaceType.ADDRESS:
+                this.loadPlaceAtPoint(place as Place<Point>);
+                break;
 
-        default:
-            break;
+            default:
+                break;
         }
     }
 

@@ -1,11 +1,11 @@
-@use "sass:meta";
-@use "scss/utility";
+@use 'sass:meta';
+@use 'scss/utility';
 
-@use "../node_modules/normalize.css/normalize.css";
+@use '../node_modules/normalize.css/normalize.css';
 
-@include meta.load-css("scss/grid");
-@include meta.load-css("scss/global");
+@use 'scss/grid';
+@use 'scss/global';
 
-@include meta.load-css("scss/components/breadcrumbs");
-@include meta.load-css("scss/components/button");
-@include meta.load-css("scss/components/form");
+@use 'scss/components/breadcrumbs';
+@use 'scss/components/button';
+@use 'scss/components/form';

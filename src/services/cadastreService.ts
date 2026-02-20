@@ -1,7 +1,11 @@
 import { ApiService } from './apiService';
-import
-{
-    type DepartmentProperties, type MedianValueProperties, type RegionProperties, type SaleProperties, type SectionProperties, type TownProperties,
+import {
+    type DepartmentProperties,
+    type MedianValueProperties,
+    type RegionProperties,
+    type SaleProperties,
+    type SectionProperties,
+    type TownProperties,
 } from '../data/featureProperties';
 import { type FeaturesData } from '../data/featuresData';
 import { PropertyType } from '../data/propertyType';
@@ -18,7 +22,10 @@ export class CadastreService extends ApiService {
         return this.makeGetRequest('/regions', params);
     }
 
-    public getDepartments(regionId: string, salesYear: number | null): Promise<FeaturesData<DepartmentProperties & MedianValueProperties>> {
+    public getDepartments(
+        regionId: string,
+        salesYear: number | null,
+    ): Promise<FeaturesData<DepartmentProperties & MedianValueProperties>> {
         const params: RequestParams = {};
 
         if (salesYear) {
@@ -28,7 +35,10 @@ export class CadastreService extends ApiService {
         return this.makeGetRequest(`/regions/${regionId}/departments`, params);
     }
 
-    public getTowns(departmentId: string, salesYear: number | null): Promise<FeaturesData<TownProperties & MedianValueProperties>> {
+    public getTowns(
+        departmentId: string,
+        salesYear: number | null,
+    ): Promise<FeaturesData<TownProperties & MedianValueProperties>> {
         const params: RequestParams = {};
 
         if (salesYear) {
@@ -38,7 +48,10 @@ export class CadastreService extends ApiService {
         return this.makeGetRequest(`/departments/${departmentId}/towns`, params);
     }
 
-    public getSections(townId: string, salesYear: number | null): Promise<FeaturesData<SectionProperties & MedianValueProperties>> {
+    public getSections(
+        townId: string,
+        salesYear: number | null,
+    ): Promise<FeaturesData<SectionProperties & MedianValueProperties>> {
         const params: RequestParams = {};
 
         if (salesYear) {

@@ -24,7 +24,7 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
         disabled: false,
     };
 
-    private wrapperRef: React.RefObject<HTMLDivElement|null>;
+    private wrapperRef: React.RefObject<HTMLDivElement | null>;
 
     public constructor(props: AutocompleteProps) {
         super(props);
@@ -55,18 +55,9 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
     }
 
     public render(): React.ReactElement {
-        const {
-            placeholder,
-            suggestions,
-            disabled,
-        } = this.props;
+        const { placeholder, suggestions, disabled } = this.props;
 
-        const {
-            cursor,
-            search,
-            showSuggestions,
-            isLoading,
-        } = this.state;
+        const { cursor, search, showSuggestions, isLoading } = this.state;
 
         const suggestionItems = suggestions.map(
             (suggestion, index): React.ReactElement => (
@@ -76,8 +67,12 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
                     role="button"
                     tabIndex={0}
                     key={suggestion.value}
-                    onClick={(): void => { this.onSuggestionSelect(suggestion); }}
-                    onMouseEnter={(): void => { this.onSuggestionMouseEnter(index); }}
+                    onClick={(): void => {
+                        this.onSuggestionSelect(suggestion);
+                    }}
+                    onMouseEnter={(): void => {
+                        this.onSuggestionMouseEnter(index);
+                    }}
                 >
                     {suggestion.label}
                     {suggestion.subLabel && <small className="sub-label">{suggestion.subLabel}</small>}
@@ -95,17 +90,16 @@ export default class Autocomplete extends React.Component<AutocompleteProps, Aut
                     value={search}
                     className={suggestions.length > 0 ? 'has-suggestions' : ''}
                     disabled={disabled}
-                    onClick={(): void => { this.setState({ showSuggestions: true }); }}
+                    onClick={(): void => {
+                        this.setState({ showSuggestions: true });
+                    }}
                     onChange={async (event): Promise<void> => this.onSearchChanged(event)}
-                    onKeyDown={(event: unknown): void => { this.onSuggestionNavigate(event as KeyboardEvent); }}
+                    onKeyDown={(event: unknown): void => {
+                        this.onSuggestionNavigate(event as KeyboardEvent);
+                    }}
                 />
                 <div className={isLoading ? 'loader visible' : 'loader'} />
-                {showSuggestions
-                && (
-                    <div className="suggestions">
-                        {suggestionItems}
-                    </div>
-                )}
+                {showSuggestions && <div className="suggestions">{suggestionItems}</div>}
             </div>
         );
     }

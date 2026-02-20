@@ -1,4 +1,4 @@
-@use "../scss/values";
+@use '../scss/values';
 
 .estimate-type-radio {
     label {
@@ -10,7 +10,7 @@
         border-radius: 8px;
         font-size: 16px;
         padding: 12px;
-        
+
         .material-icons {
             display: block;
             font-size: 32px;
@@ -49,7 +49,7 @@
         right: 0;
         left: 0;
         background: #fff;
-        box-shadow: 0 8px 8px 0 rgba(0, 0, 0, .1);
+        box-shadow: 0 8px 8px 0 rgba(0, 0, 0, 0.1);
         border-bottom-left-radius: 8px;
         border-bottom-right-radius: 8px;
         overflow: hidden;
@@ -58,7 +58,7 @@
         .item {
             padding: 8px 16px;
             cursor: pointer;
-            transition: background .2s ease;
+            transition: background 0.2s ease;
             font-size: 14px;
         }
 

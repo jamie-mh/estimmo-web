@@ -1,4 +1,4 @@
-@use "sass:color";
+@use 'sass:color';
 
 // Colours
 $primary_500: #32a0ff;
@@ -53,7 +53,7 @@ $font_primary: 'Rubik', sans-serif;
 // Mixins
 @mixin clearfix {
     &::after {
-        content: " ";
+        content: ' ';
         display: block;
         height: 0;
         clear: both;

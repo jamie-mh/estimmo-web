@@ -1,13 +1,16 @@
-@use "../scss/values";
+@use '../scss/values';
 
 #head {
     position: fixed;
-    top: 0; right: 0; left: 0;
-    box-shadow: 0 4px 2px 0 rgba(0, 0, 0, .1);
+    top: 0;
+    right: 0;
+    left: 0;
+    box-shadow: 0 4px 2px 0 rgba(0, 0, 0, 0.1);
     background: #fff;
     z-index: 100;
 
-    &, .wrapper {
+    &,
+    .wrapper {
         height: values.$header_height_sm;
     }
 
@@ -17,8 +20,9 @@
     }
 }
 
-@media(min-width: values.$break_md) {
-    #head, #head .wrapper {
+@media (min-width: values.$break_md) {
+    #head,
+    #head .wrapper {
         height: values.$header_height_md;
     }
 }
@@ -30,7 +34,7 @@
     padding: 0 12px;
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     #open-nav {
         display: none;
     }
@@ -48,7 +52,7 @@
     height: values.$logo_height_sm;
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     #logo img {
         height: values.$logo_height_md;
     }
@@ -67,7 +71,7 @@
     }
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     #search {
         input {
             height: values.$search_height_md;
@@ -81,14 +85,17 @@
 
 #nav {
     position: fixed;
-    top: 0; right: 20%; bottom: 0; left: 0;
+    top: 0;
+    right: 20%;
+    bottom: 0;
+    left: 0;
     background: #fff;
     z-index: 101;
-    transition: transform .2s ease;
+    transition: transform 0.2s ease;
     transform: translateX(-100%);
 
     &.visible {
-        box-shadow: 10px 0 110px 0 rgba(0, 0, 0, .4);
+        box-shadow: 10px 0 110px 0 rgba(0, 0, 0, 0.4);
         transform: translateX(0);
     }
 
@@ -101,11 +108,11 @@
         display: block;
         width: 100%;
         text-decoration: none;
-        text-align: left;;
+        text-align: left;
         color: values.$text_500;
         padding: 12px 20px;
         border-bottom: solid 1px values.$neutral_500;
-        transition: border-color .2s ease;
+        transition: border-color 0.2s ease;
         font-weight: normal;
 
         &:hover {
@@ -114,7 +121,7 @@
     }
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     #nav {
         position: static;
         background: transparent;
@@ -122,7 +129,8 @@
         align-items: center;
         flex-direction: row-reverse;
 
-        &, &.visible {
+        &,
+        &.visible {
             transform: translateX(0);
             box-shadow: none;
         }
@@ -146,7 +154,7 @@
     border: 0;
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     #close-nav {
         display: none;
     }
@@ -154,15 +162,15 @@
 
 @keyframes loaderAnimation {
     0% {
-        transform:translateX(0) scaleX(0);
+        transform: translateX(0) scaleX(0);
     }
 
     40% {
-        transform:  translateX(0) scaleX(0.4);
+        transform: translateX(0) scaleX(0.4);
     }
 
     100% {
-        transform:  translateX(100%) scaleX(0.5);
+        transform: translateX(100%) scaleX(0.5);
     }
 }
 

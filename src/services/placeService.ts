@@ -6,7 +6,11 @@ import { type Place } from '../data/place';
 import { type PlaceType } from '../data/placeType';
 
 export class PlaceService extends ApiService {
-    public getPlacesByName(name: string, type: PlaceType | undefined = undefined, limit: number = 5): Promise<Place<Geometry>[]> {
+    public getPlacesByName(
+        name: string,
+        type: PlaceType | undefined = undefined,
+        limit: number = 5,
+    ): Promise<Place<Geometry>[]> {
         let params;
 
         if (type) {
@@ -18,16 +22,25 @@ export class PlaceService extends ApiService {
         return this.makeGetRequest('/places', params);
     }
 
-    public getPlacesAtCoordinates(coordinates: Coordinates, type: PlaceType | undefined = undefined, limit: number = 5): Promise<Place<Geometry>[]> {
+    public getPlacesAtCoordinates(
+        coordinates: Coordinates,
+        type: PlaceType | undefined = undefined,
+        limit: number = 5,
+    ): Promise<Place<Geometry>[]> {
         let params;
 
         if (type) {
             params = {
-                latitude: coordinates.latitude, longitude: coordinates.longitude, type, limit,
+                latitude: coordinates.latitude,
+                longitude: coordinates.longitude,
+                type,
+                limit,
             };
         } else {
             params = {
-                latitude: coordinates.latitude, longitude: coordinates.longitude, limit,
+                latitude: coordinates.latitude,
+                longitude: coordinates.longitude,
+                limit,
             };
         }
 

@@ -67,7 +67,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             suggestions = await this.placeService.getPlacesByName(addressName, PlaceType.ADDRESS);
         } catch {
             const { onFail } = this.props;
-            onFail('Une erreur est survenue lors de la recherche d\'adresse', {});
+            onFail("Une erreur est survenue lors de la recherche d'adresse", {});
             return;
         } finally {
             this.setState({ currentlySearching: false });
@@ -79,9 +79,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     private async submit(event: SubmitEvent): Promise<void> {
         event.preventDefault();
 
-        const {
-            type, buildingSurfaceArea, landSurfaceArea, rooms,
-        } = this.state;
+        const { type, buildingSurfaceArea, landSurfaceArea, rooms } = this.state;
 
         const { onSubmit, onFail } = this.props;
 
@@ -102,7 +100,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
             }
 
             if (!addressSearch?.[0]) {
-                onFail('Une erreur est survenue lors de la recherche d\'adresse', {});
+                onFail("Une erreur est survenue lors de la recherche d'adresse", {});
                 return;
             }
 
@@ -121,7 +119,11 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         }
 
         const request: EstimateRequest = {
-            type, coordinates, buildingSurfaceArea, landSurfaceArea: (landSurfaceArea ?? 0), rooms,
+            type,
+            coordinates,
+            buildingSurfaceArea,
+            landSurfaceArea: landSurfaceArea ?? 0,
+            rooms,
         };
 
         this.setState({ currentlyEstimating: true });
@@ -129,7 +131,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         try {
             await onSubmit(request);
         } catch {
-            onFail('Une erreur est survenue lors de l\'estimation', {});
+            onFail("Une erreur est survenue lors de l'estimation", {});
         } finally {
             this.setState({ currentlyEstimating: false });
         }
@@ -137,19 +139,23 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
 
     private getCoordinates(): Promise<Coordinates> {
         return new Promise<Coordinates>((resolve, reject): void => {
-            navigator.geolocation.getCurrentPosition((position) => {
-                const coordinates: Coordinates = {
-                    longitude: position.coords.longitude,
-                    latitude: position.coords.latitude,
-                };
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const coordinates: Coordinates = {
+                        longitude: position.coords.longitude,
+                        latitude: position.coords.latitude,
+                    };
 
-                resolve(coordinates);
-            }, (error) => {
-                reject(error);
-            }, {
-                enableHighAccuracy: true,
-                timeout: 6000,
-            });
+                    resolve(coordinates);
+                },
+                (error) => {
+                    reject(error);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 6000,
+                },
+            );
         });
     }
 
@@ -176,16 +182,19 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
         try {
             suggestions = await this.placeService.getPlacesAtCoordinates(coordinates, PlaceType.ADDRESS);
         } catch {
-            fail('Une erreur est survenue lors de la recherche d\'addresse');
+            fail("Une erreur est survenue lors de la recherche d'addresse");
             return;
         }
 
         if (suggestions.length === 0) {
-            fail('Aucune addresse n\'a été trouvée à proximité de vous');
+            fail("Aucune addresse n'a été trouvée à proximité de vous");
             return;
         }
 
-        const place = await this.placeService.getPlaceHierarchy(suggestions[0].id, suggestions[0].type) as Place<Point>;
+        const place = (await this.placeService.getPlaceHierarchy(
+            suggestions[0].id,
+            suggestions[0].type,
+        )) as Place<Point>;
 
         if (!place.geometry) {
             return;
@@ -209,7 +218,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
     }
 
     private async onAddressSuggestionClick(suggestion: Place<Point>): Promise<void> {
-        const place = await this.placeService.getPlaceHierarchy(suggestion.id, suggestion.type) as Place<Point>;
+        const place = (await this.placeService.getPlaceHierarchy(suggestion.id, suggestion.type)) as Place<Point>;
 
         if (!place.geometry) {
             return;
@@ -245,8 +254,14 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     role="button"
                     tabIndex={0}
                     key={address.id}
-                    onClick={async (): Promise<void> => { await this.onAddressSuggestionClick(address); }}
-                    onKeyDown={async (event): Promise<void> => { if (event.key === 'Enter') { await this.onAddressSuggestionClick(address); } }}
+                    onClick={async (): Promise<void> => {
+                        await this.onAddressSuggestionClick(address);
+                    }}
+                    onKeyDown={async (event): Promise<void> => {
+                        if (event.key === 'Enter') {
+                            await this.onAddressSuggestionClick(address);
+                        }
+                    }}
                 >
                     {address.name}
                 </div>
@@ -260,7 +275,12 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     permet d&apos;estimer la valeur de votre bien selon certains critères.
                 </p>
 
-                <form autoComplete="off" onSubmit={async (event): Promise<void> => { await this.submit(event); }}>
+                <form
+                    autoComplete="off"
+                    onSubmit={async (event): Promise<void> => {
+                        await this.submit(event);
+                    }}
+                >
                     <label className="mb">Type de bien</label>
                     <div className="row gaps mb2">
                         <div className="sm-col6">
@@ -270,7 +290,9 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                     name="estimate-type"
                                     id="estimate-house"
                                     value="house"
-                                    onChange={(): void => { this.setState({ type: PropertyType.HOUSE }); }}
+                                    onChange={(): void => {
+                                        this.setState({ type: PropertyType.HOUSE });
+                                    }}
                                     checked={type === PropertyType.HOUSE}
                                 />
                                 <label htmlFor="estimate-house">
@@ -286,7 +308,9 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                     name="estimate-type"
                                     id="estimate-apartment"
                                     value="apartment"
-                                    onChange={(): void => { this.setState({ type: PropertyType.APARTMENT }); }}
+                                    onChange={(): void => {
+                                        this.setState({ type: PropertyType.APARTMENT });
+                                    }}
                                     checked={type === PropertyType.APARTMENT}
                                 />
                                 <label htmlFor="estimate-apartment">
@@ -301,7 +325,9 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                     <div className="row mb2">
                         <div className="sm-col12 sm-mb md-col9">
                             <div className="address-autocomplete">
-                                <div className={currentlySearching || currentlyGeolocating ? 'loader visible' : 'loader'} />
+                                <div
+                                    className={currentlySearching || currentlyGeolocating ? 'loader visible' : 'loader'}
+                                />
                                 <input
                                     id="estimate-address"
                                     type="text"
@@ -312,9 +338,7 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                     onChange={async (event): Promise<void> => this.onAddressChanged(event)}
                                     required
                                 />
-                                <div className="suggestions">
-                                    {suggestionItems}
-                                </div>
+                                <div className="suggestions">{suggestionItems}</div>
                             </div>
                         </div>
                         <div className="sm-col12 md-col3 md-pl">
@@ -322,7 +346,9 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 type="button"
                                 className="button w100"
                                 disabled={currentlyGeolocating}
-                                onClick={async (): Promise<void> => { await this.geolocate(); }}
+                                onClick={async (): Promise<void> => {
+                                    await this.geolocate();
+                                }}
                             >
                                 <span className="material-icons">my_location</span>
                                 Me localiser
@@ -334,15 +360,16 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                         <div className="sm-col12 sm-mb2 md-col4">
                             <label htmlFor="estimate-building-surface">
                                 Surface bâtiment (m
-                                <sup>2</sup>
-                                )
+                                <sup>2</sup>)
                             </label>
                             <input
                                 id="estimate-building-surface"
                                 type="number"
                                 placeholder="ex: 110"
                                 value={buildingSurfaceArea || ''}
-                                onChange={(event): void => { this.setState({ buildingSurfaceArea: +event.target.value }); }}
+                                onChange={(event): void => {
+                                    this.setState({ buildingSurfaceArea: +event.target.value });
+                                }}
                                 min={1}
                                 required
                             />
@@ -350,15 +377,16 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                         <div className="sm-col12 sm-mb2 md-col4">
                             <label htmlFor="estimate-land-surface">
                                 Surface terrain (m
-                                <sup>2</sup>
-                                )
+                                <sup>2</sup>)
                             </label>
                             <input
                                 id="estimate-land-surface"
                                 type="number"
                                 placeholder="ex: 1000"
                                 value={landSurfaceArea || ''}
-                                onChange={(event): void => { this.setState({ landSurfaceArea: +event.target.value }); }}
+                                onChange={(event): void => {
+                                    this.setState({ landSurfaceArea: +event.target.value });
+                                }}
                                 min={0}
                             />
                         </div>
@@ -369,18 +397,16 @@ export default class EstimateModal extends React.Component<EstimateModalProps, E
                                 type="number"
                                 placeholder="ex: 5"
                                 value={rooms || ''}
-                                onChange={(event): void => { this.setState({ rooms: +event.target.value }); }}
+                                onChange={(event): void => {
+                                    this.setState({ rooms: +event.target.value });
+                                }}
                                 min={1}
                                 required
                             />
                         </div>
                     </div>
 
-                    <button
-                        className="button primary right"
-                        type="submit"
-                        disabled={currentlyEstimating}
-                    >
+                    <button className="button primary right" type="submit" disabled={currentlyEstimating}>
                         Estimer mon bien
                     </button>
                 </form>

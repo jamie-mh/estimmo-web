@@ -1,11 +1,11 @@
-@use "sass:color";
-@use "../values";
+@use 'sass:color';
+@use '../values';
 
 form {
     @include values.clearfix;
     margin: 0;
 
-    .button[type="submit"]:first-of-type {
+    .button[type='submit']:first-of-type {
         float: right;
     }
 
@@ -19,7 +19,9 @@ form {
     }
 }
 
-label, input, select {
+label,
+input,
+select {
     display: block;
     width: 100%;
 }
@@ -38,18 +40,21 @@ label {
     }
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
     font-size: 14px;
     height: 50px;
     padding: 0 16px;
     border: solid 2px values.$neutral_600;
     border-radius: 8px;
-    transition: border .2s ease;
+    transition: border 0.2s ease;
     background: values.$neutral_300;
     color: values.$text_700;
     font-family: values.$font_primary, 'Material Icons';
 
-    &:focus, &:active {
+    &:focus,
+    &:active {
         outline: none;
         border: solid 2px values.$primary_500;
     }
@@ -62,7 +67,9 @@ textarea {
     min-height: 200px;
 }
 
-input:disabled, select:disabled, textarea:disabled {
+input:disabled,
+select:disabled,
+textarea:disabled {
     background: color.adjust(values.$neutral_500, $lightness: -4%);
 }
 
@@ -72,7 +79,7 @@ textarea {
     line-height: 26px;
 }
 
-input[type="checkbox"] {
+input[type='checkbox'] {
     float: left;
     width: auto;
     height: 24px;

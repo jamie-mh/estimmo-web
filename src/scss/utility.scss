@@ -1,4 +1,4 @@
-@use "values";
+@use 'values';
 
 $spacing: 12px;
 
@@ -62,7 +62,7 @@ $spacing: 12px;
     }
 }
 
-@media(max-width: values.$break_md) {
+@media (max-width: values.$break_md) {
     .sm-mt {
         margin-top: $spacing;
     }
@@ -98,7 +98,7 @@ $spacing: 12px;
     }
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     .md-mt {
         margin-top: $spacing;
     }
@@ -134,7 +134,7 @@ $spacing: 12px;
     }
 }
 
-@media(min-width: values.$break_lg) {
+@media (min-width: values.$break_lg) {
     .lg-mt {
         margin-top: $spacing;
     }
@@ -205,7 +205,7 @@ $spacing: 12px;
     }
 }
 
-@media(max-width: values.$break_md) {
+@media (max-width: values.$break_md) {
     .sm-pt {
         padding-top: $spacing;
     }
@@ -241,7 +241,7 @@ $spacing: 12px;
     }
 }
 
-@media(min-width: values.$break_md) {
+@media (min-width: values.$break_md) {
     .md-pt {
         padding-top: $spacing;
     }
@@ -277,7 +277,7 @@ $spacing: 12px;
     }
 }
 
-@media(min-width: values.$break_lg) {
+@media (min-width: values.$break_lg) {
     .lg-pt {
         padding-top: $spacing;
     }
@@ -316,7 +316,7 @@ $spacing: 12px;
 // Width
 @for $i from 1 through 10 {
     .w#{$i*10} {
-        width: #{$i*10%};
+        width: #{$i * 10%};
     }
 }
 

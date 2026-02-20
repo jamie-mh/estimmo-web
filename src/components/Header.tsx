@@ -43,16 +43,9 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
     }
 
     public render(): React.ReactElement {
-        const {
-            searchSuggestions,
-            isNavOpen,
-        } = this.state;
+        const { searchSuggestions, isNavOpen } = this.state;
 
-        const {
-            isLoading,
-            onEstimateClick,
-            onAboutClick,
-        } = this.props;
+        const { isLoading, onEstimateClick, onAboutClick } = this.props;
 
         return (
             <header id="head">
@@ -61,7 +54,14 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                         <span className="material-icons">menu</span>
                     </button>
 
-                    <button type="button" onClick={(): void => { this.onHomeClick(); }} id="logo" className="sm-mr2 md-mr3">
+                    <button
+                        type="button"
+                        onClick={(): void => {
+                            this.onHomeClick();
+                        }}
+                        id="logo"
+                        className="sm-mr2 md-mr3"
+                    >
                         <img src="img/logo.svg" alt="Estimmo" />
                     </button>
 
@@ -70,12 +70,16 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                             placeholder="&#xe8b6;&nbsp;&nbsp;Rechercher par adresse, commune, département ou région..."
                             suggestions={searchSuggestions}
                             onSearchUpdate={async (event): Promise<void> => this.onAutocompleteSearch(event)}
-                            onSuggestionClick={(suggestion): void => { this.onSearchClick(suggestion as string); }}
+                            onSuggestionClick={(suggestion): void => {
+                                this.onSearchClick(suggestion as string);
+                            }}
                         />
                     </div>
 
                     <nav id="nav" className={isNavOpen ? 'visible' : ''}>
-                        <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">Fermer</button>
+                        <button type="button" onClick={this.toggleNav.bind(this)} id="close-nav">
+                            Fermer
+                        </button>
 
                         <div className="links">
                             <button
@@ -103,7 +107,7 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                     </nav>
                 </div>
 
-                { isLoading && (
+                {isLoading && (
                     <div id="loader">
                         <div className="value" />
                     </div>
@@ -126,13 +130,26 @@ export default class Header extends React.Component<HeaderProps, HeaderState> {
                 let subLabel;
 
                 switch (place.type) {
-                case PlaceType.REGION: subLabel = 'Région'; break;
-                case PlaceType.DEPARTMENT: subLabel = 'Département'; break;
-                case PlaceType.TOWN: subLabel = 'Commune'; break;
-                case PlaceType.STREET: subLabel = 'Voie'; break;
-                case PlaceType.SAID_PLACE: subLabel = 'Lieu dit'; break;
-                case PlaceType.ADDRESS: subLabel = 'Adresse'; break;
-                default: break;
+                    case PlaceType.REGION:
+                        subLabel = 'Région';
+                        break;
+                    case PlaceType.DEPARTMENT:
+                        subLabel = 'Département';
+                        break;
+                    case PlaceType.TOWN:
+                        subLabel = 'Commune';
+                        break;
+                    case PlaceType.STREET:
+                        subLabel = 'Voie';
+                        break;
+                    case PlaceType.SAID_PLACE:
+                        subLabel = 'Lieu dit';
+                        break;
+                    case PlaceType.ADDRESS:
+                        subLabel = 'Adresse';
+                        break;
+                    default:
+                        break;
                 }
 
                 return {
